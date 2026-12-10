@@ -12,7 +12,7 @@
 @inject IToastService Toast
 
 <PageTitle>История прочитанного</PageTitle>
-<PageHeader BackUrl="/my-profile" BackText="в профиль" OnRefresh="LoadAsync" IsLoading="@isLoading" />
+<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/my-profile"))" BackText="в профиль" OnRefresh="LoadAsync" IsLoading="@isLoading" />
 <h1>История прочитанного</h1>
 @if (isLoading)
 {
@@ -73,7 +73,7 @@ else
     }
     private void OpenBookDetails(BookDTO book)
     {
-        Nav.NavigateTo($"/catalog/{book.Id}");
+        Nav.NavigateTo(BackLink.Href(Nav, $"/catalog/{book.Id}"));
     }
 }
 <style>

@@ -20,7 +20,7 @@
 
 <PageTitle>Комната — @roomName</PageTitle>
 
-<PageHeader BackUrl="/rooms" OnRefresh="ReloadAsync" IsLoading="@isLoading">
+<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/rooms"))" OnRefresh="ReloadAsync" IsLoading="@isLoading">
     <ChildContent>
         @* --- Кнопки управления только для редакторов --- *@
         @if (isEditor)

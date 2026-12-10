@@ -16,7 +16,7 @@
 
 <PageTitle>@(book?.Title ?? "Загрузка...")</PageTitle>
 
-<PageHeader BackUrl="/catalog" BackText="в каталог" OnRefresh="LoadAsync" IsLoading="@isLoading" />
+<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/catalog"))" BackText="@(BackLink.HasReturnUrl(Nav) ? "назад" : "в каталог")" OnRefresh="LoadAsync" IsLoading="@isLoading" />
 
 @if (isLoading)
 {

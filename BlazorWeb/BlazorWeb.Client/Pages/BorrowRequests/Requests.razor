@@ -5,7 +5,7 @@
 @using LibApp.Core.Enums
 @using LibApp.Core.Requests.Borrowing
 @using Microsoft.AspNetCore.Authorization
-@attribute [Authorize(Roles = "Librarian,Admin")]
+@attribute [EnumAuthorize(UserRole.Librarian, UserRole.Admin)]
 @inject IBorrowRequestApiClient BorrowRequestClient
 @inject IBorrowingSettingsService SettingsService
 @inject NavigationManager Nav
@@ -356,7 +356,7 @@ else if (requests != null)
             Handler = s =>
             {
                 // returnUrl — чтобы кнопка «назад» в профиле вернула к заявкам, а не в общий список.
-                Nav.NavigateTo($"/users/{s[0].UserId}?returnUrl={Uri.EscapeDataString("/requests")}");
+                Nav.NavigateTo(BackLink.Href(Nav, $"/users/{s[0].UserId}"));
                 return Task.CompletedTask;
             }
         }

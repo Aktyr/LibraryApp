@@ -1,7 +1,7 @@
 ﻿@page "/users"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 @using Microsoft.AspNetCore.Authorization
-@attribute [Authorize(Roles = "Librarian,Admin")]
+@attribute [EnumAuthorize(UserRole.Librarian, UserRole.Admin)]
 @using BlazorWeb.Client.Services.APIs
 @using BlazorWeb.Client.Services.Interfaces
 @using BlazorWeb.Components.Shared.DataGrid

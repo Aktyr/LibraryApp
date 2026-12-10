@@ -6,13 +6,14 @@
 @using LibApp.Core.Enums
 @using LibApp.Core.Policies
 @using Microsoft.AspNetCore.Authorization
-@attribute [Authorize(Roles = "Admin")]
+@attribute [EnumAuthorize(UserRole.Admin)]
 @inject IAuditApiClient AuditClient
 @inject IToastService Toast
+@inject NavigationManager Nav
 
 <PageTitle>Журнал аудита</PageTitle>
 
-<PageHeader BackUrl="/reports" OnRefresh="LoadAsync" IsLoading="@isLoading" />
+<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/reports"))" OnRefresh="LoadAsync" IsLoading="@isLoading" />
 
 <h2>Журнал аудита</h2>
 

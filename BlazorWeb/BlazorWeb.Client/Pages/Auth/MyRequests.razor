@@ -9,9 +9,10 @@
 @inject IBorrowRequestApiClient BorrowRequestClient
 @inject IConfirmService Confirm
 @inject IToastService Toast
+@inject NavigationManager Nav
 
 <PageTitle>Мои заявки</PageTitle>
-<PageHeader BackUrl="/my-profile" BackText="в профиль" OnRefresh="LoadAsync" IsLoading="@isLoading" />
+<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/my-profile"))" BackText="в профиль" OnRefresh="LoadAsync" IsLoading="@isLoading" />
 <h1>Мои заявки</h1>
 @if (isLoading)
 {

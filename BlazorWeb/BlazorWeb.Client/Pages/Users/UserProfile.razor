@@ -1,6 +1,6 @@
 ﻿@page "/users/{Id:guid}"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
-@attribute [Authorize(Roles = "Librarian,Admin")]
+@attribute [EnumAuthorize(UserRole.Librarian, UserRole.Admin)]
 @using BlazorWeb.Client.Services.APIs
 @using BlazorWeb.Client.Services.Interfaces
 @using BlazorWeb.Client.Shared.CharCounter
@@ -506,8 +506,7 @@ else
 
     [Parameter] public Guid Id { get; set; }
 
-    private string? ReturnUrl { get; set; }
-    private string BackUrl => ReturnUrl ?? "/users";
+    private string BackUrl => BackLink.Resolve(Nav, "/users");
 
     private bool isLoading = true;
     private string? errorMessage;
@@ -766,10 +765,6 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        // [SupplyParameterFromQuery] не парсит query в WASM при prerender:false.
-        // Microsoft.AspNetCore.WebUtilities недоступен в клиенте — парсим вручную.
-        ReturnUrl = GetQueryValue(new Uri(Nav.Uri), "returnUrl");
-
         var auth = await AuthProvider.GetAuthenticationStateAsync();
         actorRole = auth.User.IsInRole("Admin") ? UserRole.Admin
                   : auth.User.IsInRole("Librarian") ? UserRole.Librarian
@@ -1280,23 +1275,5 @@ else
         [Required(ErrorMessage = "Контактная информация обязательна")]
         [StringLength(UserPolicy.MaxContactInfoLength, ErrorMessage = "Не более 200 символов")]
         public string ContactInfo { get; set; } = "";
-    }
-    private static string? GetQueryValue(Uri uri, string key)
-    {
-        var query = uri.Query;
-        if (string.IsNullOrEmpty(query)) return null;
-
-        foreach (var pair in query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var idx = pair.IndexOf('=');
-            if (idx < 0) continue;
-
-            var k = Uri.UnescapeDataString(pair[..idx]);
-            if (!string.Equals(k, key, StringComparison.OrdinalIgnoreCase)) continue;
-
-            return Uri.UnescapeDataString(pair[(idx + 1)..]);
-        }
-
-        return null;
     }
 }

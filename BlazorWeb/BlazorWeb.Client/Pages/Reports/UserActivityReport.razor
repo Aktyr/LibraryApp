@@ -4,14 +4,14 @@
 @using BlazorWeb.Components.Shared.DataGrid
 @using LibApp.Core.DTO.Reports
 @using Microsoft.AspNetCore.Authorization
-@attribute [Authorize(Roles = "Librarian,Admin")]
+@attribute [EnumAuthorize(UserRole.Librarian, UserRole.Admin)]
 @inject IReportsApiClient ReportsClient
 @inject NavigationManager Nav
 @inject IToastService Toast
 
 <PageTitle>Активность пользователей</PageTitle>
 
-<PageHeader BackUrl="/reports" OnRefresh="LoadAsync" IsLoading="@isLoading">
+<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/reports"))" OnRefresh="LoadAsync" IsLoading="@isLoading">
     <ChildContent>
         <div class="d-flex align-items-center gap-3 ms-auto">
             <div class="form-check mb-0">
@@ -86,7 +86,7 @@ else if (userActivity != null)
     }
 
     private void OnRowDoubleClick(UserActivityReportDTO user)
-        => Nav.NavigateTo($"/users/{user.UserId}?returnUrl={Uri.EscapeDataString("/reports/user-activity")}");
+        => Nav.NavigateTo(BackLink.Href(Nav, $"/users/{user.UserId}"));
 
     private async Task LoadAsync()
     {

@@ -4,13 +4,14 @@
 @using BlazorWeb.Components.Shared.DataGrid
 @using LibApp.Core.DTO.Reports
 @using Microsoft.AspNetCore.Authorization
-@attribute [Authorize(Roles = "Librarian,Admin")]
+@attribute [EnumAuthorize(UserRole.Librarian, UserRole.Admin)]
 @inject IReportsApiClient ReportsClient
 @inject IToastService Toast
+@inject NavigationManager Nav
 
 <PageTitle>Популярные книги</PageTitle>
 
-<PageHeader BackUrl="/reports" OnRefresh="LoadAsync" IsLoading="@isLoading" />
+<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/reports"))" OnRefresh="LoadAsync" IsLoading="@isLoading" />
 
 <h2>Популярные книги</h2>
 

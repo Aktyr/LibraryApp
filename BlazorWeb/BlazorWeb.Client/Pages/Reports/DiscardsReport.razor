@@ -4,13 +4,14 @@
 @using LibApp.Core.DTO.Entities
 @using LibApp.Core.Enums
 @using Microsoft.AspNetCore.Authorization
-@attribute [Authorize(Roles = "Librarian,Admin")]
+@attribute [EnumAuthorize(UserRole.Librarian, UserRole.Admin)]
 @inject IBookApiClient BookClient
 @inject IToastService Toast
+@inject NavigationManager Nav
 
 <PageTitle>Отчёт по списаниям</PageTitle>
 
-<PageHeader BackUrl="/reports" OnRefresh="LoadAsync" IsLoading="@isLoading" />
+<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/reports"))" OnRefresh="LoadAsync" IsLoading="@isLoading" />
 
 <h2>Списания</h2>
 

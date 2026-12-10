@@ -1,0 +1,33 @@
+@using LibApp.Core.Enums
+@using Microsoft.AspNetCore.Components.Authorization
+
+<AuthorizeView Roles="@RoleNames">
+    <Authorized>@ChildContent</Authorized>
+    <NotAuthorized>@NotAuthorized</NotAuthorized>
+</AuthorizeView>
+
+@code {
+    /// <summary>
+    /// Роли, при которых отображается <see cref="ChildContent"/>:
+    /// <c>&lt;EnumAuthorizeView Roles="[UserRole.Librarian, UserRole.Admin]"&gt;</c>.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public UserRole[] Roles { get; set; } = [];
+
+    /// <summary>Содержимое для пользователя с подходящей ролью.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Содержимое для остальных пользователей. Необязательно.</summary>
+    [Parameter]
+    public RenderFragment? NotAuthorized { get; set; }
+
+    private string RoleNames =>
+        string.Join(",", Roles.Distinct().Select(r => r.ToString()));
+
+    protected override void OnParametersSet()
+    {
+        if (Roles.Length == 0)
+            throw new InvalidOperationException("EnumAuthorizeView: укажите Roles.");
+    }
+}

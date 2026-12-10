@@ -4,14 +4,14 @@
 @using BlazorWeb.Components.Shared.DataGrid
 @using LibApp.Core.DTO.Entities
 @using Microsoft.AspNetCore.Authorization
-@attribute [Authorize(Roles = "Admin")]
+@attribute [EnumAuthorize(UserRole.Admin)]
 @inject IUserApiClient UserClient
 @inject NavigationManager Nav
 @inject IToastService Toast
 
 <PageTitle>Удалённые пользователи</PageTitle>
 
-<PageHeader BackUrl="/reports" OnRefresh="LoadAsync" IsLoading="@isLoading" />
+<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/reports"))" OnRefresh="LoadAsync" IsLoading="@isLoading" />
 
 <h2>Архив пользователей</h2>
 
@@ -73,5 +73,5 @@ else if (users != null)
     }
 
     private void OnRowDoubleClick(UserDTO user)
-        => Nav.NavigateTo($"/users/{user.Id}?returnUrl={Uri.EscapeDataString("/reports/deleted-users")}");
+        => Nav.NavigateTo(BackLink.Href(Nav, $"/users/{user.Id}"));
 }
