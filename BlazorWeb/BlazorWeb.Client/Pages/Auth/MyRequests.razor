@@ -186,9 +186,9 @@ else
         if (!confirmed) return;
         try
         {
-            var resp = await BorrowRequestClient.CancelAsync(
+            await BorrowRequestClient.CancelAsync(
                 request.Id, new CancelBorrowRequest());
-            Toast.ShowSuccess(resp.Message);
+            Toast.ShowSuccess("Заявка отменена");
             await LoadAsync();
         }
         catch (Exception ex)

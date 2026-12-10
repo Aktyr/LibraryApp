@@ -318,11 +318,11 @@ else
         requestDialogError = null;
         try
         {
-            var resp = await BorrowRequestClient.CreateAsync(new CreateBorrowRequest
+            await BorrowRequestClient.CreateAsync(new CreateBorrowRequest
             {
                 RoomBookId = selectedRoomBookId
             });
-            Toast.ShowSuccess(resp.Message);
+            Toast.ShowSuccess("Заявка отправлена");
             CloseRequestDialog();
 
             // Перечитать страницу: hasPendingRequest должен стать true,

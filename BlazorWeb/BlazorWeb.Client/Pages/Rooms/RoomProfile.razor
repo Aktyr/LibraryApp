@@ -623,7 +623,7 @@ else
 
         try
         {
-            var resp = await BookClient.DiscardBookAsync(new DiscardBookRequest
+            await BookClient.DiscardBookAsync(new DiscardBookRequest
             {
                 BookId = discardSource.BookId,
                 RoomId = Id,
@@ -633,7 +633,7 @@ else
                 CompensationAmount = discardCompensation
             });
 
-            Toast.ShowSuccess(resp.Message);
+            Toast.ShowSuccess("Книга списана");
             CloseDiscardDialog();
 
             // BookCount изменился — перезагружаем комнату и каталог
@@ -664,8 +664,8 @@ else
         isSaving = true;
         try
         {
-            var resp = await RoomClient.UpdateRoomAsync(new UpdateRoomRequest { Id = new Id(Id), Name = room.Name, RoomBookDTO = roomBooks.ToList() });
-            Toast.ShowSuccess(resp.Message);
+            await RoomClient.UpdateRoomAsync(new UpdateRoomRequest { Id = new Id(Id), Name = room.Name, RoomBookDTO = roomBooks.ToList() });
+            Toast.ShowSuccess("Изменения сохранены");
             isDirty = false;
             await LoadAsync();
         }
@@ -805,9 +805,9 @@ else
         renameDialogError = null;
         try
         {
-            var resp = await RoomClient.UpdateRoomAsync(new UpdateRoomRequest { Id = new Id(Id), Name = newRoomName, RoomBookDTO = roomBooks.ToList() });
+            await RoomClient.UpdateRoomAsync(new UpdateRoomRequest { Id = new Id(Id), Name = newRoomName, RoomBookDTO = roomBooks.ToList() });
             room = room with { Name = newRoomName };
-            Toast.ShowSuccess(resp.Message);
+            Toast.ShowSuccess("Комната переименована");
             CloseRenameDialog();
         }
         catch (Exception ex) { renameDialogError = ex.Message; }

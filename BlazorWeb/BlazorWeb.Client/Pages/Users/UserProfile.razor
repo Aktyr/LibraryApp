@@ -853,8 +853,8 @@ else
         isLoading = true;
         try
         {
-            var resp = await UserClient.ChangeStatusAsync(Id, newStatus);
-            Toast.ShowSuccess(resp.Message);
+            await UserClient.ChangeStatusAsync(Id, newStatus);
+            Toast.ShowSuccess("Статус подписки изменён");
             await LoadAsync();
         }
         catch (Exception ex)
@@ -1043,13 +1043,13 @@ else
         borrowDialogError = null;
         try
         {
-            var resp = await BorrowingClient.BorrowBookAsync(new BorrowBookRequest
+            await BorrowingClient.BorrowBookAsync(new BorrowBookRequest
             {
                 UserId = Id,
                 RoomBookId = borrowDialogBook.RoomBookId,
                 BorrowDays = BorrowDaysComputed
             });
-            Toast.ShowSuccess(resp.Message);
+            Toast.ShowSuccess("Книга выдана");
             CloseBorrowDialog();
             await LoadAsync();
             await LoadCatalogAsync();
@@ -1154,13 +1154,13 @@ else
         returnDialogError = null;
         try
         {
-            var resp = await BorrowingClient.ReturnBookAsync(new ReturnBookRequest
+            await BorrowingClient.ReturnBookAsync(new ReturnBookRequest
             {
                 UserRoomBookId = returnDialogBorrow.Id,
                 DiscardReason = returnReason,
                 CompensationAmount = returnCompensation
             });
-            Toast.ShowSuccess(resp.Message);
+            Toast.ShowSuccess("Книга возвращена");
             CloseReturnDialog();
             await LoadAsync();
             await LoadCatalogAsync();
@@ -1199,12 +1199,12 @@ else
         payPenaltyError = null;
         try
         {
-            var resp = await BorrowingClient.PayPenaltyAsync(new RegisterPenaltyPaymentRequest
+            await BorrowingClient.PayPenaltyAsync(new RegisterPenaltyPaymentRequest
             {
                 UserRoomBookId = payingPenaltyBorrow.Id,
                 Notes = payPenaltyNotes
             });
-            Toast.ShowSuccess(resp.Message);
+            Toast.ShowSuccess("Штраф оплачен");
             ClosePayPenaltyDialog();
             await LoadAsync();
         }
@@ -1236,12 +1236,12 @@ else
 
         try
         {
-            var resp = await BorrowingClient.ExtendDeadlineAsync(new ExtendDeadlineRequest
+            await BorrowingClient.ExtendDeadlineAsync(new ExtendDeadlineRequest
             {
                 UserRoomBookId = extendingBorrow.Id,
                 ExtraDays = extendDays
             });
-            Toast.ShowSuccess(resp.Message);
+            Toast.ShowSuccess("Срок продлён");
             CloseExtend();
 
             await LoadAsync();

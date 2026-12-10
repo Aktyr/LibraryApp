@@ -277,8 +277,8 @@ else
         if (!confirmed) return;
         try
         {
-            var resp = await UserClient.DeleteMyProfileAsync();
-            Toast.ShowSuccess(resp.Message);
+            await UserClient.DeleteMyProfileAsync();
+            Toast.ShowSuccess("Аккаунт деактивирован");
             Nav.NavigateTo("/Account/Login", forceLoad: true);
         }
         catch (Exception ex)

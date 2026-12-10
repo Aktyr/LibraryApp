@@ -416,11 +416,11 @@ else if (requests != null)
         approveError = null;
         try
         {
-            var resp = await BorrowRequestClient.ApproveAsync(
+            await BorrowRequestClient.ApproveAsync(
                 approvingRequest.Id,
                 new ApproveBorrowRequest());
 
-            Toast.ShowSuccess(resp.Message);
+            Toast.ShowSuccess("Заявка одобрена");
             CloseApproveDialog();
             await LoadAsync();
         }
@@ -458,11 +458,11 @@ else if (requests != null)
         issueError = null;
         try
         {
-            var resp = await BorrowRequestClient.IssueAsync(
+            await BorrowRequestClient.IssueAsync(
                 issuingRequest.Id,
                 new IssueBorrowRequest { BorrowDays = IssueDaysComputed });
 
-            Toast.ShowSuccess(resp.Message);
+            Toast.ShowSuccess("Книга выдана");
             CloseIssueDialog();
             await LoadAsync();
         }
@@ -499,11 +499,11 @@ else if (requests != null)
         rejectError = null;
         try
         {
-            var resp = await BorrowRequestClient.RejectAsync(
+            await BorrowRequestClient.RejectAsync(
                 rejectingRequest.Id,
                 new RejectBorrowRequest { Comment = rejectComment.Trim() });
 
-            Toast.ShowSuccess(resp.Message);
+            Toast.ShowSuccess("Заявка отклонена");
             CloseRejectDialog();
             await LoadAsync();
         }
