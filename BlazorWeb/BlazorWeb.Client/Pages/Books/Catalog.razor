@@ -26,6 +26,38 @@
                @bind:after="() => LoadAsync(false)" />
     </div>
 
+    <div class="filter-group filter-group-fields">
+        <input class="form-control filter-field"
+               placeholder="Жанр"
+               @bind="request.Genre"
+               @bind:event="onchange"
+               @bind:after="() => LoadAsync(false)" />
+
+        <input class="form-control filter-field"
+               placeholder="Издательство"
+               @bind="request.Publisher"
+               @bind:event="onchange"
+               @bind:after="() => LoadAsync(false)" />
+
+        <input class="form-control filter-year"
+               type="number"
+               min="0"
+               inputmode="numeric"
+               placeholder="Год от"
+               @bind="request.YearFrom"
+               @bind:event="onchange"
+               @bind:after="() => LoadAsync(false)" />
+
+        <input class="form-control filter-year"
+               type="number"
+               min="0"
+               inputmode="numeric"
+               placeholder="Год до"
+               @bind="request.YearTo"
+               @bind:event="onchange"
+               @bind:after="() => LoadAsync(false)" />
+    </div>
+
     <div class="filter-group">
         <select class="form-select" value="@request.SortBy" @onchange="OnSortByChanged">
             <option value="Title">По названию</option>
@@ -39,6 +71,11 @@
             <option value="true">По убыванию</option>
         </select>
     </div>
+
+    @if (HasFilters)
+    {
+        <button class="btn btn-outline-secondary" @onclick="ResetFiltersAsync">Сбросить</button>
+    }
 
     <div class="form-check form-switch ms-auto">
         <input class="form-check-input" type="checkbox" id="availCheck"
@@ -116,6 +153,26 @@ else
     private void OpenBookDetails(BookDTO book)
     {
         Nav.NavigateTo($"/catalog/{book.Id}");
+    }
+
+    private bool HasFilters =>
+        !string.IsNullOrWhiteSpace(request.Query)
+        || !string.IsNullOrWhiteSpace(request.Genre)
+        || !string.IsNullOrWhiteSpace(request.Publisher)
+        || request.YearFrom.HasValue
+        || request.YearTo.HasValue
+        || request.AvailableOnly;
+
+    private async Task ResetFiltersAsync()
+    {
+        request.Query = null;
+        request.Genre = null;
+        request.Publisher = null;
+        request.YearFrom = null;
+        request.YearTo = null;
+        request.AvailableOnly = false;
+
+        await LoadAsync(false);
     }
 
     private async Task OnSortByChanged(ChangeEventArgs e)
