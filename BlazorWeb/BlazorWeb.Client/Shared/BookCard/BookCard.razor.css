@@ -107,3 +107,25 @@
     background: #f3f3f3;
     color: #888;
 }
+
+.book-borrow {
+    margin-top: auto;
+    padding-top: 6px;
+    display: grid;
+    gap: 2px;
+    font-size: 12px;
+}
+
+.borrow-deadline {
+    color: #555;
+}
+
+.borrow-deadline.is-overdue {
+    color: #b02a37;
+    font-weight: 600;
+}
+
+.borrow-penalty {
+    color: #b02a37;
+    font-weight: 600;
+}

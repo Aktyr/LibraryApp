@@ -21,7 +21,7 @@
         <p class="mt-2 text-muted">Загрузка книг...</p>
     </div>
 }
-else if (activeBooks.Count == 0)
+else if (activeItems.Count == 0)
 {
     <div class="alert alert-info mt-4">
         <h4 class="alert-heading">Нет активных выдач</h4>
@@ -31,35 +31,43 @@ else if (activeBooks.Count == 0)
 else
 {
     <div class="catalog-grid">
-        @foreach (var book in activeBooks)
+        @foreach (var item in activeItems)
         {
-            <BookCard Book="book" OnClick="OpenBookDetails" />
+            <BookCard Book="item.Book" Borrow="item.Borrow" OnClick="OpenBookDetails" />
         }
     </div>
 }
 @code {
     private bool isLoading = true;
-    private List<BookDTO> activeBooks = new();
+    private List<(BorrowedBookDTO Borrow, BookDTO Book)> activeItems = new();
+
     protected override async Task OnInitializedAsync()
     {
         await LoadAsync();
     }
+
     private async Task LoadAsync()
     {
         isLoading = true;
         try
         {
             var booksResp = await UserClient.GetMyBooksAsync();
-            var allBorrows = booksResp.Books.ToList();
-            var activeBorrows = allBorrows.ActiveBorrows();
+            var activeBorrows = booksResp.Books.ActiveBorrows();
             if (activeBorrows.Count == 0)
             {
-                activeBooks = new();
+                activeItems = new();
                 return;
             }
+
             var bookIds = activeBorrows.Select(b => b.BookId).Distinct().ToList();
             var booksResp2 = await BookClient.GetBooksByIdsAsync(bookIds);
-            activeBooks = booksResp2.Book.ToList();
+            var booksById = booksResp2.Book.ToDictionary(b => b.Id);
+
+            // Карточка строится по выдаче: у читателя может быть несколько копий одной книги.
+            activeItems = activeBorrows
+                .Where(b => booksById.ContainsKey(b.BookId))
+                .Select(b => (Borrow: b, Book: booksById[b.BookId]))
+                .ToList();
         }
         catch (Exception ex)
         {
@@ -71,6 +79,7 @@ else
             await InvokeAsync(StateHasChanged);
         }
     }
+
     private void OpenBookDetails(BookDTO book)
     {
         Nav.NavigateTo(BackLink.Href(Nav, $"/catalog/{book.Id}"));

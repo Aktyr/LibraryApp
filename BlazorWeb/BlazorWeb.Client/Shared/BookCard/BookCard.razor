@@ -1,4 +1,5 @@
-﻿@using LibApp.Core.DTO.Entities
+﻿@using LibApp.Core.DTO.Borrowing
+@using LibApp.Core.DTO.Entities
 
 @* Карточка книги для витрины каталога (Ozon-style). Только отображение, действия — в модалке. *@
 <div class="book-card" @onclick="() => OnClick.InvokeAsync(Book)">
@@ -11,7 +12,7 @@
         {
             <div class="cover-placeholder">📖</div>
         }
-        @if (!IsAvailable)
+        @if (Borrow is null && !IsAvailable)
         {
             <div class="cover-overlay">Нет в наличии</div>
         }
@@ -24,16 +25,31 @@
             <span>·</span>
             <span>@Book.Genre</span>
         </div>
-        <div class="book-stock">
-            @if (IsAvailable)
-            {
-                <span class="stock-badge stock-available">В наличии: @TotalAvailable</span>
-            }
-            else
-            {
-                <span class="stock-badge stock-empty">Все выданы</span>
-            }
-        </div>
+        @if (Borrow is null)
+        {
+            <div class="book-stock">
+                @if (IsAvailable)
+                {
+                    <span class="stock-badge stock-available">В наличии: @TotalAvailable</span>
+                }
+                else
+                {
+                    <span class="stock-badge stock-empty">Все выданы</span>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="book-borrow">
+                <div class="borrow-deadline @(IsOverdue ? "is-overdue" : "")">
+                    Вернуть до: <strong>@DeadlineText</strong>
+                </div>
+                @if (Borrow.Penalty is > 0)
+                {
+                    <div class="borrow-penalty">Штраф: @Borrow.Penalty.Value.ToString("0.##") ₽</div>
+                }
+            </div>
+        }
     </div>
 </div>
 
@@ -41,9 +57,22 @@
     /// <summary>Книга для отображения. <c>RoomBook</c> должен быть загружен для расчёта наличия.</summary>
     [Parameter, EditorRequired] public BookDTO Book { get; set; } = default!;
 
+    /// <summary>
+    /// Выдача читателя. Если задана, карточка показывает срок возврата и штраф
+    /// вместо остатка на складе.
+    /// </summary>
+    [Parameter] public BorrowedBookDTO? Borrow { get; set; }
+
     /// <summary>Callback при клике по карточке. Обычно открывает модалку с деталями.</summary>
     [Parameter] public EventCallback<BookDTO> OnClick { get; set; }
 
     private int TotalAvailable => Book.RoomBook?.Sum(rb => rb.AvailableCount) ?? 0;
     private bool IsAvailable => TotalAvailable > 0;
+
+    private string DeadlineText =>
+        Borrow?.Deadline?.ToLocalTime().ToString("dd.MM.yyyy") ?? "не задан";
+
+    private bool IsOverdue =>
+        Borrow is { ReturnDate: null, Deadline: { } deadline }
+        && deadline.ToLocalTime() < DateTime.Now;
 }
