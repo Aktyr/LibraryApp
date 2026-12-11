@@ -898,3 +898,35 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+/* === Узкий экран (до 640px) ===
+
+   Сам тулбар переносится (flex-wrap), но внутренние группы
+   (.dg-actions, .dg-toolbar-right) были nowrap: сумма кнопок
+   выталкивала страницу вправо и обрезала действия.
+*/
+@media (max-width: 640.98px) {
+    .dg-filter-wrap {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .dg-actions {
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    /* Действия над выделением занимают отдельную строку целиком. */
+    .dg-actions-custom {
+        flex: 1 1 100%;
+        padding-left: 0;
+        border-left: none;
+    }
+
+    .dg-toolbar-right {
+        margin-left: 0;
+        width: 100%;
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+}
