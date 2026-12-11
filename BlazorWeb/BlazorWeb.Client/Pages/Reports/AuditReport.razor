@@ -212,14 +212,15 @@ else if (records != null)
 
     // Доступны только страницы с детальным роутом. Для Book / UserRoomBook /
     // DiscardedBook / PenaltyPayment детальной страницы нет — показываем ID текстом.
-    private static string? GetEntityLink(AuditLogDTO item)
+    private string? GetEntityLink(AuditLogDTO item)
     {
         if (!item.EntityId.HasValue) return null;
 
+        // Переход между разделами: returnUrl вернёт пользователя в журнал с тем же фильтром.
         return item.EntityType switch
         {
-            "User" => $"/users/{item.EntityId.Value}",
-            "Room" => $"/rooms/{item.EntityId.Value}",
+            "User" => BackLink.Href(Nav, $"/users/{item.EntityId.Value}"),
+            "Room" => BackLink.Href(Nav, $"/rooms/{item.EntityId.Value}"),
             _ => null
         };
     }
