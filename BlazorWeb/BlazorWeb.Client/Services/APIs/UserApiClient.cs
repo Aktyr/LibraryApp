@@ -4,9 +4,23 @@ public class UserApiClient(HttpClient http) : IUserApiClient
 {
     private const string BasePath = "/api/proxy/users";
 
-    public async Task<UserResponse> GetAllUsersAsync(CancellationToken ct = default)
-        => await http.GetFromJsonAsync<UserResponse>(BasePath, ct)
-           ?? new UserResponse("Error", "Empty response", []);
+    public async Task<UserResponse> GetUsersPageAsync(GetUsersRequest request, CancellationToken ct = default)
+    {
+        var q = new List<string>
+        {
+            $"pageNumber={request.PageNumber}",
+            $"pageSize={request.PageSize}"
+        };
+        if (!string.IsNullOrWhiteSpace(request.Query)) q.Add($"query={Uri.EscapeDataString(request.Query)}");
+        if (request.Role.HasValue) q.Add($"role={request.Role.Value}");
+        if (request.Status.HasValue) q.Add($"status={request.Status.Value}");
+        if (!string.IsNullOrWhiteSpace(request.SortBy)) q.Add($"sortBy={Uri.EscapeDataString(request.SortBy)}");
+        if (request.SortDescending) q.Add("sortDescending=true");
+
+        var qs = "?" + string.Join("&", q);
+        return await http.GetFromJsonAsync<UserResponse>($"{BasePath}{qs}", ct)
+               ?? new UserResponse("Error", "Empty response", [], 0);
+    }
 
     public async Task<UserResponse> GetUserByIdAsync(Guid id, CancellationToken ct = default)
         => await http.GetFromJsonAsync<UserResponse>($"{BasePath}/{id}", ct)

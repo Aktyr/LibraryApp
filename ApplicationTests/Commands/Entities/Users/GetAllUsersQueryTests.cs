@@ -12,17 +12,17 @@ public class GetAllUsersQueryTests
         var unitOfWork = new FakeUnitOfWork();
         var userRepo = (FakeRepository<User>)unitOfWork.GetRepository<User>(); // Пустой репозиторий
         var getAllUsersQuery = new GetAllUsersCommand(unitOfWork, Converter);
-        var emptyRequest = new EmptyRequest();
+        var request = new GetUsersRequest();
 
         // Act
-        var result = await getAllUsersQuery.Execute(emptyRequest, CancellationToken.None);
+        var result = await getAllUsersQuery.Execute(request, CancellationToken.None);
 
         // Assert
         Assert.Multiple(() =>
         {
             Assert.That(result, Is.Not.Null);
             Assert.That(result.Status, Is.EqualTo("Ok"));
-            Assert.That(result.Message, Is.EqualTo("List of Users retrieved successfully. Total: 0."));
+            Assert.That(result.Message, Is.EqualTo("Found 0 users. Total: 0."));
             Assert.That(result.Users, Is.Not.Null);
             Assert.That(result.Users, Is.Empty);
         });
@@ -47,10 +47,10 @@ public class GetAllUsersQueryTests
         await userRepo.AddRangeAsync(users.AsEnumerable(), CancellationToken.None);
 
         var getAllUsersQuery = new GetAllUsersCommand(unitOfWork, Converter);
-        var emptyRequest = new EmptyRequest();
+        var request = new GetUsersRequest();
 
         // Act
-        var result = await getAllUsersQuery.Execute(emptyRequest, CancellationToken.None);
+        var result = await getAllUsersQuery.Execute(request, CancellationToken.None);
 
         // Assert
         Assert.Multiple(() =>
@@ -92,10 +92,10 @@ public class GetAllUsersQueryTests
         await userRepo.AddRangeAsync([user1, user2], CancellationToken.None);
 
         var getAllUsersQuery = new GetAllUsersCommand(unitOfWork, Converter);
-        var emptyRequest = new EmptyRequest();
+        var request = new GetUsersRequest();
 
         // Act
-        var result = await getAllUsersQuery.Execute(emptyRequest, CancellationToken.None);
+        var result = await getAllUsersQuery.Execute(request, CancellationToken.None);
 
         // Assert
         Assert.Multiple(() =>
@@ -165,10 +165,10 @@ public class GetAllUsersQueryTests
         await userRepo.AddRangeAsync([user], CancellationToken.None);
 
         var getAllUsersQuery = new GetAllUsersCommand(unitOfWork, Converter);
-        var emptyRequest = new EmptyRequest();
+        var request = new GetUsersRequest();
 
         // Act
-        var result = await getAllUsersQuery.Execute(emptyRequest, CancellationToken.None);
+        var result = await getAllUsersQuery.Execute(request, CancellationToken.None);
 
         // Assert
         Assert.Multiple(() =>
@@ -198,10 +198,10 @@ public class GetAllUsersQueryTests
         await userRepo.AddRangeAsync(users.AsEnumerable(), CancellationToken.None);
 
         var getAllUsersQuery = new GetAllUsersCommand(unitOfWork, Converter);
-        var emptyRequest = new EmptyRequest();
+        var request = new GetUsersRequest();
 
         // Act
-        var result = await getAllUsersQuery.Execute(emptyRequest, CancellationToken.None);
+        var result = await getAllUsersQuery.Execute(request, CancellationToken.None);
 
         // Assert
         Assert.That(result.Users.Select(u => u.LastName),
@@ -231,10 +231,10 @@ public class GetAllUsersQueryTests
         mockUnitOfWork.Setup(u => u.GetRepository<User>()).Returns(mockUserRepo.Object);
 
         var getAllUsersQuery = new GetAllUsersCommand(mockUnitOfWork.Object, Converter);
-        var emptyRequest = new EmptyRequest();
+        var request = new GetUsersRequest();
 
         // Act
-        var result = await getAllUsersQuery.Execute(emptyRequest, CancellationToken.None);
+        var result = await getAllUsersQuery.Execute(request, CancellationToken.None);
 
         // Assert
         Assert.Multiple(() =>
@@ -264,11 +264,11 @@ public class GetAllUsersQueryTests
             .AsEnumerable(), CancellationToken.None);
 
         var getAllUsersQuery = new GetAllUsersCommand(unitOfWork, Converter);
-        var emptyRequest = new EmptyRequest();
+        var request = new GetUsersRequest();
         var cancellationToken = new CancellationToken();
 
         // Act
-        var result = await getAllUsersQuery.Execute(emptyRequest, cancellationToken);
+        var result = await getAllUsersQuery.Execute(request, cancellationToken);
 
         // Assert
         Assert.Multiple(() =>
@@ -284,10 +284,10 @@ public class GetAllUsersQueryTests
         // Arrange
         var unitOfWork2 = new FakeUnitOfWork();
         var getAllUsersQuery = new GetAllUsersCommand(unitOfWork2, Converter);
-        var emptyRequest = new EmptyRequest();
+        var request = new GetUsersRequest();
 
         // Act
-        var result = await getAllUsersQuery.Execute(emptyRequest, CancellationToken.None);
+        var result = await getAllUsersQuery.Execute(request, CancellationToken.None);
 
         // Assert
         Assert.Multiple(() =>
@@ -296,4 +296,75 @@ public class GetAllUsersQueryTests
             Assert.That(result, Is.TypeOf<UserResponse>());
         });
     }
+
+    [Test]
+    public async Task Execute_PagedRequest_ReturnsRequestedPageAndTotalCount()
+    {
+        // Arrange
+        var unitOfWork = new FakeUnitOfWork();
+        var userRepo = (FakeRepository<User>)unitOfWork.GetRepository<User>();
+        var users = new Bogus.Faker<User>()
+            .RuleFor(x => x.Id, f => new Id(Guid.NewGuid()))
+            .RuleFor(x => x.LastName, f => f.Name.LastName())
+            .RuleFor(x => x.FirstName, f => f.Name.FirstName())
+            .RuleFor(x => x.MiddleName, f => f.Name.FirstName())
+            .RuleFor(x => x.ContactInfo, f => f.Internet.Email())
+            .RuleFor(x => x.RoomBooks, f => [])
+            .Generate(15);
+        await userRepo.AddRangeAsync(users, CancellationToken.None);
+
+        var getAllUsersQuery = new GetAllUsersCommand(unitOfWork, Converter);
+        var request = new GetUsersRequest { PageNumber = 2, PageSize = 10 };
+
+        // Act
+        var result = await getAllUsersQuery.Execute(request, CancellationToken.None);
+
+        // Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Users, Has.Length.EqualTo(5));
+            Assert.That(result.TotalCount, Is.EqualTo(15));
+            Assert.That(result.Message, Is.EqualTo("Found 5 users. Total: 15."));
+        });
+    }
+
+    [Test]
+    public async Task Execute_QueryFilter_ReturnsOnlyMatchingUsers()
+    {
+        // Arrange
+        var unitOfWork = new FakeUnitOfWork();
+        var userRepo = (FakeRepository<User>)unitOfWork.GetRepository<User>();
+        var users = new[]
+        {
+            NewUser("Иванов", "Иван", "ivanov@test.local"),
+            NewUser("Петров", "Пётр", "petrov@test.local"),
+            NewUser("Сидоров", "Сидор", "sidorov@test.local")
+        };
+        await userRepo.AddRangeAsync(users, CancellationToken.None);
+
+        var getAllUsersQuery = new GetAllUsersCommand(unitOfWork, Converter);
+        var request = new GetUsersRequest { Query = "ПЕТРОВ" };
+
+        // Act
+        var result = await getAllUsersQuery.Execute(request, CancellationToken.None);
+
+        // Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Users, Has.Length.EqualTo(1));
+            Assert.That(result.Users[0].LastName, Is.EqualTo("Петров"));
+            Assert.That(result.TotalCount, Is.EqualTo(1));
+        });
+    }
+
+    private static User NewUser(string lastName, string firstName, string email) => new()
+    {
+        Id = new Id(Guid.NewGuid()),
+        LastName = lastName,
+        FirstName = firstName,
+        MiddleName = "",
+        Email = email,
+        ContactInfo = email,
+        RoomBooks = []
+    };
 }

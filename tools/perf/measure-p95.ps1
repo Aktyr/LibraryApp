@@ -15,8 +15,8 @@ $ErrorActionPreference = 'Stop'
 $paths = @{
     'catalog'    = '/api/search/books?pageNumber=1&pageSize=20'
     'books'      = '/api/books'
-    'users'      = '/api/users'
-    'audit'      = '/api/audit'
+    'users'      = '/api/users?pageNumber=1&pageSize=20'
+    'audit'      = '/api/audit?pageNumber=1&pageSize=50'
     'profile'    = '/api/users/my-profile'
     'user-books' = "/api/users/$UserId/books"
 }

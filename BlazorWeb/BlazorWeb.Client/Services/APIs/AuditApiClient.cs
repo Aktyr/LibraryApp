@@ -10,6 +10,11 @@ public class AuditApiClient(HttpClient http) : IAuditApiClient
         AuditActionType? actionType = null,
         Guid? userId = null,
         string? entityType = null,
+        string? query = null,
+        int pageNumber = 1,
+        int pageSize = 50,
+        string? sortBy = null,
+        bool sortDescending = false,
         CancellationToken ct = default)
     {
         var q = new List<string>();
@@ -19,9 +24,15 @@ public class AuditApiClient(HttpClient http) : IAuditApiClient
         if (userId.HasValue) q.Add($"userId={userId.Value}");
         if (!string.IsNullOrWhiteSpace(entityType))
             q.Add($"entityType={Uri.EscapeDataString(entityType)}");
+        if (!string.IsNullOrWhiteSpace(query))
+            q.Add($"query={Uri.EscapeDataString(query)}");
+        q.Add($"pageNumber={pageNumber}");
+        q.Add($"pageSize={pageSize}");
+        if (!string.IsNullOrWhiteSpace(sortBy)) q.Add($"sortBy={Uri.EscapeDataString(sortBy)}");
+        if (sortDescending) q.Add("sortDescending=true");
 
-        var qs = q.Count > 0 ? "?" + string.Join("&", q) : "";
+        var qs = "?" + string.Join("&", q);
         return await http.GetFromJsonAsync<AuditLogResponse>($"{BasePath}{qs}", ct)
-               ?? new AuditLogResponse("Error", "Empty response", []);
+               ?? new AuditLogResponse("Error", "Empty response", [], 0);
     }
 }

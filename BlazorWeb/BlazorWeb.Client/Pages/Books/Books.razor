@@ -15,19 +15,26 @@
 
 <PageTitle>Книги</PageTitle>
 
-<PageHeader OnRefresh="LoadAsync" IsLoading="@isLoading" />
+<PageHeader OnRefresh="RefreshAsync" IsLoading="@isLoading" />
 
 <h1>Библиотечный фонд</h1>
 
-@if (isLoading)
+@if (books == null)
 {
     <p>Загрузка данных...</p>
 }
-else if (books != null)
+else
 {
     <DataGrid TItem="BookDTO"
               Items="books"
-              PageSize="10"
+              PageSize="pageSize"
+              TotalCount="totalCount"
+              IsServerSidePaging="true"
+              OnPageRequest="OnPageRequest"
+              OnSearch="OnSearch"
+              ShowFilterMenu="false"
+              ShowExport="false"
+              IsLoading="isLoading"
               Columns="columns"
               Actions="actions"
               OnRowDoubleClick="OpenDetailsAsync" />
@@ -159,8 +166,18 @@ else if (books != null)
 }
 
 @code {
+    private const int DefaultPageSize = 10;
+
     private List<BookDTO>? books;
     private bool isLoading = true;
+
+    private int pageNumber = 1;
+    private int pageSize = DefaultPageSize;
+    private int totalCount;
+    private string search = "";
+    private string sortBy = "title";
+    private bool sortDescending;
+    private CancellationTokenSource? loadCts;
 
     private enum DialogMode { None, Create, Edit, Details }
     private DialogMode dialogMode = DialogMode.None;
@@ -171,10 +188,10 @@ else if (books != null)
 
     private readonly List<DataGridColumn<BookDTO>> columns = new()
     {
-        new() { Title = "Название", Value = b => b.Title, Width = 300 },
-        new() { Title = "Автор", Value = b => b.Author, Width = 250 },
-        new() { Title = "Год", Value = b => b.Year, FilterKind = FilterKind.Number, Width = 100 },
-        new() { Title = "Жанр", Value = b => b.Genre, Width = 200 }
+        new() { Title = "Название", Value = b => b.Title, Width = 300, ServerSortKey = "title" },
+        new() { Title = "Автор", Value = b => b.Author, Width = 250, ServerSortKey = "author" },
+        new() { Title = "Год", Value = b => b.Year, FilterKind = FilterKind.Number, Width = 100, ServerSortKey = "year" },
+        new() { Title = "Жанр", Value = b => b.Genre, Width = 200, ServerSortKey = "genre" }
     };
 
     private List<DataGridAction<BookDTO>> actions = new();
@@ -232,24 +249,71 @@ else if (books != null)
         });
     }
 
-    private async Task LoadAsync()
+    private Task RefreshAsync() => LoadAsync();
+
+    private async Task LoadAsync(bool debounce = false)
     {
+        loadCts?.Cancel();
+        loadCts?.Dispose();
+
+        var cts = new CancellationTokenSource();
+        loadCts = cts;
         isLoading = true;
+
         try
         {
-            var resp = await ApiClient.GetAllBooksAsync();
+            // Гасим лавину запросов при вводе в поиске: каждый следующий
+            // вызов отменяет предыдущую задержку и запрос.
+            if (debounce)
+                await Task.Delay(300, cts.Token);
+
+            var resp = await ApiClient.SearchBooksAsync(new SearchBooksRequest
+            {
+                Query = search,
+                PageNumber = pageNumber,
+                PageSize = pageSize,
+                SortBy = sortBy,
+                SortDescending = sortDescending
+            }, cts.Token);
+
+            if (cts.IsCancellationRequested) return;
+
             books = resp.Book.ToList();
+            totalCount = resp.TotalCount;
+        }
+        catch (OperationCanceledException)
+        {
+            return;
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка загрузки: {ex.Message}");
+            if (!cts.IsCancellationRequested)
+                Toast.ShowError($"Ошибка загрузки: {ex.Message}");
         }
         finally
         {
-            isLoading = false;
+            if (ReferenceEquals(loadCts, cts))
+                isLoading = false;
         }
 
-        await InvokeAsync(StateHasChanged);
+        if (!cts.IsCancellationRequested)
+            await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task OnSearch(string query)
+    {
+        search = query;
+        pageNumber = 1;
+        await LoadAsync(debounce: true);
+    }
+
+    private async Task OnPageRequest(DataGridPageRequest request)
+    {
+        pageNumber = request.PageNumber;
+        pageSize = request.PageSize;
+        sortBy = request.SortColumn ?? "title";
+        sortDescending = request.SortDescending;
+        await LoadAsync();
     }
 
     private async Task OpenCreateDialogAsync()
@@ -360,6 +424,13 @@ else if (books != null)
             await ApiClient.DeleteBookAsync(book.Id);
             Toast.ShowSuccess($"Книга «{book.Title}» удалена");
             await LoadAsync();
+
+            // Удалили последнюю запись страницы — возвращаемся на предыдущую.
+            if (books is { Count: 0 } && pageNumber > 1)
+            {
+                pageNumber--;
+                await LoadAsync();
+            }
         }
         catch (Exception ex)
         {

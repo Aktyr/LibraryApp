@@ -29,8 +29,28 @@ public static class UsersProxyEndpoints
     #region Pass-through (WebAPI)
 
     private static Task<IResult> GetAllAsync(
-        IHttpClientFactory httpFactory, CancellationToken ct)
-            => ProxyForwarder.ForwardAsync(httpFactory, HttpMethod.Get, "/api/users", null, ct);
+        int? pageNumber,
+        int? pageSize,
+        string? query,
+        UserRole? role,
+        SubscriptionStatus? status,
+        string? sortBy,
+        bool? sortDescending,
+        IHttpClientFactory httpFactory,
+        CancellationToken ct)
+    {
+        var q = new List<string>();
+        if (pageNumber.HasValue) q.Add($"pageNumber={pageNumber.Value}");
+        if (pageSize.HasValue) q.Add($"pageSize={pageSize.Value}");
+        if (!string.IsNullOrWhiteSpace(query)) q.Add($"query={Uri.EscapeDataString(query)}");
+        if (role.HasValue) q.Add($"role={role.Value}");
+        if (status.HasValue) q.Add($"status={status.Value}");
+        if (!string.IsNullOrWhiteSpace(sortBy)) q.Add($"sortBy={Uri.EscapeDataString(sortBy)}");
+        if (sortDescending == true) q.Add("sortDescending=true");
+
+        var qs = q.Count > 0 ? "?" + string.Join("&", q) : "";
+        return ProxyForwarder.ForwardAsync(httpFactory, HttpMethod.Get, $"/api/users{qs}", null, ct);
+    }
 
     private static Task<IResult> GetByIdAsync(
         Guid id, IHttpClientFactory httpFactory, CancellationToken ct)

@@ -12,6 +12,11 @@ public class AuditEndpoints : EndpointBase
         [FromQuery] AuditActionType? actionType,
         [FromQuery] Guid? userId,
         [FromQuery] string? entityType,
+        [FromQuery] string? query,
+        [FromQuery] int? pageNumber,
+        [FromQuery] int? pageSize,
+        [FromQuery] string? sortBy,
+        [FromQuery] bool? sortDescending,
         GetAuditLogCommand command,
         CancellationToken ct)
     {
@@ -21,7 +26,12 @@ public class AuditEndpoints : EndpointBase
             ToDate = toDate,
             ActionType = actionType,
             UserId = userId,
-            EntityType = entityType
+            EntityType = entityType,
+            Query = query,
+            PageNumber = pageNumber ?? 1,
+            PageSize = pageSize ?? 50,
+            SortBy = sortBy,
+            SortDescending = sortDescending ?? false
         };
         return Results.Ok(await command.Execute(request, ct));
     }

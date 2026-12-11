@@ -28,6 +28,22 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     /// <summary>Включает режим серверного поиска (отключает локальную фильтрацию).</summary>
     [Parameter] public bool IsServerSideSearch { get; set; } = false;
 
+    /// <summary>
+    /// Режим серверной пагинации: <see cref="Items"/> содержит только текущую страницу,
+    /// общее число строк задаёт <see cref="TotalCount"/>, а за страницами грид ходит
+    /// через <see cref="OnPageRequest"/>.
+    /// </summary>
+    [Parameter] public bool IsServerSidePaging { get; set; } = false;
+
+    /// <summary>Общее число строк на сервере (только для режима серверной пагинации).</summary>
+    [Parameter] public int TotalCount { get; set; } = 0;
+
+    /// <summary>
+    /// Запрос очередной страницы при серверной пагинации. Страница-владелец
+    /// загружает данные и обновляет <see cref="Items"/> и <see cref="TotalCount"/>.
+    /// </summary>
+    [Parameter] public EventCallback<DataGridPageRequest> OnPageRequest { get; set; }
+
     /// <summary>Событие, вызываемое при вводе текста в поиск (для серверного поиска).</summary>
     [Parameter] public EventCallback<string> OnSearch { get; set; }
 
@@ -142,7 +158,17 @@ public partial class DataGrid<TItem> : IAsyncDisposable
                 {
                     PageSize = savedSize.Value;
                     _lastPageSize = PageSize;
-                    RefreshFiltered();
+
+                    if (IsServerSidePaging)
+                    {
+                        currentPage = 1;
+                        await RequestPageAsync();
+                    }
+                    else
+                    {
+                        RefreshFiltered();
+                    }
+
                     StateHasChanged();
                 }
             }
@@ -187,6 +213,19 @@ public partial class DataGrid<TItem> : IAsyncDisposable
 
     private void RefreshFiltered()
     {
+        // Серверная пагинация: Items — уже готовая страница. Фильтрация, сортировка
+        // и срез строк выполняются в БД, локально их повторять нельзя.
+        if (IsServerSidePaging)
+        {
+            filteredItems.Clear();
+            filteredItems.AddRange(Items);
+            if (currentPage > TotalPages) currentPage = TotalPages;
+            if (currentPage < 1) currentPage = 1;
+            pageItems.Clear();
+            pageItems.AddRange(Items);
+            return;
+        }
+
         IEnumerable<TItem> result = Items;
 
         // Если это серверный поиск — мы доверяем родителю, он уже прислал отфильтрованные данные
@@ -337,18 +376,31 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         return ordered ?? source;
     }
 
-    private void SortBy(DataGridColumn<TItem> col)
+    private async Task SortBy(DataGridColumn<TItem> col)
     {
+        // В серверном режиме сортировать можно только колонки с полем на сервере.
+        if (IsServerSidePaging && string.IsNullOrEmpty(col.ServerSortKey)) return;
+
         var idx = sortCriteria.FindIndex(s => s.ColId == col.Id);
         if (idx < 0) sortCriteria.Add((col.Id, true));
         else if (sortCriteria[idx].Ascending) sortCriteria[idx] = (col.Id, false);
         else sortCriteria.RemoveAt(idx);
 
         currentPage = 1;
-        RefreshFiltered();
+
+        if (IsServerSidePaging) await RequestPageAsync();
+        else RefreshFiltered();
     }
 
-    private void ResetSort() { sortCriteria.Clear(); currentPage = 1; settingsMenuOpen = false; RefreshFiltered(); }
+    private async Task ResetSort()
+    {
+        sortCriteria.Clear();
+        currentPage = 1;
+        settingsMenuOpen = false;
+
+        if (IsServerSidePaging) await RequestPageAsync();
+        else RefreshFiltered();
+    }
 
     private string SortIcon(DataGridColumn<TItem> col)
     {
@@ -363,7 +415,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         filter = e.Value?.ToString() ?? "";
         currentPage = 1;
 
-        if (IsServerSideSearch)
+        if (IsServerSideSearch || IsServerSidePaging)
         {
             await OnSearch.InvokeAsync(filter);
         }
@@ -377,7 +429,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         filter = "";
         currentPage = 1;
 
-        if (IsServerSideSearch)
+        if (IsServerSideSearch || IsServerSidePaging)
         {
             await OnSearch.InvokeAsync(filter);
         }
@@ -697,10 +749,19 @@ public partial class DataGrid<TItem> : IAsyncDisposable
 
     private int currentPage = 1;
     private readonly List<TItem> pageItems = new();
-    private int TotalPages => Math.Max(1, (filteredItems.Count + PageSize - 1) / PageSize);
+    private int TotalPages => Math.Max(1, (TotalRows + PageSize - 1) / PageSize);
+    private int TotalRows => IsServerSidePaging ? TotalCount : filteredItems.Count;
 
     private void RebuildPage()
     {
+        // В серверном режиме Items уже ограничен одной страницей.
+        if (IsServerSidePaging)
+        {
+            pageItems.Clear();
+            pageItems.AddRange(Items);
+            return;
+        }
+
         var skip = (currentPage - 1) * PageSize;
         pageItems.Clear();
         pageItems.AddRange(filteredItems.Skip(skip).Take(PageSize));
@@ -715,27 +776,58 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         for (int i = start; i <= end; i++) yield return i;
     }
 
-    private void GoToPage(int page)
+    private async Task GoToPage(int page)
     {
         var clamped = Math.Clamp(page, 1, TotalPages);
         if (clamped == currentPage) return;
         currentPage = clamped;
+
+        if (IsServerSidePaging)
+        {
+            await RequestPageAsync();
+            return;
+        }
+
         RebuildPage();
         StateHasChanged();
     }
 
-    private void FirstPage() => GoToPage(1);
-    private void PrevPage() => GoToPage(currentPage - 1);
-    private void NextPage() => GoToPage(currentPage + 1);
-    private void LastPage() => GoToPage(TotalPages);
+    private Task FirstPage() => GoToPage(1);
+    private Task PrevPage() => GoToPage(currentPage - 1);
+    private Task NextPage() => GoToPage(currentPage + 1);
+    private Task LastPage() => GoToPage(TotalPages);
+
+    /// <summary>
+    /// Сообщает странице-владельцу номер страницы, размер и сортировку.
+    /// Применяется только в режиме <see cref="IsServerSidePaging"/>.
+    /// </summary>
+    private Task RequestPageAsync()
+    {
+        var sort = sortCriteria.FirstOrDefault();
+        string? sortColumn = null;
+        var sortDescending = false;
+
+        if (sort.ColId is not null)
+        {
+            var column = Columns.FirstOrDefault(c => c.Id == sort.ColId);
+            sortColumn = column?.ServerSortKey;
+            sortDescending = !sort.Ascending;
+        }
+
+        return OnPageRequest.InvokeAsync(
+            new DataGridPageRequest(currentPage, PageSize, sortColumn, sortDescending));
+    }
 
     private async Task OnPageSizeChanged(ChangeEventArgs e)
     {
         if (int.TryParse(e.Value?.ToString(), out var size) && size > 0)
         {
             PageSize = size;
+            _lastPageSize = size;
             currentPage = 1;
-            RebuildPage();
+
+            if (IsServerSidePaging) await RequestPageAsync();
+            else RebuildPage();
 
             try
             {

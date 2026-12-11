@@ -9,7 +9,7 @@ public class SearchBooksCommand(IUnitOfWork unitOfWork)
 
         // Защита от некорректных входных данных
         var pageNumber = request.PageNumber < 1 ? 1 : request.PageNumber;
-        var pageSize = request.PageSize < 1 ? 20 : request.PageSize;
+        var pageSize = request.PageSize < 1 ? 20 : Math.Min(request.PageSize, 200);
 
         // Считаем TotalCount. 
         // GroupBy(1).Select(Count()) — это трюк, который EF Core транслирует в SQL "SELECT COUNT(*)".
@@ -148,6 +148,7 @@ public class SearchBooksCommand(IUnitOfWork unitOfWork)
             "author" => request.SortDescending ? query.OrderByDescending(b => b.Author) : query.OrderBy(b => b.Author),
             "year" => request.SortDescending ? query.OrderByDescending(b => b.Year) : query.OrderBy(b => b.Year),
             "publisher" => request.SortDescending ? query.OrderByDescending(b => b.Publisher) : query.OrderBy(b => b.Publisher),
+            "genre" => request.SortDescending ? query.OrderByDescending(b => b.Genre) : query.OrderBy(b => b.Genre),
             _ => query.OrderBy(b => b.Title)
         };
     }

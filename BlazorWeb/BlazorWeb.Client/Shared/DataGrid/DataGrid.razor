@@ -102,7 +102,7 @@
         @if (ShowSelectionInfo && SelectionMode != DataGridSelectionMode.None)
         {
             <span class="dg-info">
-                Выбрано: <b>@SelectedItems.Count</b> из @filteredItems.Count
+                Выбрано: <b>@SelectedItems.Count</b> из @TotalRows
                 <button class="dg-clear-inline"
                         @onclick="ClearSelection"
                         disabled="@(SelectedItems.Count == 0)"
@@ -214,7 +214,7 @@
                     var index = i;
                     var col = Columns[index];
                     <th class="@(col.Sortable ? "dg-sortable" : null)">
-                        <div class="dg-th-content" @onclick="() => { if (col.Sortable) SortBy(col); }">
+                        <div class="dg-th-content" @onclick="async () => { if (col.Sortable) await SortBy(col); }">
                             @col.Title
                             @if (col.Sortable)
                             {
@@ -308,13 +308,13 @@
         <button class="dg-btn" @onclick="LastPage" disabled="@(currentPage >= TotalPages)" title="Последняя страница">»</button>
 
         <span class="dg-page-info">
-            @if (filteredItems.Count == 0)
+            @if (TotalRows == 0)
             {
                 <text>0 из 0</text>
             }
             else
             {
-                <text>@(((currentPage - 1) * PageSize) + 1)–@(Math.Min(currentPage * PageSize, filteredItems.Count)) из @filteredItems.Count</text>
+                <text>@(((currentPage - 1) * PageSize) + 1)–@(Math.Min(currentPage * PageSize, TotalRows)) из @TotalRows</text>
             }
         </span>
 

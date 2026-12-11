@@ -45,6 +45,13 @@ public class DataGridColumn<TItem>
     public Func<TItem, IComparable?>? SortKey { get; set; }
 
     /// <summary>
+    /// Имя поля сортировки на сервере. В режиме
+    /// <see cref="DataGrid{TItem}.IsServerSidePaging"/> колонка,
+    /// у которой ключ не задан, не сортируется.
+    /// </summary>
+    public string? ServerSortKey { get; set; }
+
+    /// <summary>
     /// Строка, по которой колонка участвует в строке быстрого поиска
     /// и в операторах сравнения строк.
     /// Если не задана — берётся <c>Value(item)?.ToString()</c>.

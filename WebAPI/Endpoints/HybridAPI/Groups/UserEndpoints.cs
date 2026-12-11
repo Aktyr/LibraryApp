@@ -6,7 +6,29 @@ namespace WebAPI.Endpoints.HybridAPI.Groups;
 public class UserEndpoints : EndpointBase
 {
     [HttpGet]
-    public async Task<IResult> GetAll(GetAllUsersCommand command, CancellationToken ct) => Results.Ok(await command.Execute(new EmptyRequest(), ct));
+    public async Task<IResult> GetAll(
+        [FromQuery] int? pageNumber,
+        [FromQuery] int? pageSize,
+        [FromQuery] string? query,
+        [FromQuery] UserRole? role,
+        [FromQuery] SubscriptionStatus? status,
+        [FromQuery] string? sortBy,
+        [FromQuery] bool? sortDescending,
+        GetAllUsersCommand command,
+        CancellationToken ct)
+    {
+        var request = new GetUsersRequest
+        {
+            PageNumber = pageNumber ?? 1,
+            PageSize = pageSize ?? 20,
+            Query = query,
+            Role = role,
+            Status = status,
+            SortBy = sortBy ?? "name",
+            SortDescending = sortDescending ?? false
+        };
+        return Results.Ok(await command.Execute(request, ct));
+    }
 
     [HttpGet("{id:guid}")]
     public async Task<IResult> GetById(Guid id, GetUserCommand command, CancellationToken ct) => Results.Ok(await command.Execute(new GetUserRequest { Id = new Id(id) }, ct));

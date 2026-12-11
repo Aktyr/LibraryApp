@@ -8,5 +8,10 @@ public interface IAuditApiClient
         AuditActionType? actionType = null,
         Guid? userId = null,
         string? entityType = null,
+        string? query = null,
+        int pageNumber = 1,
+        int pageSize = 50,
+        string? sortBy = null,
+        bool sortDescending = false,
         CancellationToken ct = default);
 }

@@ -6,6 +6,7 @@
 @using LibApp.Core.Enums
 @using LibApp.Core.Policies
 @using Microsoft.AspNetCore.Authorization
+@using System.Globalization
 @attribute [EnumAuthorize(UserRole.Admin)]
 @inject IAuditApiClient AuditClient
 @inject IToastService Toast
@@ -13,38 +14,65 @@
 
 <PageTitle>Журнал аудита</PageTitle>
 
-<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/reports"))" OnRefresh="LoadAsync" IsLoading="@isLoading" />
+<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/reports"))" OnRefresh="RefreshAsync" IsLoading="@isLoading" />
 
 <h2>Журнал аудита</h2>
 
-@if (isLoading && records == null)
+@if (records == null)
 {
     <p>Загрузка...</p>
 }
-else if (records != null)
+else
 {
     <div class="d-flex gap-4 mb-3">
         <div>
             <small class="text-muted d-block">Всего записей</small>
-            <span class="fs-5 fw-semibold">@records.Count</span>
+            <span class="fs-5 fw-semibold">@totalCount</span>
         </div>
     </div>
 
-    @if (records.Count == 0)
-    {
-        <p class="text-muted">Записей нет.</p>
-    }
-    else
-    {
-        <DataGrid TItem="AuditLogDTO"
-                  Items="records"
-                  PageSize="25"
-                  Columns="columns"
-                  IsLoading="isLoading"
-                  Hint="<b>Двойной клик</b> по записи — полная информация о действии"
-                  SelectionMode="DataGridSelectionMode.Multiple"
-                  OnRowDoubleClick="OpenDetails" />
-    }
+    <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
+        <div>
+            <label class="form-label small mb-1">С даты</label>
+            <input type="date" class="form-control form-control-sm"
+                   value="@fromDateText" @onchange="OnFromDateChanged" />
+        </div>
+        <div>
+            <label class="form-label small mb-1">По дату</label>
+            <input type="date" class="form-control form-control-sm"
+                   value="@toDateText" @onchange="OnToDateChanged" />
+        </div>
+        <div>
+            <label class="form-label small mb-1">Действие</label>
+            <select class="form-select form-select-sm" @bind="actionFilter" @bind:after="ReloadFromFirstPageAsync">
+                <option value="">Все действия</option>
+                @foreach (var type in Enum.GetValues<AuditActionType>())
+                {
+                    <option value="@type">@type.DisplayName()</option>
+                }
+            </select>
+        </div>
+        <button class="btn btn-sm btn-outline-secondary"
+                @onclick="ResetFiltersAsync"
+                disabled="@(!HasFilters)">
+            Сбросить фильтры
+        </button>
+    </div>
+
+    <DataGrid TItem="AuditLogDTO"
+              Items="records"
+              PageSize="pageSize"
+              TotalCount="totalCount"
+              IsServerSidePaging="true"
+              OnPageRequest="OnPageRequest"
+              OnSearch="OnSearch"
+              ShowFilterMenu="false"
+              ShowExport="false"
+              IsLoading="isLoading"
+              Columns="columns"
+              Hint="<b>Двойной клик</b> по записи — полная информация о действии"
+              SelectionMode="DataGridSelectionMode.Multiple"
+              OnRowDoubleClick="OpenDetails" />
 }
 
 <ModalDialog IsVisible="@(detailsRecord != null)" OnClose="CloseDetails" Title="Запись аудита">
@@ -127,6 +155,22 @@ else if (records != null)
     private List<AuditLogDTO>? records;
     private AuditLogDTO? detailsRecord;
 
+    private int pageNumber = 1;
+    private int pageSize = 25;
+    private int totalCount;
+    private string search = "";
+    private string? sortBy;
+    private bool sortDescending;
+
+    private DateTime? fromDate;
+    private DateTime? toDate;
+    private string? fromDateText;
+    private string? toDateText;
+    private AuditActionType? actionFilter;
+    private CancellationTokenSource? loadCts;
+
+    private bool HasFilters => fromDate.HasValue || toDate.HasValue || actionFilter.HasValue;
+
     private readonly List<DataGridColumn<AuditLogDTO>> columns = new()
     {
         new()
@@ -136,6 +180,7 @@ else if (records != null)
             FilterKind = FilterKind.Date,
             Value = l => l.Timestamp,
             FilterText = l => l.Timestamp.ToLocalTime().ToString("yyyy-MM-dd"),
+            ServerSortKey = "timestamp",
             Template = item => b =>
                 b.AddContent(0, item.Timestamp.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss"))
         },
@@ -144,7 +189,8 @@ else if (records != null)
             Title = "Пользователь",
             Width = 220,
             Value = l => l.UserName,
-            FilterText = l => l.UserName
+            FilterText = l => l.UserName,
+            ServerSortKey = "user"
         },
         new()
         {
@@ -154,6 +200,7 @@ else if (records != null)
             FilterKind = FilterKind.Enum,
             EnumType = typeof(AuditActionType),
             FilterText = l => l.ActionType.DisplayName(),
+            ServerSortKey = "action",
             Template = item => b =>
             {
                 var (bg, fg) = AuditActionStyle.Get(item.ActionType);
@@ -168,12 +215,14 @@ else if (records != null)
         {
             Title = "Сущность",
             Width = 130,
-            Value = l => l.EntityType
+            Value = l => l.EntityType,
+            ServerSortKey = "entity"
         },
         new()
         {
             Title = "ID сущности",
             Width = 130,
+            Sortable = false,
             Value = l => l.EntityId,
             FilterText = l => l.EntityId?.ToString() ?? "",
             Template = item => b => b.AddContent(0, item.EntityId.HasValue
@@ -184,10 +233,11 @@ else if (records != null)
         {
             Title = "Детали",
             Width = 500,
+            Sortable = false,
             Value = l => l.Details,
             FilterText = l => l.Details ?? "",
             // Template вместо Value: нужен title с полным текстом и CSS-ellipsis.
-            // Value оставлен для сортировки и фильтрации.
+            // Value оставлен для фильтрации.
             Template = item => b =>
             {
                 b.OpenElement(0, "span");
@@ -225,23 +275,106 @@ else if (records != null)
         };
     }
 
-    private async Task LoadAsync()
+    private async Task LoadAsync(bool debounce = false)
     {
+        loadCts?.Cancel();
+        loadCts?.Dispose();
+
+        var cts = new CancellationTokenSource();
+        loadCts = cts;
         isLoading = true;
+
         try
         {
-            // todo в будущем может очень много записей, нужно будет сделать постраничную загрузку. Это касается и других таблиц
-            var resp = await AuditClient.GetAuditLogAsync();
+            // Гасим лавину запросов при вводе: следующий вызов отменяет предыдущий.
+            if (debounce)
+                await Task.Delay(300, cts.Token);
+
+            var resp = await AuditClient.GetAuditLogAsync(
+                fromDate: fromDate,
+                toDate: toDate,
+                actionType: actionFilter,
+                query: search,
+                pageNumber: pageNumber,
+                pageSize: pageSize,
+                sortBy: sortBy,
+                sortDescending: sortDescending,
+                ct: cts.Token);
+
+            if (cts.IsCancellationRequested) return;
+
             records = resp.Data.ToList();
+            totalCount = resp.TotalCount;
+        }
+        catch (OperationCanceledException)
+        {
+            return;
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка загрузки: {ex.Message}");
+            if (!cts.IsCancellationRequested)
+                Toast.ShowError($"Ошибка загрузки: {ex.Message}");
         }
         finally
         {
-            isLoading = false;
+            if (ReferenceEquals(loadCts, cts))
+                isLoading = false;
         }
-        await InvokeAsync(StateHasChanged);
+
+        if (!cts.IsCancellationRequested)
+            await InvokeAsync(StateHasChanged);
+    }
+
+    private Task RefreshAsync() => LoadAsync();
+
+    private async Task OnSearch(string query)
+    {
+        search = query;
+        pageNumber = 1;
+        await LoadAsync(debounce: true);
+    }
+
+    private async Task OnPageRequest(DataGridPageRequest request)
+    {
+        pageNumber = request.PageNumber;
+        pageSize = request.PageSize;
+        sortBy = request.SortColumn;
+        sortDescending = request.SortDescending;
+        await LoadAsync();
+    }
+
+    private async Task OnFromDateChanged(ChangeEventArgs e)
+    {
+        fromDateText = e.Value?.ToString();
+        fromDate = ParseDate(fromDateText);
+        await ReloadFromFirstPageAsync();
+    }
+
+    private async Task OnToDateChanged(ChangeEventArgs e)
+    {
+        toDateText = e.Value?.ToString();
+        toDate = ParseDate(toDateText);
+        await ReloadFromFirstPageAsync();
+    }
+
+    private static DateTime? ParseDate(string? text)
+        => DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+            ? date
+            : null;
+
+    private async Task ReloadFromFirstPageAsync()
+    {
+        pageNumber = 1;
+        await LoadAsync();
+    }
+
+    private async Task ResetFiltersAsync()
+    {
+        fromDate = null;
+        toDate = null;
+        fromDateText = null;
+        toDateText = null;
+        actionFilter = null;
+        await ReloadFromFirstPageAsync();
     }
 }
