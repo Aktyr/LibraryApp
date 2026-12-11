@@ -28,7 +28,7 @@
 <PageTitle>Профиль — @FullName</PageTitle>
 
 @* ---------- Шапка ---------- *@
-<PageHeader BackUrl="@BackUrl" OnRefresh="ReloadAsync" IsLoading="@isLoading">
+<PageHeader BackUrl="@BackUrl" BackText="@(BackLink.HasReturnUrl(Nav) ? "назад" : "к списку")" OnRefresh="ReloadAsync" IsLoading="@isLoading">
     <ChildContent>
         @if (user != null)
         {
