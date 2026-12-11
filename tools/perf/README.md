@@ -1,0 +1,88 @@
+# Замер p95 (этап 2)
+
+Инструменты для воспроизводимого базового замера latency до оптимизаций.
+Используется отдельная БД `libapp_perf` в контейнере `libapp-postgres`: dev-база `libapp` не затрагивается.
+
+## Данные
+
+`seed-perf.sql` наполняет пустую `libapp_perf`:
+
+| Сущность | Строк |
+| --- | ---: |
+| Книги | 10 000 |
+| Экземпляры (`RoomBook`) | 20 000 |
+| Пользователи (читатели) | 5 000 |
+| Выдачи (`UserRoomBook`) | 50 000 |
+| Записи аудита | 100 000 |
+
+Скрипт отказывается работать не в `libapp_perf` и не наполняет базу повторно.
+
+## Подготовка
+
+Требуется запущенный контейнер Postgres и API, направленный на `libapp_perf`.
+
+```powershell
+# 1. Новая пустая БД
+docker exec libapp-postgres psql -U postgres -c "CREATE DATABASE libapp_perf;"
+
+# 2. API на отдельном порту; миграции применяются при старте
+$env:ConnectionStrings__DefaultConnection = 'Host=127.0.0.1;Port=5434;Database=libapp_perf;Username=postgres;Password=postgres'
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+$env:ASPNETCORE_URLS = 'http://localhost:7272'
+dotnet run --project WebAPI --no-launch-profile
+
+# 3. Тестовый администратор (пароль только для локальной perf-БД)
+$body = @{
+    email = 'perf-admin@library.local'; password = 'PerfAdmin123!'
+    lastName = 'Perf'; firstName = 'Admin'; middleName = ''
+    contactInfo = 'perf-admin@library.local'
+} | ConvertTo-Json
+Invoke-RestMethod -Uri 'http://localhost:7272/api/auth/register' -Method Post `
+    -Body $body -ContentType 'application/json'
+
+# 4. Повышение до Admin: токен выдаётся с ролью Reader, поэтому после UPDATE нужен повторный вход
+docker exec libapp-postgres psql -U postgres -d libapp_perf -c 'UPDATE library."User" SET "Role"=''Admin'', "SubscriptionStatus"=''Active'' WHERE "Email"=''perf-admin@library.local'';'
+
+# 5. Наполнение
+docker cp tools/perf/seed-perf.sql libapp-postgres:/tmp/seed-perf.sql
+docker exec libapp-postgres psql -U postgres -d libapp_perf -f /tmp/seed-perf.sql
+```
+
+## Замер
+
+`measure-p95.ps1` логинится по email/паролю, делает 3 прогревочных запроса (не входят в статистику),
+затем `Requests` запросов с `Concurrency` параллельными воркерами. Считаются p50/p95/p99, max и средний размер ответа.
+
+```powershell
+.\tools\perf\measure-p95.ps1 -Endpoint catalog -Requests 200 -Concurrency 20 `
+    -Email perf-admin@library.local -Password 'PerfAdmin123!'
+
+.\tools\perf\measure-p95.ps1 -Endpoint books  -Requests 10 -Concurrency 3  -Email perf-admin@library.local -Password 'PerfAdmin123!'
+.\tools\perf\measure-p95.ps1 -Endpoint users  -Requests 20 -Concurrency 5  -Email perf-admin@library.local -Password 'PerfAdmin123!'
+.\tools\perf\measure-p95.ps1 -Endpoint audit  -Requests 6  -Concurrency 2  -Email perf-admin@library.local -Password 'PerfAdmin123!'
+.\tools\perf\measure-p95.ps1 -Endpoint profile -Requests 100 -Concurrency 10 -Email perf-admin@library.local -Password 'PerfAdmin123!'
+
+# ID любого читателя из сида: perf1@test.local
+.\tools\perf\measure-p95.ps1 -Endpoint user-books -Requests 100 -Concurrency 10 -UserId <user-id> `
+    -Email perf-admin@library.local -Password 'PerfAdmin123!'
+```
+
+Сценарии: `catalog` — поиск с `pageSize=20`; `books` — полная выгрузка каталога; `users` — полная выгрузка пользователей;
+`audit` — полный журнал; `profile` — `/api/users/my-profile`; `user-books` — выдачи конкретного читателя.
+
+## Базовая линия (11.12.2026)
+
+Локальный dev-контур, API на `http://localhost:7272`, отдельная БД. Цель ТЗ — p95 ≤ 500 мс.
+
+| Сценарий | Запросов / конкурентность | p50, мс | p95, мс | p99, мс | Ответ |
+| --- | --- | ---: | ---: | ---: | ---: |
+| catalog (`pageSize=20`) | 200 / 20 | 12,3 | 43,7 | 58,1 | 15,8 КБ |
+| books (10 000) | 10 / 3 | 795,4 | 933,1 | 933,1 | 7,9 МБ |
+| users (5 000) | 20 / 5 | 1248,2 | 1278,0 | 1282,8 | 1,5 МБ |
+| audit (100 000) | 6 / 2 | 907,8 | 1012,7 | 1012,7 | 40,4 МБ |
+| profile | 100 / 10 | 5,5 | 6,2 | 7,3 | 0,4 КБ |
+| user-books | 100 / 10 | 6,8 | 39,4 | 39,7 | 3,3 КБ |
+
+Первый «холодный» запрос аудита занял ~58 с; в статистику не входит, но показывает стоимость
+первичной материализации полной выгрузки. Узкие места для этапа 2 — `books`, `users`, `audit`:
+полные выгрузки без пагинации. Каталог с постраничной выборкой и точечные профильные запросы уже укладываются в цель.
