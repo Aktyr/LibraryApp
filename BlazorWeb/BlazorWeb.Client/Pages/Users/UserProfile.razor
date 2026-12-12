@@ -816,7 +816,22 @@ else
             var roomsResp = await RoomClient.GetAllRoomsAsync();
             rooms = roomsResp.Room.ToList();
 
-            var booksResp = await BookClient.GetAllBooksAsync();
+            // Каталог нужен только для подписей доступных к выдаче книг,
+            // поэтому грузим лишь те книги, что реально есть в комнатах.
+            var bookIds = rooms
+                .SelectMany(r => r.RoomBook)
+                .Where(rb => rb.BookCount - rb.BorrowedCount > 0)
+                .Select(rb => rb.BookId)
+                .Distinct()
+                .ToList();
+
+            if (bookIds.Count == 0)
+            {
+                bookById = new();
+                return;
+            }
+
+            var booksResp = await BookClient.GetBooksByIdsAsync(bookIds);
             bookById = booksResp.Book.ToDictionary(b => b.Id);
         }
         catch (Exception ex)
