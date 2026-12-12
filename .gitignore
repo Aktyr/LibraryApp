@@ -551,3 +551,6 @@ books.json
 rooms.json
 userroombooks.json
 .env
+
+# AppCAT scanner output
+.appmod/
