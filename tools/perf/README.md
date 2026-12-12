@@ -65,11 +65,16 @@ docker exec libapp-postgres psql -U postgres -d libapp_perf -f /tmp/seed-perf.sq
 # ID любого читателя из сида: perf1@test.local
 .\tools\perf\measure-p95.ps1 -Endpoint user-books -Requests 100 -Concurrency 10 -UserId <user-id> `
     -Email perf-admin@library.local -Password 'PerfAdmin123!'
+
+# Доступные для выдачи экземпляры в профиле читателя (модалка «Доступные книги»)
+.\tools\perf\measure-p95.ps1 -Endpoint available-books -Requests 100 -Concurrency 10 -UserId <user-id> `
+    -Email perf-admin@library.local -Password 'PerfAdmin123!'
 ```
 
 Сценарии: `catalog` — поиск с `pageSize=20`; `books` — полная выгрузка каталога (`GET /api/books`, из UI больше не вызывается,
 эндпоинт остаётся для API-клиентов); `users` — страница пользователей `pageSize=20`; `audit` — страница журнала `pageSize=50`;
-`profile` — `/api/users/my-profile`; `user-books` — выдачи конкретного читателя.
+`profile` — `/api/users/my-profile`; `user-books` — выдачи конкретного читателя; `available-books` — страница
+доступных экземпляров для читателя (`pageSize=10`, сортировка по названию).
 
 ## Базовая линия (11.12.2026)
 
@@ -111,3 +116,15 @@ docker exec libapp-postgres psql -U postgres -d libapp_perf -f /tmp/seed-perf.sq
 серверной пагинацией доступных экземпляров (отдельная задача), а не заменой эндпоинта.
 
 Профиль в dev-контуре (34 книги) грузит пакет за ~9–15 мс, ошибок и заглушек `[guid]` в названиях нет.
+
+## После пагинации доступных экземпляров (12.12.2026)
+
+Модалка «Доступные книги» в `UserProfile` больше не грузит комнаты и каталог целиком: `GET /api/rooms/available-books`
+отдаёт страницу (`pageSize=10`) с поиском, сортировкой и `TotalCount`, фильтр по доступности и исключение уже выданных
+названий выполняются в БД.
+
+| Сценарий | Запросов / конкурентность | p50, мс | p95, мс | p99, мс | Ответ |
+| --- | --- | ---: | ---: | ---: | ---: |
+| available-books (`pageSize=10`) | 100 / 10 | 25,2 | 55,6 | 57,7 | 1,6 КБ |
+
+До правки тот же экран собирался из `GET /api/rooms` и пакетного `POST /api/books/batch`: p95 754 мс при 7,9 МБ.

@@ -1,6 +1,6 @@
 param(
     [string]$BaseUrl = 'http://localhost:7272',
-    [ValidateSet('catalog', 'books', 'users', 'audit', 'profile', 'user-books')]
+    [ValidateSet('catalog', 'books', 'users', 'audit', 'profile', 'user-books', 'available-books')]
     [string]$Endpoint = 'catalog',
     [int]$Requests = 100,
     [int]$Concurrency = 10,
@@ -19,10 +19,11 @@ $paths = @{
     'audit'      = '/api/audit?pageNumber=1&pageSize=50'
     'profile'    = '/api/users/my-profile'
     'user-books' = "/api/users/$UserId/books"
+    'available-books' = "/api/rooms/available-books?userId=$UserId&pageNumber=1&pageSize=10&sortBy=title"
 }
 
-if ($Endpoint -eq 'user-books' -and [string]::IsNullOrWhiteSpace($UserId)) {
-    throw 'Pass -UserId for the user-books scenario'
+if (($Endpoint -eq 'user-books' -or $Endpoint -eq 'available-books') -and [string]::IsNullOrWhiteSpace($UserId)) {
+    throw "Pass -UserId for the $Endpoint scenario"
 }
 
 if ([string]::IsNullOrWhiteSpace($Token) -and -not [string]::IsNullOrWhiteSpace($Email)) {

@@ -9,6 +9,34 @@ public class RoomEndpoints : EndpointBase
     [EnumAuthorize(UserRole.Reader)]
     public async Task<IResult> GetAll(GetAllRoomsCommand command, CancellationToken ct) => Results.Ok(await command.Execute(new EmptyRequest(), ct));
 
+    /// <summary>
+    /// Страница экземпляров, доступных для выдачи. Используется модалкой
+    /// «Доступные книги» в профиле читателя вместо полной выгрузки комнат и книг.
+    /// </summary>
+    [HttpGet("available-books")]
+    public async Task<IResult> GetAvailableBooks(
+        [FromQuery] Guid? userId,
+        [FromQuery] string? query,
+        [FromQuery] string? sortBy,
+        [FromQuery] bool? sortDescending,
+        [FromQuery] int? pageNumber,
+        [FromQuery] int? pageSize,
+        GetAvailableRoomBooksCommand command,
+        CancellationToken ct)
+    {
+        var request = new GetAvailableRoomBooksRequest
+        {
+            UserId = userId,
+            Query = query,
+            SortBy = sortBy ?? "title",
+            SortDescending = sortDescending ?? false,
+            PageNumber = pageNumber ?? 1,
+            PageSize = pageSize ?? 20
+        };
+
+        return Results.Ok(await command.Execute(request, ct));
+    }
+
     [HttpGet("{id:guid}")]
     [EnumAuthorize(UserRole.Reader)]
     public async Task<IResult> GetById(Guid id, GetRoomCommand command, CancellationToken ct) => Results.Ok(await command.Execute(new GetRoomRequest { Id = new Id(id) }, ct));

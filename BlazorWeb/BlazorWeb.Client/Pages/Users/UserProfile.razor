@@ -11,12 +11,12 @@
 @using LibApp.Core.Interfaces
 @using LibApp.Core.Records
 @using LibApp.Core.Requests.Borrowing
+@using LibApp.Core.Requests.Entities.Room
 @using LibApp.Core.Requests.Entities.User
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
 @inject IUserApiClient UserClient
 @inject IRoomApiClient RoomClient
-@inject IBookApiClient BookClient
 @inject IBorrowingApiClient BorrowingClient
 @inject IConfirmService Confirm
 @inject NavigationManager Nav
@@ -67,13 +67,13 @@
 
                 <div class="vr mx-1" style="opacity: 0.25;"></div>
 
-                @if (availableRoomBooks.Count > 0)
+                @if (availableTotal > 0)
                 {
                     <button class="btn btn-sm btn-outline-primary"
                             @onclick="OpenAvailableBooksDialog"
                             disabled="@(isLoading || !CanBorrow)"
                             title="@(CanBorrow ? "Доступные книги для выдачи" : BorrowBlockReason)">
-                        📚 Доступные книги (@availableRoomBooks.Count)
+                        📚 Доступные книги (@availableTotal)
                     </button>
                 }
                 @if (returnedBorrows.Count > 0)
@@ -177,7 +177,7 @@ else
             Выдача новых книг заблокирована. Разблокируйте Профиль, чтобы продолжить выдачу.
         </div>
     }
-    else if (!CanBorrow && availableRoomBooks.Count > 0)
+    else if (!CanBorrow && availableTotal > 0)
     {
         <div class="alert alert-warning py-2 mb-4">
             ⚠️ @BorrowBlockReason
@@ -471,11 +471,17 @@ else
                 }
             </div>
         }
-        <DataGrid TItem="RoomBookOption"
-                  Items="availableRoomBooks"
+        <DataGrid TItem="AvailableRoomBookDTO"
+                  Items="availableBooks"
                   PageSize="10"
                   Columns="availableColumns"
                   Actions="availableActions"
+                  IsServerSidePaging="true"
+                  TotalCount="availableTotal"
+                  OnPageRequest="OnAvailablePageRequest"
+                  OnSearch="OnAvailableSearch"
+                  ShowFilterMenu="false"
+                  ShowExport="false"
                   Hint="<b>📖 Выдать</b> — двойной клик по книге или кнопка | <b>Лимит выдачи</b> — блокируется при превышении лимита книг или наличии просрочек"
                   SelectionMode="DataGridSelectionMode.Single"
                   OnRowDoubleClick="OpenBorrowDialog" />
@@ -516,8 +522,15 @@ else
     private UserDTO? user;
     private UserRole actorRole;
     private List<BorrowedBookDTO> allBorrows = new();
-    private List<RoomDTO> rooms = new();
-    private Dictionary<Guid, BookDTO> bookById = new();
+
+    // Серверная страница «Доступные книги»: в памяти только текущая страница.
+    private List<AvailableRoomBookDTO> availableBooks = new();
+    private int availableTotal;
+    private string? availableQuery;
+    private string availableSortBy = "title";
+    private bool availableSortDescending;
+    private int availablePageSize = 10;
+    private CancellationTokenSource? availableLoadCts;
 
     // Модалка редактирования пользователя
     private enum DialogMode { None, Edit }
@@ -527,7 +540,7 @@ else
 
     // Модалка выдачи
     private bool borrowDialogOpen;
-    private RoomBookOption? borrowDialogBook;
+    private AvailableRoomBookDTO? borrowDialogBook;
     private DateTime borrowDueDate = DateTime.Today.AddDays(14);
     private string? borrowDialogError;
 
@@ -632,28 +645,6 @@ else
 
     private string BorrowedColor => user == null ? "#333" : UserLimitStyle.GetColor(user.ActiveBorrowedCount, MaxBooksPerUser);
 
-    private List<RoomBookOption> availableRoomBooks
-    {
-        get
-        {
-            if (user == null) return new();
-            var takenTitles = activeBorrows.Select(b => b.BookTitle).ToHashSet();
-
-            return (from r in rooms
-                    from rb in r.RoomBook
-                    where rb.BookCount - rb.BorrowedCount > 0
-                    let book = bookById.GetValueOrDefault(rb.BookId)
-                    let title = book?.Title ?? $"[{rb.BookId}]"
-                    let author = book?.Author ?? ""
-                    where !takenTitles.Contains(title)
-                    let available = rb.BookCount - rb.BorrowedCount
-                    select new RoomBookOption(rb.Id, title, author, r.Name, available, rb.BookCount))
-                .OrderBy(o => o.BookTitle)
-                .ThenBy(o => o.RoomName)
-                .ToList();
-        }
-    }
-
     // ---- Выдача ----
     private string MinBorrowDateIso => DateTime.Today.ToString("yyyy-MM-dd");
     private string MaxBorrowDateIso => DateTime.Today.AddDays(MaxBorrowDays).ToString("yyyy-MM-dd");
@@ -681,18 +672,17 @@ else
 
     #region Колонки
 
-    private readonly List<DataGridColumn<RoomBookOption>> availableColumns = new()
+    private readonly List<DataGridColumn<AvailableRoomBookDTO>> availableColumns = new()
     {
-        new() { Title = "Книга", Value = o => o.BookTitle, Width = 300 },
-        new() { Title = "Автор", Value = o => o.BookAuthor, Width = 180 },
-        new() { Title = "Комната", Value = o => o.RoomName, Width = 160 },
+        new() { Title = "Книга", Value = o => o.BookTitle, Width = 300, ServerSortKey = "title" },
+        new() { Title = "Автор", Value = o => o.BookAuthor, Width = 180, ServerSortKey = "author" },
+        new() { Title = "Комната", Value = o => o.RoomName, Width = 160, ServerSortKey = "room" },
         new()
         {
             Title = "Доступно",
             Width = 130,
-            FilterKind = FilterKind.Number,
             Value = o => o.Available,
-            FilterText = o => o.Available.ToString(),
+            ServerSortKey = "available",
             Template = item => b => b.AddContent(0, $"{item.Available} из {item.Total}")
         }
     };
@@ -746,8 +736,8 @@ else
         }
     };
 
-    private List<DataGridAction<RoomBookOption>>? _availableActions;
-    private List<DataGridAction<RoomBookOption>> availableActions => _availableActions ??= new()
+    private List<DataGridAction<AvailableRoomBookDTO>>? _availableActions;
+    private List<DataGridAction<AvailableRoomBookDTO>> availableActions => _availableActions ??= new()
     {
         new()
         {
@@ -778,7 +768,7 @@ else
         _availableActions = null;
 
         await LoadAsync();
-        await LoadCatalogAsync();
+        await LoadAvailableBooksAsync(1, availablePageSize, availableSortBy, availableSortDescending);
         isLoading = false;
 
         StateHasChanged();
@@ -809,36 +799,76 @@ else
         }
     }
 
-    private async Task LoadCatalogAsync()
+    private Task OnAvailablePageRequest(DataGridPageRequest request)
+        => LoadAvailableBooksAsync(
+            request.PageNumber,
+            request.PageSize,
+            request.SortColumn ?? "title",
+            request.SortDescending);
+
+    private async Task OnAvailableSearch(string query)
     {
+        availableQuery = string.IsNullOrWhiteSpace(query) ? null : query;
+        await LoadAvailableBooksAsync(
+            1, availablePageSize, availableSortBy, availableSortDescending, debounce: true);
+    }
+
+    /// <summary>
+    /// Грузит одну страницу доступных экземпляров. Поиск, сортировка и пагинация
+    /// выполняются на сервере, поэтому в памяти держим только текущую страницу.
+    /// </summary>
+    private async Task LoadAvailableBooksAsync(
+        int pageNumber, int pageSize, string sortBy, bool sortDescending, bool debounce = false)
+    {
+        availableLoadCts?.Cancel();
+        availableLoadCts?.Dispose();
+
+        var cts = new CancellationTokenSource();
+        availableLoadCts = cts;
+
         try
         {
-            var roomsResp = await RoomClient.GetAllRoomsAsync();
-            rooms = roomsResp.Room.ToList();
+            // Гасим лавину запросов при вводе в поиске: следующий вызов
+            // отменяет предыдущую задержку и запрос.
+            if (debounce)
+                await Task.Delay(300, cts.Token);
 
-            // Каталог нужен только для подписей доступных к выдаче книг,
-            // поэтому грузим лишь те книги, что реально есть в комнатах.
-            var bookIds = rooms
-                .SelectMany(r => r.RoomBook)
-                .Where(rb => rb.BookCount - rb.BorrowedCount > 0)
-                .Select(rb => rb.BookId)
-                .Distinct()
-                .ToList();
-
-            if (bookIds.Count == 0)
+            var resp = await RoomClient.GetAvailableRoomBooksAsync(new GetAvailableRoomBooksRequest
             {
-                bookById = new();
-                return;
-            }
+                UserId = Id,
+                Query = availableQuery,
+                SortBy = sortBy,
+                SortDescending = sortDescending,
+                PageNumber = pageNumber,
+                PageSize = pageSize
+            }, cts.Token);
 
-            var booksResp = await BookClient.GetBooksByIdsAsync(bookIds);
-            bookById = booksResp.Book.ToDictionary(b => b.Id);
+            if (cts.IsCancellationRequested) return;
+
+            availableBooks = resp.Data.ToList();
+            availableTotal = resp.TotalCount;
+            availablePageSize = pageSize;
+            availableSortBy = sortBy;
+            availableSortDescending = sortDescending;
+        }
+        catch (OperationCanceledException)
+        {
+            return;
         }
         catch (Exception ex)
         {
-            errorMessage = $"Ошибка загрузки каталога: {ex.Message}";
+            if (cts.IsCancellationRequested) return;
+            errorMessage = $"Ошибка загрузки доступных книг: {ex.Message}";
+            availableBooks = new();
+            availableTotal = 0;
         }
+
+        if (!cts.IsCancellationRequested)
+            await InvokeAsync(StateHasChanged);
     }
+
+    private Task ReloadAvailableFirstPageAsync()
+        => LoadAvailableBooksAsync(1, availablePageSize, availableSortBy, availableSortDescending);
 
     private async Task ReloadAsync()
     {
@@ -846,7 +876,7 @@ else
         errorMessage = null;
         //statusMessage = null;
         await LoadAsync();
-        await LoadCatalogAsync();
+        await ReloadAvailableFirstPageAsync();
         isLoading = false;
         await InvokeAsync(StateHasChanged);
     }
@@ -1032,7 +1062,7 @@ else
     }
 
     // ---- Модалка выдачи ----
-    private async Task OpenBorrowDialog(RoomBookOption book)
+    private async Task OpenBorrowDialog(AvailableRoomBookDTO book)
     {
         if (book == null || user == null) return;
         if (!CanBorrow) return;  // Алерт на странице объясняет причину.
@@ -1067,7 +1097,7 @@ else
             Toast.ShowSuccess("Книга выдана");
             CloseBorrowDialog();
             await LoadAsync();
-            await LoadCatalogAsync();
+            await ReloadAvailableFirstPageAsync();
         }
         catch (Exception ex)
         {
@@ -1116,7 +1146,7 @@ else
             Toast.ShowSuccess($"Возвращено книг: {success}");
 
         await LoadAsync();
-        await LoadCatalogAsync();
+        await ReloadAvailableFirstPageAsync();
         await InvokeAsync(StateHasChanged);
     }
 
@@ -1178,7 +1208,7 @@ else
             Toast.ShowSuccess("Книга возвращена");
             CloseReturnDialog();
             await LoadAsync();
-            await LoadCatalogAsync();
+            await ReloadAvailableFirstPageAsync();
         }
         catch (Exception ex)
         {
@@ -1266,12 +1296,6 @@ else
             Toast.ShowError($"Ошибка продления: {ex.Message}");
         }
         await InvokeAsync(StateHasChanged);
-    }
-
-    private record RoomBookOption(Guid RoomBookId, string BookTitle, string BookAuthor,
-                                  string RoomName, int Available, int Total)
-    {
-        public string Display => $"{RoomName} — {BookTitle} ({BookAuthor}), доступно {Available} из {Total}";
     }
 
     private class UserDraft

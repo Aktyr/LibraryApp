@@ -9,6 +9,7 @@ public static class RoomsProxyEndpoints
             .WithTags("Proxy");
 
         group.MapGet("/", GetAllAsync);
+        group.MapGet("/available-books", GetAvailableBooksAsync);
         group.MapGet("/{id:guid}", GetByIdAsync);
         group.MapPost("/", CreateAsync);
         group.MapPut("/", UpdateAsync);
@@ -18,6 +19,29 @@ public static class RoomsProxyEndpoints
     private static Task<IResult> GetAllAsync(
         IHttpClientFactory httpFactory, CancellationToken ct)
         => ProxyForwarder.ForwardAsync(httpFactory, HttpMethod.Get, "/api/rooms", null, ct);
+
+    private static Task<IResult> GetAvailableBooksAsync(
+        Guid? userId,
+        string? query,
+        string? sortBy,
+        bool? sortDescending,
+        int? pageNumber,
+        int? pageSize,
+        IHttpClientFactory httpFactory,
+        CancellationToken ct)
+    {
+        var q = new List<string>();
+        if (userId.HasValue) q.Add($"userId={userId.Value}");
+        if (!string.IsNullOrWhiteSpace(query)) q.Add($"query={Uri.EscapeDataString(query)}");
+        if (!string.IsNullOrWhiteSpace(sortBy)) q.Add($"sortBy={Uri.EscapeDataString(sortBy)}");
+        if (sortDescending == true) q.Add("sortDescending=true");
+        if (pageNumber.HasValue) q.Add($"pageNumber={pageNumber.Value}");
+        if (pageSize.HasValue) q.Add($"pageSize={pageSize.Value}");
+
+        var qs = q.Count > 0 ? "?" + string.Join("&", q) : "";
+        return ProxyForwarder.ForwardAsync(
+            httpFactory, HttpMethod.Get, $"/api/rooms/available-books{qs}", null, ct);
+    }
 
     private static Task<IResult> GetByIdAsync(
         Guid id, IHttpClientFactory httpFactory, CancellationToken ct)

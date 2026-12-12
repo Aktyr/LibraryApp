@@ -10,6 +10,22 @@ public class RoomApiClient(HttpClient http) : IRoomApiClient
         => await http.GetFromJsonAsync<RoomResponse>(BasePath, ct)
            ?? new RoomResponse("Error", "Empty response", []);
 
+    public async Task<AvailableRoomBookResponse> GetAvailableRoomBooksAsync(
+        GetAvailableRoomBooksRequest request, CancellationToken ct = default)
+    {
+        var q = new List<string>();
+        if (request.UserId.HasValue) q.Add($"userId={request.UserId.Value}");
+        if (!string.IsNullOrWhiteSpace(request.Query)) q.Add($"query={Uri.EscapeDataString(request.Query)}");
+        if (!string.IsNullOrWhiteSpace(request.SortBy)) q.Add($"sortBy={Uri.EscapeDataString(request.SortBy)}");
+        if (request.SortDescending) q.Add("sortDescending=true");
+        q.Add($"pageNumber={request.PageNumber}");
+        q.Add($"pageSize={request.PageSize}");
+
+        return await http.GetFromJsonAsync<AvailableRoomBookResponse>(
+                   $"{BasePath}/available-books?{string.Join("&", q)}", ct)
+               ?? new AvailableRoomBookResponse("Error", "Empty response", [], 0);
+    }
+
     public async Task<RoomResponse> GetRoomByIdAsync(Guid id, CancellationToken ct = default)
         => await http.GetFromJsonAsync<RoomResponse>($"{BasePath}/{id}", ct)
            ?? new RoomResponse("Error", "Empty response", []);
