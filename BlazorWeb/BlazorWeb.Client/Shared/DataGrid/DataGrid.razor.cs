@@ -152,11 +152,14 @@ public partial class DataGrid<TItem> : IAsyncDisposable
                 var minWidths = Columns.Select(c => c.MinWidth).ToArray();
                 await resizeModule.InvokeVoidAsync("initColumnResize", tableRef, selfRef, minWidths);
 
-                // Загрузка PageSize из localStorage
-                var savedSize = await JS.InvokeAsync<int?>("localStorage.getItem", "dataGrid_pageSize");
-                if (savedSize.HasValue && PageSizeOptions.Contains(savedSize.Value) && savedSize.Value != PageSize)
+                // Загрузка PageSize из localStorage. localStorage отдаёт строку,
+                // поэтому читаем её как string и разбираем сами.
+                var savedRaw = await JS.InvokeAsync<string?>("localStorage.getItem", "dataGrid_pageSize");
+                if (int.TryParse(savedRaw, out var savedSize)
+                    && PageSizeOptions.Contains(savedSize)
+                    && savedSize != PageSize)
                 {
-                    PageSize = savedSize.Value;
+                    PageSize = savedSize;
                     _lastPageSize = PageSize;
 
                     if (IsServerSidePaging)
