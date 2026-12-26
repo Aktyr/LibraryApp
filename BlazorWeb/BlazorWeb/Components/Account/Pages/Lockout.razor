@@ -1,8 +1,10 @@
 ﻿@page "/Account/Lockout"
 
-<PageTitle>Locked out</PageTitle>
+@inject IStringLocalizer<SharedResources> L
+
+<PageTitle>@L["AccountLockout.PageTitle"]</PageTitle>
 
 <header>
-    <h1 class="text-danger">Locked out</h1>
-    <p class="text-danger">This account has been locked out, please try again later.</p>
+    <h1 class="text-danger">@L["AccountLockout.Heading"]</h1>
+    <p class="text-danger">@L["AccountLockout.Message"]</p>
 </header>

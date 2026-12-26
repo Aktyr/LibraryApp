@@ -18,62 +18,63 @@
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 @inject BlazorWeb.Services.IUserProvisioningService ProvisioningService
+@inject IStringLocalizer<SharedResources> L
 
-<PageTitle>Register</PageTitle>
+<PageTitle>@L["AccountRegister.PageTitle"]</PageTitle>
 
-<h1>Register</h1>
+<h1>@L["AccountRegister.Heading"]</h1>
 
 <div class="row">
     <div class="col-md-4">
         <StatusMessage Message="@Message" />
         <EditForm Model="Input" asp-route-returnUrl="@ReturnUrl" method="post" OnValidSubmit="RegisterUser" FormName="register">
             <DataAnnotationsValidator />
-            <h2>Create a new account.</h2>
+            <h2>@L["AccountRegister.CreateAccountInfo"]</h2>
             <hr />
             <ValidationSummary class="text-danger" role="alert" />
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label for="email" class="form-label">Email</label>
+                    <label for="email" class="form-label">@L["AccountRegister.EmailLabel"]</label>
                     <CharCounter Current="@(Input.Email?.Length ?? 0)" Max="@EmailPolicy.MaxLength" />
                 </div>
-                <InputTextLive @bind-Value="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                <InputTextLive @bind-Value="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="@L["AccountRegister.EmailPlaceholder"]" />
                 <ValidationMessage For="() => Input.Email" class="text-danger" />
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label for="lastName" class="form-label">Фамилия</label>
+                    <label for="lastName" class="form-label">@L["AccountRegister.LastNameLabel"]</label>
                     <CharCounter Current="@(Input.LastName?.Length ?? 0)" Max="@UserPolicy.MaxNameLength" />
                 </div>
-                <InputTextLive @bind-Value="Input.LastName" class="form-control" aria-required="true" placeholder="Иванов" />
+                <InputTextLive @bind-Value="Input.LastName" class="form-control" aria-required="true" placeholder="@L["AccountRegister.LastNamePlaceholder"]" />
                 <ValidationMessage For="() => Input.LastName" class="text-danger" />
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label for="firstName" class="form-label">Имя</label>
+                    <label for="firstName" class="form-label">@L["AccountRegister.FirstNameLabel"]</label>
                     <CharCounter Current="@(Input.FirstName?.Length ?? 0)" Max="@UserPolicy.MaxNameLength" />
                 </div>
-                <InputTextLive @bind-Value="Input.FirstName" class="form-control" aria-required="true" placeholder="Иван" />
+                <InputTextLive @bind-Value="Input.FirstName" class="form-control" aria-required="true" placeholder="@L["AccountRegister.FirstNamePlaceholder"]" />
                 <ValidationMessage For="() => Input.FirstName" class="text-danger" />
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label for="middleName" class="form-label">Отчество (необязательно)</label>
+                    <label for="middleName" class="form-label">@L["AccountRegister.MiddleNameLabel"]</label>
                     <CharCounter Current="@(Input.MiddleName?.Length ?? 0)" Max="@UserPolicy.MaxNameLength" />
                 </div>
-                <InputTextLive @bind-Value="Input.MiddleName" class="form-control" placeholder="Иванович" />
+                <InputTextLive @bind-Value="Input.MiddleName" class="form-control" placeholder="@L["AccountRegister.MiddleNamePlaceholder"]" />
                 <ValidationMessage For="() => Input.MiddleName" class="text-danger" />
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label for="contactInfo" class="form-label">Контактная информация</label>
+                    <label for="contactInfo" class="form-label">@L["AccountRegister.ContactInfoLabel"]</label>
                     <CharCounter Current="@(Input.ContactInfo?.Length ?? 0)" Max="@UserPolicy.MaxContactInfoLength" />
                 </div>
-                <InputTextLive @bind-Value="Input.ContactInfo" class="form-control" aria-required="true" placeholder="+7-999-123-45-67 или email" />
+                <InputTextLive @bind-Value="Input.ContactInfo" class="form-control" aria-required="true" placeholder="@L["AccountRegister.ContactInfoPlaceholder"]" />
                 <ValidationMessage For="() => Input.ContactInfo" class="text-danger" />
             </div>
             <div class="mb-3">
                 <label for="password" class="form-label d-flex align-items-center">
-                    Password <span class="text-danger ms-1">*</span>
+                    @L["AccountRegister.PasswordLabel"] <span class="text-danger ms-1">*</span>
                     <PasswordHint />
                 </label>
                 <InputText type="password" @bind-Value="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
@@ -81,15 +82,15 @@
             </div>            
             <div class="form-floating mb-3">
                 <InputText type="password" @bind-Value="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label for="confirm-password">Confirm Password</label>
+                <label for="confirm-password">@L["AccountRegister.ConfirmPasswordLabel"]</label>
                 <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger" />
             </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">@L["AccountRegister.Button"]</button>
         </EditForm>
     </div>
     <div class="col-md-6 col-md-offset-2">
         <section>
-            <h3>Use another service to register.</h3>
+            <h3>@L["AccountRegister.ExternalHeading"]</h3>
             <hr />
             <ExternalLoginPicker />
         </section>

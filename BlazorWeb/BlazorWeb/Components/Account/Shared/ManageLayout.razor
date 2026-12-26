@@ -1,8 +1,9 @@
 ﻿@inherits LayoutComponentBase
 @layout AccountLayout
+@inject IStringLocalizer<SharedResources> L
 
 <div class="container mt-4">
-    <h2 class="mb-4">Управление аккаунтом</h2>
+    <h2 class="mb-4">@L["AccountManageLayout.Heading"]</h2>
 
     <div class="row g-4">
         <div class="col-md-3">

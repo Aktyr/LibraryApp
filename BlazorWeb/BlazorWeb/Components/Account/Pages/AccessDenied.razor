@@ -1,9 +1,11 @@
 ﻿@page "/Account/AccessDenied"
 
-<PageTitle>Доступ запрещён</PageTitle>
+@inject IStringLocalizer<SharedResources> L
+
+<PageTitle>@L["AccountAccessDenied.PageTitle"]</PageTitle>
 
 <header>
-    <h1 class="text-danger">Доступ запрещён</h1>
-    <p class="text-danger">У вашей учётной записи недостаточно прав для просмотра этой страницы.</p>
-    <a href="/" class="btn btn-primary">На главную</a>
+    <h1 class="text-danger">@L["AccountAccessDenied.Heading"]</h1>
+    <p class="text-danger">@L["AccountAccessDenied.Message"]</p>
+    <a href="/" class="btn btn-primary">@L["AccountAccessDenied.Home"]</a>
 </header>

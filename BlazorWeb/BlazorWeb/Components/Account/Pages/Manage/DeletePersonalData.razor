@@ -1,13 +1,13 @@
 ﻿@page "/Account/Manage/DeletePersonalData"
 
-<PageTitle>Удаление аккаунта</PageTitle>
+@inject IStringLocalizer<SharedResources> L
 
-<h3>Удаление аккаунта</h3>
+<PageTitle>@L["AccountDeletePersonalData.PageTitle"]</PageTitle>
+
+<h3>@L["AccountDeletePersonalData.Heading"]</h3>
 
 <div class="alert alert-info" role="alert">
-    Удаление аккаунта перенесено на страницу профиля. Это позволяет корректно
-    деактивировать пользователя и сохранить возможность восстановления через
-    «Восстановить удалённый аккаунт» на странице входа.
+    @((MarkupString)L["AccountDeletePersonalData.Info"].Value)
 </div>
 
-<a href="/my-profile" class="btn btn-primary">Перейти в профиль</a>
+<a href="/my-profile" class="btn btn-primary">@L["AccountDeletePersonalData.ProfileLink"]</a>

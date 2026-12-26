@@ -1,25 +1,25 @@
 ﻿@page "/Account/Manage/PersonalData"
 
 @inject IdentityUserAccessor UserAccessor
+@inject IStringLocalizer<SharedResources> L
 
-<PageTitle>Personal Data</PageTitle>
+<PageTitle>@L["AccountPersonalData.PageTitle"]</PageTitle>
 
 <StatusMessage />
-<h3>Personal Data</h3>
+<h3>@L["AccountPersonalData.Heading"]</h3>
 
 <div class="row">
     <div class="col-md-6">
-        <p>Your account contains personal data that you have given us. This page allows you to download or delete that data.</p>
+        <p>@L["AccountPersonalData.Description"]</p>
         <p>
-            <strong>Deleting this data will permanently remove your account, and this cannot be recovered.</strong>
+            <strong>@L["AccountPersonalData.Warning"]</strong>
         </p>
         <form action="Account/Manage/DownloadPersonalData" method="post">
             <AntiforgeryToken />
-            <button class="btn btn-primary" type="submit">Download</button>
+            <button class="btn btn-primary" type="submit">@L["AccountPersonalData.Download"]</button>
         </form>
         <p>
-            Удалить аккаунт можно на странице <a href="/my-profile">Профиль</a> —
-            там же доступно восстановление и экспорт данных.
+            @((MarkupString)L["AccountPersonalData.DeleteInfo"].Value)
         </p>
     </div>
 </div>

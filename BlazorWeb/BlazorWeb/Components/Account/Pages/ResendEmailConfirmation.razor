@@ -11,11 +11,12 @@
 @inject IEmailSender<ApplicationUser> EmailSender
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
+@inject IStringLocalizer<SharedResources> L
 
-<PageTitle>Resend email confirmation</PageTitle>
+<PageTitle>@L["AccountResendEmailConfirmation.PageTitle"]</PageTitle>
 
-<h1>Resend email confirmation</h1>
-<h2>Enter your email.</h2>
+<h1>@L["AccountResendEmailConfirmation.Heading"]</h1>
+<h2>@L["AccountResendEmailConfirmation.Subheading"]</h2>
 <hr />
 <StatusMessage Message="@message" />
 <div class="row">
@@ -24,11 +25,11 @@
             <DataAnnotationsValidator />
             <ValidationSummary class="text-danger" role="alert" />
             <div class="form-floating mb-3">
-                <InputText @bind-Value="Input.Email" class="form-control" aria-required="true" placeholder="name@example.com" />
-                <label for="email" class="form-label">Email</label>
+                <InputText @bind-Value="Input.Email" class="form-control" aria-required="true" placeholder="@L["AccountRegister.EmailPlaceholder"]" />
+                <label for="email" class="form-label">@L["AccountRegister.EmailLabel"]</label>
                 <ValidationMessage For="() => Input.Email" class="text-danger" />
             </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Resend</button>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">@L["AccountResendEmailConfirmation.Button"]</button>
         </EditForm>
     </div>
 </div>
@@ -44,7 +45,7 @@
         var user = await UserManager.FindByEmailAsync(Input.Email!);
         if (user is null)
         {
-            message = "Verification email sent. Please check your email.";
+            message = L["AccountResendEmailConfirmation.Message"];
             return;
         }
 
@@ -56,7 +57,7 @@
             new Dictionary<string, object?> { ["userId"] = userId, ["code"] = code });
         await EmailSender.SendConfirmationLinkAsync(user, Input.Email, HtmlEncoder.Default.Encode(callbackUrl));
 
-        message = "Verification email sent. Please check your email.";
+        message = L["AccountResendEmailConfirmation.Message"];
     }
 
     private sealed class InputModel

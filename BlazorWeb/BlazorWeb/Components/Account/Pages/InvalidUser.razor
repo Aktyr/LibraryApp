@@ -1,7 +1,9 @@
 ﻿@page "/Account/InvalidUser"
 
-<PageTitle>Invalid user</PageTitle>
+@inject IStringLocalizer<SharedResources> L
 
-<h3>Invalid user</h3>
+<PageTitle>@L["AccountInvalidUser.PageTitle"]</PageTitle>
+
+<h3>@L["AccountInvalidUser.Heading"]</h3>
 
 <StatusMessage />
