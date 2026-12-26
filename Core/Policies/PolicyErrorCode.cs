@@ -55,5 +55,18 @@ public enum PolicyErrorCode
     PenaltyPaymentBookNotReturned,
     PenaltyPaymentAlreadyPaid,
 
-    RoomBookCountLessThanBorrowedAndReserved
+    RoomBookCountLessThanBorrowedAndReserved,
+
+    UserNotFound,
+    UserSubscriptionNotActive,
+    MaxBooksPerUserReached,
+    UserHasOverdueBooks,
+    RoomBookNotFound,
+    NoAvailableCopies,
+    UserRoomBookNotFound,
+    UserRoomBookAlreadyReturned,
+    RoomBookCountNegative,
+    RoomRequired,
+    BookRequired,
+    EmailAlreadyRegistered
 }

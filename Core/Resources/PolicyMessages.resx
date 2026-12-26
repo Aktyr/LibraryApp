@@ -138,4 +138,40 @@
   <data name="RoomBookCountLessThanBorrowedAndReserved" xml:space="preserve">
     <value>Нельзя установить общее количество ({0}) меньше суммы выданных ({1}) и забронированных ({2}) для RoomBook Id {3}</value>
   </data>
+  <data name="UserNotFound" xml:space="preserve">
+    <value>Пользователь не найден</value>
+  </data>
+  <data name="UserSubscriptionNotActive" xml:space="preserve">
+    <value>Профиль пользователя {0}. Выдача книг запрещена.</value>
+  </data>
+  <data name="MaxBooksPerUserReached" xml:space="preserve">
+    <value>Пользователь уже взял максимальное количество книг ({0})</value>
+  </data>
+  <data name="UserHasOverdueBooks" xml:space="preserve">
+    <value>У пользователя есть просроченные книги</value>
+  </data>
+  <data name="RoomBookNotFound" xml:space="preserve">
+    <value>Книга не найдена</value>
+  </data>
+  <data name="NoAvailableCopies" xml:space="preserve">
+    <value>Нет доступных экземпляров книги</value>
+  </data>
+  <data name="UserRoomBookNotFound" xml:space="preserve">
+    <value>Запись о выдаче не найдена</value>
+  </data>
+  <data name="UserRoomBookAlreadyReturned" xml:space="preserve">
+    <value>Книга уже возвращена</value>
+  </data>
+  <data name="RoomBookCountNegative" xml:space="preserve">
+    <value>Количество книг не может быть отрицательным</value>
+  </data>
+  <data name="RoomRequired" xml:space="preserve">
+    <value>Комната обязательна</value>
+  </data>
+  <data name="BookRequired" xml:space="preserve">
+    <value>Книга обязательна</value>
+  </data>
+  <data name="EmailAlreadyRegistered" xml:space="preserve">
+    <value>Email уже зарегистрирован</value>
+  </data>
 </root>

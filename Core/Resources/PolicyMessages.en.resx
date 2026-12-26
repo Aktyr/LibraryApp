@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="UserLastNameRequired" xml:space="preserve">
+    <value>Last name is required</value>
+  </data>
+  <data name="UserLastNameTooLong" xml:space="preserve">
+    <value>Last name must not exceed {0} characters</value>
+  </data>
+  <data name="UserFirstNameRequired" xml:space="preserve">
+    <value>First name is required</value>
+  </data>
+  <data name="UserFirstNameTooLong" xml:space="preserve">
+    <value>First name must not exceed {0} characters</value>
+  </data>
+  <data name="UserMiddleNameTooLong" xml:space="preserve">
+    <value>Middle name must not exceed {0} characters</value>
+  </data>
+  <data name="UserContactRequired" xml:space="preserve">
+    <value>Contact information is required</value>
+  </data>
+  <data name="UserContactTooLong" xml:space="preserve">
+    <value>Contact information must not exceed {0} characters</value>
+  </data>
+  <data name="BookTitleRequired" xml:space="preserve">
+    <value>Book title is required</value>
+  </data>
+  <data name="BookTitleTooLong" xml:space="preserve">
+    <value>Book title must not exceed {0} characters</value>
+  </data>
+  <data name="BookAuthorRequired" xml:space="preserve">
+    <value>Book author is required</value>
+  </data>
+  <data name="BookAuthorTooLong" xml:space="preserve">
+    <value>Author name must not exceed {0} characters</value>
+  </data>
+  <data name="BookYearOutOfRange" xml:space="preserve">
+    <value>Year must be between 0 and {0}</value>
+  </data>
+  <data name="BookPublisherRequired" xml:space="preserve">
+    <value>Publisher is required</value>
+  </data>
+  <data name="BookGenreTooLong" xml:space="preserve">
+    <value>Genre name must not exceed {0} characters</value>
+  </data>
+  <data name="BookDescriptionTooLong" xml:space="preserve">
+    <value>Description must not exceed {0} characters</value>
+  </data>
+  <data name="BookImageUrlTooLong" xml:space="preserve">
+    <value>Image URL must not exceed {0} characters</value>
+  </data>
+  <data name="BookImageUrlInvalid" xml:space="preserve">
+    <value>Image URL must be an absolute http/https address</value>
+  </data>
+  <data name="RoomNameRequired" xml:space="preserve">
+    <value>Room name is required</value>
+  </data>
+  <data name="RoomNameTooLong" xml:space="preserve">
+    <value>Room name must not exceed {0} characters</value>
+  </data>
+  <data name="EmailRequired" xml:space="preserve">
+    <value>Email is required</value>
+  </data>
+  <data name="EmailTooLong" xml:space="preserve">
+    <value>Email must not exceed {0} characters</value>
+  </data>
+  <data name="EmailInvalid" xml:space="preserve">
+    <value>Invalid email format</value>
+  </data>
+  <data name="PasswordRequired" xml:space="preserve">
+    <value>Password is required</value>
+  </data>
+  <data name="PasswordTooShort" xml:space="preserve">
+    <value>Password must be at least {0} characters</value>
+  </data>
+  <data name="PasswordTooLong" xml:space="preserve">
+    <value>Password is too long</value>
+  </data>
+  <data name="PasswordRequiresUpper" xml:space="preserve">
+    <value>Password must contain at least one uppercase letter</value>
+  </data>
+  <data name="PasswordRequiresLower" xml:space="preserve">
+    <value>Password must contain at least one lowercase letter</value>
+  </data>
+  <data name="PasswordRequiresDigit" xml:space="preserve">
+    <value>Password must contain at least one digit</value>
+  </data>
+  <data name="PasswordRequiresNonAlphanumeric" xml:space="preserve">
+    <value>Password must contain at least one special character</value>
+  </data>
+  <data name="DiscardAmountMustBePositive" xml:space="preserve">
+    <value>Number of discarded copies must be greater than zero</value>
+  </data>
+  <data name="DiscardAmountExceedsTotal" xml:space="preserve">
+    <value>Cannot discard {0} copies. Available: {1}</value>
+  </data>
+  <data name="DiscardAmountExceedsAvailable" xml:space="preserve">
+    <value>Cannot discard {0} copies. Issued: {1}, available: {2}</value>
+  </data>
+  <data name="DiscardLossCompensationRequired" xml:space="preserve">
+    <value>Compensation amount (&gt; 0) is required when book is lost</value>
+  </data>
+  <data name="DiscardCompensationNegative" xml:space="preserve">
+    <value>Compensation amount cannot be negative</value>
+  </data>
+  <data name="DiscardApprovedByTooLong" xml:space="preserve">
+    <value>ApprovedBy must not exceed {0} characters</value>
+  </data>
+  <data name="BorrowingDaysOutOfRange" xml:space="preserve">
+    <value>Borrowing period must be between {0} and {1} days</value>
+  </data>
+  <data name="BorrowingExtraDaysMustBePositive" xml:space="preserve">
+    <value>Extension period must be greater than 0</value>
+  </data>
+  <data name="BorrowingExtendLimitExceeded" xml:space="preserve">
+    <value>Total extension cannot exceed {0} days. Already extended: {1}, available: {2}.</value>
+  </data>
+  <data name="PenaltyPaymentNoPenalty" xml:space="preserve">
+    <value>No penalty to pay</value>
+  </data>
+  <data name="PenaltyPaymentBookNotReturned" xml:space="preserve">
+    <value>Penalty can be paid only after the book is returned</value>
+  </data>
+  <data name="PenaltyPaymentAlreadyPaid" xml:space="preserve">
+    <value>Penalty already paid</value>
+  </data>
+  <data name="RoomBookCountLessThanBorrowedAndReserved" xml:space="preserve">
+    <value>Cannot set total count ({0}) less than sum of issued ({1}) and reserved ({2}) for RoomBook Id {3}</value>
+  </data>
+  <data name="UserNotFound" xml:space="preserve">
+    <value>User not found</value>
+  </data>
+  <data name="UserSubscriptionNotActive" xml:space="preserve">
+    <value>User profile is {0}. Book borrowing is prohibited.</value>
+  </data>
+  <data name="MaxBooksPerUserReached" xml:space="preserve">
+    <value>User has already borrowed the maximum number of books ({0})</value>
+  </data>
+  <data name="UserHasOverdueBooks" xml:space="preserve">
+    <value>User has overdue books</value>
+  </data>
+  <data name="RoomBookNotFound" xml:space="preserve">
+    <value>Book not found</value>
+  </data>
+  <data name="NoAvailableCopies" xml:space="preserve">
+    <value>No available copies of the book</value>
+  </data>
+  <data name="UserRoomBookNotFound" xml:space="preserve">
+    <value>Borrowing record not found</value>
+  </data>
+  <data name="UserRoomBookAlreadyReturned" xml:space="preserve">
+    <value>Book is already returned</value>
+  </data>
+  <data name="RoomBookCountNegative" xml:space="preserve">
+    <value>Book count cannot be negative</value>
+  </data>
+  <data name="RoomRequired" xml:space="preserve">
+    <value>Room is required</value>
+  </data>
+  <data name="BookRequired" xml:space="preserve">
+    <value>Book is required</value>
+  </data>
+  <data name="EmailAlreadyRegistered" xml:space="preserve">
+    <value>Email is already registered</value>
+  </data>
+</root>
