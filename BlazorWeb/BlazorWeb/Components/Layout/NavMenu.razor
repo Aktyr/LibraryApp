@@ -1,5 +1,6 @@
-﻿@implements IDisposable
+@implements IDisposable
 @inject NavigationManager NavigationManager
+@inject IStringLocalizer<SharedResources> L
 
 <div class="top-row px-2">
     <a class="navbar-brand" href="">
@@ -7,64 +8,78 @@
     </a>
 </div>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+<input type="checkbox" title="@L["Nav.NavigationMenuTitle"]" class="navbar-toggler" />
 
 <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    @* Переключатель языка виден и в свёрнутой панели (72px): только коды RU/EN по центру *@
+    <div class="culture-switch" role="group" aria-label="@L["Nav.Language"]" title="@L["Nav.Language"]">
+        @foreach (var culture in SupportedCultures.All)
+        {
+            var isCurrent = string.Equals(CultureInfo.CurrentUICulture.Name, culture, StringComparison.OrdinalIgnoreCase);
+            var languageName = culture == SupportedCultures.Russian ? L["Language.Russian"] : L["Language.English"];
+            <a href="@BuildCultureSwitchUrl(culture)"
+               class="culture-link@(isCurrent ? " active" : "")"
+               title="@languageName"
+               aria-label="@languageName"
+               aria-current="@(isCurrent ? "true" : null)"
+               data-enhance-nav="false">@culture[..2].ToUpperInvariant()</a>
+        }
+    </div>
+
     <nav class="flex-column mt-2">
         <div class="nav-item">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="nav-emoji">🏠</span><span class="nav-text">Главная</span>
+                <span class="nav-emoji">🏠</span><span class="nav-text">@L["Nav.Home"]</span>
             </NavLink>
         </div>
 
         <AuthorizeView>
             <Authorized>
-                <div class="nav-section-title">Каталог</div>
+                <div class="nav-section-title">@L["Nav.CatalogSection"]</div>
                 <div class="nav-item">
                     <NavLink class="nav-link" href="catalog">
-                        <span class="nav-emoji">🛍️</span><span class="nav-text">Витрина книг</span>
+                        <span class="nav-emoji">🛍️</span><span class="nav-text">@L["Nav.Storefront"]</span>
                     </NavLink>
                 </div>
-                @if (context.User.IsInRole("Librarian") || context.User.IsInRole("Admin"))
-                {
-                    <div class="nav-section-title">Библиотека</div>
+                <EnumAuthorizeView Roles="[UserRole.Librarian, UserRole.Admin]">
+                    <div class="nav-section-title">@L["Nav.LibrarySection"]</div>
                     <div class="nav-item">
                         <NavLink class="nav-link" href="books">
-                            <span class="nav-emoji">📚</span><span class="nav-text">Книги</span>
+                            <span class="nav-emoji">📚</span><span class="nav-text">@L["Nav.Books"]</span>
                         </NavLink>
                     </div>
                     <div class="nav-item">
                         <NavLink class="nav-link" href="rooms">
-                            <span class="nav-emoji">🚪</span><span class="nav-text">Комнаты</span>
+                            <span class="nav-emoji">🚪</span><span class="nav-text">@L["Nav.Rooms"]</span>
                         </NavLink>
                     </div>
                     <div class="nav-item">
                         <NavLink class="nav-link" href="users">
-                            <span class="nav-emoji">👥</span><span class="nav-text">Пользователи</span>
+                            <span class="nav-emoji">👥</span><span class="nav-text">@L["Nav.Users"]</span>
                         </NavLink>
                     </div>
                     <div class="nav-item">
                         <NavLink class="nav-link" href="requests">
-                            <span class="nav-emoji">📩</span><span class="nav-text">Заявки</span>
+                            <span class="nav-emoji">📩</span><span class="nav-text">@L["Nav.Requests"]</span>
                         </NavLink>
                     </div>
                     <div class="nav-item">
                         <NavLink class="nav-link" href="reports">
-                            <span class="nav-emoji">📊</span><span class="nav-text">Отчёты</span>
+                            <span class="nav-emoji">📊</span><span class="nav-text">@L["Nav.Reports"]</span>
                         </NavLink>
                     </div>
-                }
-                <div class="nav-section-title">Аккаунт</div>
+                </EnumAuthorizeView>
+                <div class="nav-section-title">@L["Nav.AccountSection"]</div>
                 <div class="nav-item">
                     <NavLink class="nav-link" href="my-profile">
-                        <span class="nav-emoji">👤</span><span class="nav-text">Мой профиль</span>
+                        <span class="nav-emoji">👤</span><span class="nav-text">@L["Nav.MyProfile"]</span>
                     </NavLink>
                 </div>
             </Authorized>
             <NotAuthorized>
                 <div class="nav-item">
                     <NavLink class="nav-link" href="Account/Login">
-                        <span class="nav-emoji">🔑</span><span class="nav-text">Вход</span>
+                        <span class="nav-emoji">🔑</span><span class="nav-text">@L["Nav.Login"]</span>
                     </NavLink>
                 </div>
             </NotAuthorized>
@@ -74,16 +89,30 @@
 
 @code {
     private string? currentUrl;
+
     protected override void OnInitialized()
     {
         currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
         NavigationManager.LocationChanged += OnLocationChanged;
     }
+
+    /// <summary>
+    /// Ссылка переключения языка: эндпоинт ставит cookie культуры и возвращает
+    /// на текущую страницу (полная перезагрузка из-за data-enhance-nav="false").
+    /// </summary>
+    private string BuildCultureSwitchUrl(string culture)
+    {
+        var redirectUrl = "/" + NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        return $"{CultureEndpoints.Path}?culture={Uri.EscapeDataString(culture)}" +
+               $"&redirectUrl={Uri.EscapeDataString(redirectUrl)}";
+    }
+
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
         StateHasChanged();
     }
+
     public void Dispose()
     {
         NavigationManager.LocationChanged -= OnLocationChanged;

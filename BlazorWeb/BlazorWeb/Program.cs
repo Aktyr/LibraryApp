@@ -78,6 +78,9 @@ public class Program
         #region Конфигурация HTTP-пайплайна
 
         app.UseForwardedHeaders();
+        // Культура из cookie .AspNetCore.Culture (переключатель в NavMenu) или Accept-Language;
+        // по умолчанию ru-RU. Действует на SSR-страницы Identity и статический layout.
+        app.UseRequestLocalization();
 
         if (app.Environment.IsDevelopment())
         {
@@ -118,6 +121,9 @@ public class Program
 
         // Дополнительные эндпоинты Identity (Logout, Manage, ExternalLogin и т.д.)
         app.MapAdditionalIdentityEndpoints();
+
+        // Переключатель языка из NavMenu: выставляет cookie культуры и возвращает назад.
+        app.MapCultureEndpoints();
 
         #endregion
 

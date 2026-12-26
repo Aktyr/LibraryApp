@@ -1,4 +1,5 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@inject IStringLocalizer<SharedResources> L
 
 <div class="page">
     <div class="sidebar">
@@ -13,7 +14,7 @@
 </div>
 
 <div id="blazor-error-ui">
-    An unhandled error has occurred.
-    <a href="" class="reload">Reload</a>
+    @L["Layout.Error.Title"]
+    <a href="" class="reload">@L["Layout.Error.Reload"]</a>
     <a class="dismiss">🗙</a>
 </div>

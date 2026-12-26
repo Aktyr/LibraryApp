@@ -1,7 +1,8 @@
-﻿@page "/"
+@page "/"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 @using Microsoft.AspNetCore.Authorization
-@attribute [Authorize] 
+@attribute [Authorize]
+@inject IStringLocalizer<SharedResources> L
 @* Теперь главная доступна только после входа *@
 
 <PageTitle>LibApp</PageTitle>
@@ -9,8 +10,8 @@
 <AuthorizeView>
     <Authorized>
         <div class="text-center py-5 mb-4" style="background: #f8f9fa; border-radius: 12px;">
-            <h1 class="display-5 fw-bold text-primary">Добро пожаловать в LibraryApp!</h1>
-            <p class="lead text-muted">Ваш надежный помощник для управления библиотечным фондом.</p>
+            <h1 class="display-5 fw-bold text-primary">@L["Home.Welcome"]</h1>
+            <p class="lead text-muted">@L["Home.Subtitle"]</p>
         </div>
 
         <div class="row g-4 justify-content-center">
@@ -20,9 +21,9 @@
                     <div class="card h-100 shadow-sm text-center py-4">
                         <div class="card-body">
                             <div style="font-size: 3rem;">📚</div>
-                            <h4 class="card-title mt-3">Каталог книг</h4>
-                            <p class="card-text text-muted">Управление фондом, добавление и списание.</p>
-                            <a href="/books" class="btn btn-primary mt-2">Перейти</a>
+                            <h4 class="card-title mt-3">@L["Home.CatalogTitle"]</h4>
+                            <p class="card-text text-muted">@L["Home.CatalogManageDescription"]</p>
+                            <a href="/books" class="btn btn-primary mt-2">@L["Home.Go"]</a>
                         </div>
                     </div>
                 </div>
@@ -30,9 +31,9 @@
                     <div class="card h-100 shadow-sm text-center py-4">
                         <div class="card-body">
                             <div style="font-size: 3rem;">👥</div>
-                            <h4 class="card-title mt-3">Пользователи</h4>
-                            <p class="card-text text-muted">Управление читателями и Профильами.</p>
-                            <a href="/users" class="btn btn-primary mt-2">Перейти</a>
+                            <h4 class="card-title mt-3">@L["Home.UsersTitle"]</h4>
+                            <p class="card-text text-muted">@L["Home.UsersDescription"]</p>
+                            <a href="/users" class="btn btn-primary mt-2">@L["Home.Go"]</a>
                         </div>
                     </div>
                 </div>
@@ -40,9 +41,9 @@
                     <div class="card h-100 shadow-sm text-center py-4">
                         <div class="card-body">
                             <div style="font-size: 3rem;">📊</div>
-                            <h4 class="card-title mt-3">Отчёты</h4>
-                            <p class="card-text text-muted">Аналитика выдач, должников и списаний.</p>
-                            <a href="/reports" class="btn btn-primary mt-2">Перейти</a>
+                            <h4 class="card-title mt-3">@L["Home.ReportsTitle"]</h4>
+                            <p class="card-text text-muted">@L["Home.ReportsDescription"]</p>
+                            <a href="/reports" class="btn btn-primary mt-2">@L["Home.Go"]</a>
                         </div>
                     </div>
                 </div>
@@ -53,11 +54,11 @@
                     <div class="card h-100 shadow-sm text-center py-5">
                         <div class="card-body">
                             <div style="font-size: 4rem;">🛍️</div>
-                            <h3 class="card-title mt-3">Каталог книг</h3>
-                            <p class="card-text text-muted">Найдите интересную книгу и проверьте её наличие.</p>
-                            <a href="/catalog" class="btn btn-lg btn-primary mt-3 px-5">В каталог</a>
+                            <h3 class="card-title mt-3">@L["Home.CatalogTitle"]</h3>
+                            <p class="card-text text-muted">@L["Home.ReaderDescription"]</p>
+                            <a href="/catalog" class="btn btn-lg btn-primary mt-3 px-5">@L["Home.GoToCatalog"]</a>
                             <div class="mt-3">
-                                <a href="/my-profile" class="text-muted small">Мои книги и задолженности →</a>
+                                <a href="/my-profile" class="text-muted small">@L["Home.MyBooksLink"]</a>
                             </div>
                         </div>
                     </div>

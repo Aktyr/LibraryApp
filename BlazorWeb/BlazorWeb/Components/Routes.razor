@@ -1,5 +1,6 @@
-﻿@inject NavigationManager Nav
+@inject NavigationManager Nav
 @inject AuthenticationStateProvider AuthProvider
+@inject IStringLocalizer<SharedResources> L
 
 <Router AppAssembly="typeof(Program).Assembly" AdditionalAssemblies="new[] { typeof(Client._Imports).Assembly }">
     <Found Context="routeData">
@@ -8,9 +9,9 @@
                 @if (context.User.Identity?.IsAuthenticated == true)
                 {
                     <div class="alert alert-warning m-4">
-                        <h4>Доступ запрещён</h4>
-                        <p>У вашей учётной записи недостаточно прав для просмотра этой страницы.</p>
-                        <a href="/" class="btn btn-primary">На главную</a>
+                        <h4>@L["Routes.AccessDenied.Title"]</h4>
+                        <p>@L["Routes.AccessDenied.Message"]</p>
+                        <a href="/" class="btn btn-primary">@L["Routes.AccessDenied.Home"]</a>
                     </div>
                 }
                 else

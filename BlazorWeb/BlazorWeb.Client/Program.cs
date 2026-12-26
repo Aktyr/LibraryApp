@@ -1,3 +1,5 @@
+using BlazorWeb.Client.Localization;
+
 namespace BlazorWeb.Client;
 
 internal class Program
@@ -7,6 +9,7 @@ internal class Program
         var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
         builder.Services.AddAuthorizationCore();
+        builder.Services.AddLocalization();
         builder.Services.AddCascadingAuthenticationState();
         builder.Services.AddSingleton<AuthenticationStateProvider, PersistentAuthenticationStateProvider>();
         builder.Services.AddScoped<IUserManagementPolicy, UserManagementPolicy>();
@@ -32,7 +35,9 @@ internal class Program
         builder.Services.AddScoped<IConfirmService, ConfirmService>();
         builder.Services.AddScoped<IToastService, ToastService>();
 
-
-        await builder.Build().RunAsync();
+        var host = builder.Build();
+        // Культуру задаёт сервер в <html lang>; применяем её до первого рендера.
+        await CultureBootstrap.InitializeAsync(host.Services);
+        await host.RunAsync();
     }
 }

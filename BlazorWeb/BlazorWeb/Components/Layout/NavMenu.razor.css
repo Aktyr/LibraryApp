@@ -47,6 +47,36 @@
     font-weight: 600;
 }
 
+/* Переключатель языка: RU / EN вверху панели, виден и в свёрнутом виде (72px) */
+.culture-switch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.5rem 0.25rem 0;
+}
+
+.culture-link {
+    color: #a8b2c1;
+    text-decoration: none;
+    padding: 0.25rem 0.45rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+    .culture-link:hover {
+        color: #ffffff;
+        background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .culture-link.active {
+        color: #ffffff;
+        background-color: rgba(255, 255, 255, 0.18);
+    }
+
 /* Выпадающая панель */
 .nav-scrollable {
     display: none;
@@ -127,6 +157,11 @@
 
     .nav-section-title {
         padding: 16px 0 8px 24px;
+    }
+
+    .culture-switch {
+        justify-content: flex-start;
+        padding: 0.75rem 0 0 1.25rem;
     }
 }
 

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Nav.Home" xml:space="preserve">
+    <value>Главная</value>
+  </data>
+  <data name="Nav.CatalogSection" xml:space="preserve">
+    <value>Каталог</value>
+  </data>
+  <data name="Nav.Storefront" xml:space="preserve">
+    <value>Витрина книг</value>
+  </data>
+  <data name="Nav.LibrarySection" xml:space="preserve">
+    <value>Библиотека</value>
+  </data>
+  <data name="Nav.Books" xml:space="preserve">
+    <value>Книги</value>
+  </data>
+  <data name="Nav.Rooms" xml:space="preserve">
+    <value>Комнаты</value>
+  </data>
+  <data name="Nav.Users" xml:space="preserve">
+    <value>Пользователи</value>
+  </data>
+  <data name="Nav.Requests" xml:space="preserve">
+    <value>Заявки</value>
+  </data>
+  <data name="Nav.Reports" xml:space="preserve">
+    <value>Отчёты</value>
+  </data>
+  <data name="Nav.AccountSection" xml:space="preserve">
+    <value>Аккаунт</value>
+  </data>
+  <data name="Nav.MyProfile" xml:space="preserve">
+    <value>Мой профиль</value>
+  </data>
+  <data name="Nav.Login" xml:space="preserve">
+    <value>Вход</value>
+  </data>
+  <data name="Nav.NavigationMenuTitle" xml:space="preserve">
+    <value>Меню навигации</value>
+  </data>
+  <data name="Nav.Language" xml:space="preserve">
+    <value>Язык интерфейса</value>
+  </data>
+  <data name="Language.Russian" xml:space="preserve">
+    <value>Русский</value>
+  </data>
+  <data name="Language.English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Routes.AccessDenied.Title" xml:space="preserve">
+    <value>Доступ запрещён</value>
+  </data>
+  <data name="Routes.AccessDenied.Message" xml:space="preserve">
+    <value>У вашей учётной записи недостаточно прав для просмотра этой страницы.</value>
+  </data>
+  <data name="Routes.AccessDenied.Home" xml:space="preserve">
+    <value>На главную</value>
+  </data>
+  <data name="Layout.Error.Title" xml:space="preserve">
+    <value>Произошла непредвиденная ошибка.</value>
+  </data>
+  <data name="Layout.Error.Reload" xml:space="preserve">
+    <value>Перезагрузить</value>
+  </data>
+  <data name="Home.Welcome" xml:space="preserve">
+    <value>Добро пожаловать в LibraryApp!</value>
+  </data>
+  <data name="Home.Subtitle" xml:space="preserve">
+    <value>Ваш надёжный помощник для управления библиотечным фондом.</value>
+  </data>
+  <data name="Home.CatalogTitle" xml:space="preserve">
+    <value>Каталог книг</value>
+  </data>
+  <data name="Home.CatalogManageDescription" xml:space="preserve">
+    <value>Управление фондом, добавление и списание.</value>
+  </data>
+  <data name="Home.UsersTitle" xml:space="preserve">
+    <value>Пользователи</value>
+  </data>
+  <data name="Home.UsersDescription" xml:space="preserve">
+    <value>Управление читателями и профилями.</value>
+  </data>
+  <data name="Home.ReportsTitle" xml:space="preserve">
+    <value>Отчёты</value>
+  </data>
+  <data name="Home.ReportsDescription" xml:space="preserve">
+    <value>Аналитика выдач, должников и списаний.</value>
+  </data>
+  <data name="Home.Go" xml:space="preserve">
+    <value>Перейти</value>
+  </data>
+  <data name="Home.ReaderDescription" xml:space="preserve">
+    <value>Найдите интересную книгу и проверьте её наличие.</value>
+  </data>
+  <data name="Home.GoToCatalog" xml:space="preserve">
+    <value>В каталог</value>
+  </data>
+  <data name="Home.MyBooksLink" xml:space="preserve">
+    <value>Мои книги и задолженности →</value>
+  </data>
+</root>

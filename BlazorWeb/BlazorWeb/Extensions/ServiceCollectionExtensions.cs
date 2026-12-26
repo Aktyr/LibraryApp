@@ -1,10 +1,20 @@
-﻿namespace BlazorWeb.Extensions;
+namespace BlazorWeb.Extensions;
 
 public static class ServiceCollectionExtensions
 {
     // Identity и БД (вручную, так как это специфика Blazor Server)
     public static IServiceCollection AddBlazorWebInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddLocalization();
+        services.Configure<RequestLocalizationOptions>(options =>
+        {
+            var supported = SupportedCultures.All.Select(name => new CultureInfo(name)).ToList();
+            options.DefaultRequestCulture = new RequestCulture(SupportedCultures.Default);
+            options.SupportedCultures = supported;
+            options.SupportedUICultures = supported;
+            options.ApplyCurrentCultureToResponseHeaders = true;
+        });
+
         services.AddCascadingAuthenticationState();
         services.AddScoped<IdentityUserAccessor>();
         services.AddScoped<IdentityRedirectManager>();
