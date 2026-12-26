@@ -2,7 +2,7 @@ namespace WebAPI;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
 
@@ -50,6 +50,32 @@ public class Program
 
 
         var app = builder.Build();
+
+        // Одноразовый runner миграций для production: применяет миграции и выходит,
+        // не поднимая веб-сервер. Запуск: dotnet WebAPI.dll --migrate
+        if (args.Contains("--migrate", StringComparer.OrdinalIgnoreCase))
+        {
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
+            using (var scope = app.Services.CreateScope())
+            {
+                var dbContext = scope.ServiceProvider.GetRequiredService<LibraryContext>();
+                var pending = dbContext.Database.GetPendingMigrations().ToList();
+
+                if (pending.Count == 0)
+                {
+                    Console.WriteLine("Нет неприменённых миграций.");
+                }
+                else
+                {
+                    Console.WriteLine($"Применяю миграции: {string.Join(", ", pending)}");
+                    dbContext.Database.Migrate();
+                    Console.WriteLine($"Миграции применены: {pending.Count}.");
+                }
+            }
+
+            await app.DisposeAsync();
+            return;
+        }
 
         app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
 
