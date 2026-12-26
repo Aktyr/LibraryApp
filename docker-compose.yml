@@ -65,6 +65,7 @@ services:
       ApplicationSettings__Notification__SmtpUsername: ${SMTP_USERNAME:-}
       ApplicationSettings__Notification__SmtpPassword: ${SMTP_PASSWORD:-}
       ApplicationSettings__Notification__FromEmail: ${SMTP_FROM_EMAIL:-noreply@example.com}
+      ApplicationSettings__Notification__RequireTls: ${SMTP_REQUIRE_TLS:-true}
       ApplicationSettings__Notification__Enabled: ${NOTIFICATION_ENABLED:-false}
     ports:
       # Только loopback: для локальной отладки/Swagger; снаружи API не публикуется.

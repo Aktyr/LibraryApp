@@ -11,6 +11,9 @@ public class Program
         // Регистрация сервисов через DI
         builder.Services.AddAllServices();
 
+        // Фоновый обработчик outbox-писем (ETAП 5b).
+        builder.Services.AddHostedService<EmailOutboxWorker>();
+
         builder.Services.AddAuthorization();
         //builder.Services.AddControllers();
         builder.Services.AddEndpointsApiExplorer();
@@ -122,6 +125,13 @@ public class Program
         app.UseAuthorization();
 
         app.MapHybridEndpoints();
+
+        // Проверка SMTP-конфига при старте: вкл/выкл, host:port, TLS-режим, auth да/нет.
+        using (var scope = app.Services.CreateScope())
+        {
+            var emailService = scope.ServiceProvider.GetRequiredService<INotificationService>();
+            emailService.LogSmtpConfiguration();
+        }
 
         app.Run();
     }
