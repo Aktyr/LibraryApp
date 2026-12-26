@@ -10,32 +10,33 @@
 @inject IBorrowingSettingsService SettingsService
 @inject NavigationManager Nav
 @inject IToastService Toast
+@inject IStringLocalizer<SharedResources> L
 
-<PageTitle>Заявки на выдачу</PageTitle>
+<PageTitle>@L["Requests.Title"]</PageTitle>
 
 <PageHeader OnRefresh="RefreshAsync" IsLoading="@isLoading"></PageHeader>
 
-<h2>Заявки на выдачу</h2>
+<h2>@L["Requests.Title"]</h2>
 
 @* Грид не размонтируем при обновлении: иначе при вводе в поиск
    поле ввода и его текст теряются. Загрузку показывает PageHeader. *@
 @if (requests == null)
 {
-    <p>Загрузка...</p>
+    <p>@L["Common.Loading"]</p>
 }
 else
 {
     <div class="d-flex gap-4 mb-3">
         <div>
-            <small class="text-muted d-block">Всего</small>
+            <small class="text-muted d-block">@L["Common.Total"]</small>
             <span class="fs-5 fw-semibold">@totalCount</span>
         </div>
         <div>
-            <small class="text-muted d-block">Ожидают</small>
+            <small class="text-muted d-block">@L["Requests.Pending"]</small>
             <span class="fs-5 fw-semibold @(pendingCount > 0 ? "text-warning" : "")">@pendingCount</span>
         </div>
         <div>
-            <small class="text-muted d-block">Забронированы</small>
+            <small class="text-muted d-block">@L["Requests.Approved"]</small>
             <span class="fs-5 fw-semibold @(approvedCount > 0 ? "text-info" : "")">@approvedCount</span>
         </div>
     </div>
@@ -44,7 +45,7 @@ else
        и пользователь не может очистить запрос. *@
     @if (totalCount == 0 && string.IsNullOrWhiteSpace(search))
     {
-        <p class="text-muted">Заявок нет.</p>
+        <p class="text-muted">@L["Requests.Empty"]</p>
     }
     else
     {
@@ -71,17 +72,15 @@ else
 {
     <div class="modal-backdrop" @onclick="CloseApproveDialog"></div>
     <div class="modal-dialog modal-dialog-wide" @onclick:stopPropagation="true">
-        <h3>Одобрить заявку</h3>
+        <h3>@L["Requests.ApproveTitle"]</h3>
         <p class="mb-2"><strong>@approvingRequest.BookTitle</strong> — @approvingRequest.BookAuthor</p>
         <p class="mb-3 text-muted small">
-            Читатель: <strong>@approvingRequest.UserFullName</strong>
-            · Комната: <strong>@approvingRequest.RoomName</strong>
+            @L["Requests.Reader"]: <strong>@approvingRequest.UserFullName</strong>
+            · @L["Requests.Room"]: <strong>@approvingRequest.RoomName</strong>
         </p>
 
         <div class="alert alert-info py-2 mb-3">
-            Экземпляр будет забронирован на <strong>@ReserveHoldHours ч.</strong>.
-            Читатель должен забрать книгу до истечения срока, иначе бронь автоматически снимется.
-            Фактическая выдача оформляется отдельно, когда читатель придёт.
+            @L["Requests.ApproveInfo", ReserveHoldHours]
         </div>
 
         @if (!string.IsNullOrEmpty(approveError))
@@ -93,10 +92,10 @@ else
             <button class="btn btn-success"
                     disabled="@approveSaving"
                     @onclick="SubmitApproveAsync">
-                @(approveSaving ? "Одобрение..." : "Одобрить")
+                @(approveSaving ? L["Requests.ApproveSaving"] : L["Requests.ApproveButton"])
             </button>
             <button class="btn btn-secondary ms-2" @onclick="CloseApproveDialog" disabled="@approveSaving">
-                Отмена
+                @L["Common.Cancel"]
             </button>
         </div>
     </div>
@@ -107,28 +106,27 @@ else
 {
     <div class="modal-backdrop" @onclick="CloseIssueDialog"></div>
     <div class="modal-dialog modal-dialog-wide" @onclick:stopPropagation="true">
-        <h3>Оформить выдачу</h3>
+        <h3>@L["Requests.IssueTitle"]</h3>
         <p class="mb-2"><strong>@issuingRequest.BookTitle</strong> — @issuingRequest.BookAuthor</p>
         <p class="mb-3 text-muted small">
-            Читатель: <strong>@issuingRequest.UserFullName</strong>
-            · Комната: <strong>@issuingRequest.RoomName</strong>
+            @L["Requests.Reader"]: <strong>@issuingRequest.UserFullName</strong>
+            · @L["Requests.Room"]: <strong>@issuingRequest.RoomName</strong>
         </p>
         @if (issuingRequest.ExpiresAt.HasValue)
         {
             <p class="mb-3 text-muted small">
-                Бронь действует до <strong>@issuingRequest.ExpiresAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</strong>
+                @L["Requests.ReservationExpires"] <strong>@issuingRequest.ExpiresAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</strong>
             </p>
         }
 
         <div class="mb-3">
-            <label class="form-label">Вернуть до</label>
+            <label class="form-label">@L["Requests.ReturnBy"]</label>
             <input type="date" class="form-control"
                    style="max-width: 200px;"
                    min="@MinBorrowDateIso" max="@MaxBorrowDateIso"
                    @bind="issueDueDate" />
             <small class="text-muted">
-                Срок: <strong>@IssueDaysComputed</strong> дн.
-                (от @MinBorrowDays до @MaxBorrowDays, сегодня @DateTime.Today.ToString("dd.MM.yyyy"))
+                @L["Requests.IssueTerm", IssueDaysComputed, MinBorrowDays, MaxBorrowDays, DateTime.Today.ToString("dd.MM.yyyy")]
             </small>
         </div>
 
@@ -141,10 +139,10 @@ else
             <button class="btn btn-primary"
                     disabled="@(!CanSubmitIssue || issueSaving)"
                     @onclick="SubmitIssueAsync">
-                @(issueSaving ? "Выдача..." : "Оформить выдачу")
+                @(issueSaving ? L["Requests.IssueSaving"] : L["Requests.IssueButton"])
             </button>
             <button class="btn btn-secondary ms-2" @onclick="CloseIssueDialog" disabled="@issueSaving">
-                Отмена
+                @L["Common.Cancel"]
             </button>
         </div>
     </div>
@@ -155,20 +153,20 @@ else
 {
     <div class="modal-backdrop" @onclick="CloseRejectDialog"></div>
     <div class="modal-dialog modal-dialog-wide" @onclick:stopPropagation="true">
-        <h3>Отклонить заявку</h3>
+        <h3>@L["Requests.RejectTitle"]</h3>
         <p class="mb-2"><strong>@rejectingRequest.BookTitle</strong> — @rejectingRequest.BookAuthor</p>
         <p class="mb-3 text-muted small">
-            Читатель: <strong>@rejectingRequest.UserFullName</strong>
-            · Комната: <strong>@rejectingRequest.RoomName</strong>
+            @L["Requests.Reader"]: <strong>@rejectingRequest.UserFullName</strong>
+            · @L["Requests.Room"]: <strong>@rejectingRequest.RoomName</strong>
         </p>
 
         <div class="mb-3">
-            <label class="form-label">Причина <span class="text-danger">*</span></label>
+            <label class="form-label">@L["Requests.RejectReason"] <span class="text-danger">*</span></label>
             <textarea class="form-control" rows="3"
                       maxlength="1000"
-                      placeholder="Кратко объясните читателю причину отказа"
+                      placeholder="@L["Requests.RejectPlaceholder"]"
                       @bind="rejectComment"></textarea>
-            <small class="text-muted">Обязательное поле, до 1000 символов.</small>
+            <small class="text-muted">@L["Requests.RejectHint"]</small>
         </div>
 
         @if (!string.IsNullOrEmpty(rejectError))
@@ -180,10 +178,10 @@ else
             <button class="btn btn-danger"
                     disabled="@(!CanSubmitReject || rejectSaving)"
                     @onclick="SubmitRejectAsync">
-                @(rejectSaving ? "Отклонение..." : "Отклонить")
+                @(rejectSaving ? L["Requests.RejectSaving"] : L["Requests.RejectButton"])
             </button>
             <button class="btn btn-secondary ms-2" @onclick="CloseRejectDialog" disabled="@rejectSaving">
-                Отмена
+                @L["Common.Cancel"]
             </button>
         </div>
     </div>
@@ -245,7 +243,7 @@ else
     {
         new()
         {
-            Title = "Создана",
+            Title = L["Column.Created"],
             Width = 150,
             ServerSortKey = "created",
             FilterKind = FilterKind.Date,
@@ -255,7 +253,7 @@ else
         },
         new()
         {
-            Title = "Читатель",
+            Title = L["Column.Reader"],
             Width = 220,
             ServerSortKey = "user",
             Value = r => r.UserFullName,
@@ -263,17 +261,17 @@ else
         },
         new()
         {
-            Title = "Книга",
+            Title = L["Column.Book"],
             Width = 260,
             ServerSortKey = "book",
             Value = r => r.BookTitle,
             FilterText = r => r.BookTitle
         },
-        new() { Title = "Автор", Width = 180, ServerSortKey = "author", Value = r => r.BookAuthor },
-        new() { Title = "Комната", Width = 140, ServerSortKey = "room", Value = r => r.RoomName },
+        new() { Title = L["Column.Author"], Width = 180, ServerSortKey = "author", Value = r => r.BookAuthor },
+        new() { Title = L["Column.Room"], Width = 140, ServerSortKey = "room", Value = r => r.RoomName },
         new()
         {
-            Title = "Статус",
+            Title = L["Column.Status"],
             Width = 130,
             ServerSortKey = "status",
             Value = r => r.Status,
@@ -293,7 +291,7 @@ else
         new()
         {
             // Только у Approved. Показывает, до какого момента читатель должен прийти.
-            Title = "Бронь до",
+            Title = L["Requests.ReserveUntil"],
             Width = 150,
             ServerSortKey = "expires",
             FilterKind = FilterKind.Date,
@@ -305,7 +303,7 @@ else
         new()
         {
             // Только у Completed. Дата фактической выдачи книги читателю.
-            Title = "Выдана",
+            Title = L["Requests.PickedUp"],
             Width = 150,
             ServerSortKey = "pickedUp",
             FilterKind = FilterKind.Date,
@@ -316,7 +314,7 @@ else
         },
         new()
         {
-            Title = "Обработал",
+            Title = L["Requests.ProcessedBy"],
             Width = 200,
             ServerSortKey = "processedBy",
             Value = r => r.ProcessedByFullName ?? "—",
@@ -324,7 +322,7 @@ else
         },
         new()
         {
-            Title = "Комментарий",
+            Title = L["Column.Comment"],
             Width = 260,
             ServerSortKey = "comment",
             Value = r => r.Comment ?? "",
@@ -353,7 +351,7 @@ else
     {
         new()
         {
-            Label = "Одобрить",
+            Label = L["Requests.ApproveButton"],
             Icon = "✅",
             MinSelection = 1,
             CanExecute = s => s.Count == 1 && s[0].Status == BorrowRequestStatus.Pending,
@@ -361,7 +359,7 @@ else
         },
         new()
         {
-            Label = "Оформить выдачу",
+            Label = L["Requests.IssueButton"],
             Icon = "📖",
             MinSelection = 1,
             CanExecute = s => s.Count == 1 && s[0].Status == BorrowRequestStatus.Approved,
@@ -369,7 +367,7 @@ else
         },
         new()
         {
-            Label = "Отклонить",
+            Label = L["Requests.RejectButton"],
             Icon = "🚫",
             MinSelection = 1,
             CanExecute = s => s.Count == 1 && s[0].Status == BorrowRequestStatus.Pending,
@@ -377,14 +375,14 @@ else
         },
         new()
         {
-            Label = "Профиль читателя",
+            Label = L["Requests.UserProfile"],
             Icon = "👤",
             MinSelection = 1,
             SeparatorBefore = true,
             CanExecute = s => s.Count == 1,
             Handler = s =>
             {
-                // returnUrl — чтобы кнопка «назад» в профиле вернула к заявкам, а не в общий список.
+                // returnUrl — чтобы кнопка «назад» в профиле вернулась к заявкам, а не в общий список.
                 Nav.NavigateTo(BackLink.Href(Nav, $"/users/{s[0].UserId}"));
                 return Task.CompletedTask;
             }
@@ -446,7 +444,7 @@ else
         catch (Exception ex)
         {
             if (cts.IsCancellationRequested) return;
-            Toast.ShowError($"Ошибка загрузки: {ex.Message}");
+            Toast.ShowError(L["Requests.LoadError", ex.Message]);
             requests = new();
             totalCount = 0;
         }
@@ -521,7 +519,7 @@ else
                 approvingRequest.Id,
                 new ApproveBorrowRequest());
 
-            Toast.ShowSuccess("Заявка одобрена");
+            Toast.ShowSuccess(L["Requests.ApproveSuccess"]);
             CloseApproveDialog();
             await RefreshCoreAsync();
         }
@@ -563,7 +561,7 @@ else
                 issuingRequest.Id,
                 new IssueBorrowRequest { BorrowDays = IssueDaysComputed });
 
-            Toast.ShowSuccess("Книга выдана");
+            Toast.ShowSuccess(L["Requests.IssueSuccess"]);
             CloseIssueDialog();
             await RefreshCoreAsync();
         }
@@ -604,7 +602,7 @@ else
                 rejectingRequest.Id,
                 new RejectBorrowRequest { Comment = rejectComment.Trim() });
 
-            Toast.ShowSuccess("Заявка отклонена");
+            Toast.ShowSuccess(L["Requests.RejectSuccess"]);
             CloseRejectDialog();
             await RefreshCoreAsync();
         }

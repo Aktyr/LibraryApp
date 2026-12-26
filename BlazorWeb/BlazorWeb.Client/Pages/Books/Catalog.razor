@@ -8,43 +8,44 @@
 @inject IBookApiClient BookClient
 @inject IToastService Toast
 @inject NavigationManager Nav
+@inject IStringLocalizer<SharedResources> L
 
-<PageTitle>Каталог книг</PageTitle>
+<PageTitle>@L["Catalog.PageTitle"]</PageTitle>
 
 <div class="catalog-header">
-    <h1>Каталог</h1>
-    <p class="text-muted">Найдите нужную книгу и проверьте её наличие в фонде.</p>
+    <h1>@L["Catalog.Title"]</h1>
+    <p class="text-muted">@L["Catalog.Subtitle"]</p>
 </div>
 
 <div class="catalog-filters">
     <div class="filter-row">
         <input type="search"
                class="form-control catalog-search"
-               placeholder="Поиск по книгам..."
-               title="Поиск по названию, автору, издательству, жанру"
+               placeholder="@L["Catalog.SearchPlaceholder"]"
+               title="@L["Catalog.SearchTitle"]"
                @bind="request.Query"
                @bind:event="onchange"
                @bind:after="() => LoadAsync(false)" />
 
         <input class="form-control filter-field"
-               placeholder="Жанр"
+               placeholder="@L["Catalog.GenrePlaceholder"]"
                @bind="request.Genre"
                @bind:event="onchange"
                @bind:after="() => LoadAsync(false)" />
 
         <input class="form-control filter-field filter-field-publisher"
-               placeholder="Издательство"
+               placeholder="@L["Catalog.PublisherPlaceholder"]"
                @bind="request.Publisher"
                @bind:event="onchange"
                @bind:after="() => LoadAsync(false)" />
 
-        <div class="filter-years" title="Год издания">
+        <div class="filter-years" title="@L["Catalog.YearTitle"]">
             <input class="form-control filter-year"
                    type="number"
                    min="0"
                    inputmode="numeric"
-                   placeholder="Год от"
-                   aria-label="Год от"
+                   placeholder="@L["Catalog.YearFromPlaceholder"]"
+                   aria-label="@L["Catalog.YearFromPlaceholder"]"
                    @bind="request.YearFrom"
                    @bind:event="onchange"
                    @bind:after="() => LoadAsync(false)" />
@@ -53,8 +54,8 @@
                    type="number"
                    min="0"
                    inputmode="numeric"
-                   placeholder="Год до"
-                   aria-label="Год до"
+                   placeholder="@L["Catalog.YearToPlaceholder"]"
+                   aria-label="@L["Catalog.YearToPlaceholder"]"
                    @bind="request.YearTo"
                    @bind:event="onchange"
                    @bind:after="() => LoadAsync(false)" />
@@ -62,27 +63,27 @@
     </div>
 
     <div class="filter-row filter-row-controls">
-        <select class="form-select filter-sort" value="@request.SortBy" @onchange="OnSortByChanged" aria-label="Сортировка">
-            <option value="Title">По названию</option>
-            <option value="Author">По автору</option>
-            <option value="Year">По году</option>
-            <option value="popularity">По популярности</option>
+        <select class="form-select filter-sort" value="@request.SortBy" @onchange="OnSortByChanged" aria-label="@L["Catalog.SortAria"]">
+            <option value="Title">@L["Catalog.SortByTitle"]</option>
+            <option value="Author">@L["Catalog.SortByAuthor"]</option>
+            <option value="Year">@L["Catalog.SortByYear"]</option>
+            <option value="popularity">@L["Catalog.SortByPopularity"]</option>
         </select>
 
-        <select class="form-select filter-order" value="@request.SortDescending.ToString().ToLower()" @onchange="OnSortDescendingChanged" aria-label="Направление сортировки">
-            <option value="false">По возрастанию</option>
-            <option value="true">По убыванию</option>
+        <select class="form-select filter-order" value="@request.SortDescending.ToString().ToLower()" @onchange="OnSortDescendingChanged" aria-label="@L["Catalog.OrderAria"]">
+            <option value="false">@L["Catalog.OrderAsc"]</option>
+            <option value="true">@L["Catalog.OrderDesc"]</option>
         </select>
 
         <div class="form-check form-switch filter-switch">
             <input class="form-check-input" type="checkbox" id="availCheck"
                    @bind="request.AvailableOnly" @bind:after="() => LoadAsync(false)" />
-            <label class="form-check-label" for="availCheck">Только в наличии</label>
+            <label class="form-check-label" for="availCheck">@L["Catalog.AvailableOnly"]</label>
         </div>
 
         @if (HasFilters)
         {
-            <button class="btn btn-outline-secondary filter-reset" @onclick="ResetFiltersAsync">Сбросить</button>
+            <button class="btn btn-outline-secondary filter-reset" @onclick="ResetFiltersAsync">@L["Catalog.ResetFilters"]</button>
         }
     </div>
 </div>
@@ -91,14 +92,14 @@
 {
     <div class="text-center py-5">
         <div class="spinner-border text-primary" role="status"></div>
-        <p class="mt-2 text-muted">Поиск книг...</p>
+        <p class="mt-2 text-muted">@L["Catalog.Loading"]</p>
     </div>
 }
 else if (books == null || books.Count == 0)
 {
     <div class="alert alert-info mt-4">
-        <h4 class="alert-heading">Ничего не найдено</h4>
-        <p class="mb-0">Попробуйте изменить поисковый запрос или снять фильтры.</p>
+        <h4 class="alert-heading">@L["Catalog.EmptyTitle"]</h4>
+        <p class="mb-0">@L["Catalog.Empty"]</p>
     </div>
 }
 else
@@ -117,11 +118,11 @@ else
                 @if (isLoadingMore)
                 {
                     <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                    <span>Загрузка...</span>
+                    <span>@L["Catalog.LoadMoreLoading"]</span>
                 }
                 else
                 {
-                    <span>Показать ещё</span>
+                    <span>@L["Catalog.LoadMore"]</span>
                 }
             </button>
         </div>
@@ -223,7 +224,7 @@ else
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка загрузки каталога: {ex.Message}");
+            Toast.ShowError(L["Catalog.LoadError", ex.Message]);
             if (!append)
             {
                 books = new();

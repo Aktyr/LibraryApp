@@ -12,23 +12,24 @@
 @inject NavigationManager Nav
 @inject AuthenticationStateProvider AuthProvider
 @inject IToastService Toast
+@inject IStringLocalizer<SharedResources> L
 
-<PageTitle>Комнаты</PageTitle>
+<PageTitle>@L["Rooms.Title"]</PageTitle>
 
 <PageHeader OnRefresh="LoadAsync" IsLoading="@isLoading" />
 
-<h1>Комнаты</h1>
+<h1>@L["Rooms.Title"]</h1>
 
 @if (isLoading)
 {
-    <p>Загрузка данных...</p>
+    <p>@L["Common.Loading"]</p>
 }
 else if (rooms != null)
 {
     <DataGrid TItem="RoomDTO"
               Items="rooms"
               PageSize="10"
-              Columns="columns"
+              Columns="Columns"
               Actions="actions"
               OnRowDoubleClick="OnRoomDoubleClick" />
 }
@@ -38,12 +39,12 @@ else if (rooms != null)
 {
     <div class="modal-backdrop" @onclick="CloseDialog"></div>
     <div class="modal-dialog" @onclick:stopPropagation="true">
-        <h3>Новая комната</h3>
+        <h3>@L["Rooms.NewTitle"]</h3>
         <EditForm Model="draft" OnValidSubmit="SaveAsync">
             <DataAnnotationsValidator />
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Название <span class="text-danger">*</span></label>
+                    <label class="form-label">@L["Rooms.Name"] <span class="text-danger">*</span></label>
                     <CharCounter Current="@(draft.Name?.Length ?? 0)" Max="@RoomPolicy.MaxNameLength" />
                 </div>
                 <InputTextLive @bind-Value="draft.Name" class="form-control" />
@@ -52,8 +53,8 @@ else if (rooms != null)
             {
                 <div class="alert alert-danger mb-3" style="white-space: pre-line;">@dialogError</div>
             }
-            <button type="submit" class="btn btn-primary">Сохранить</button>
-            <button type="button" class="btn btn-secondary ms-2" @onclick="CloseDialog">Отмена</button>
+            <button type="submit" class="btn btn-primary">@L["Common.Save"]</button>
+            <button type="button" class="btn btn-secondary ms-2" @onclick="CloseDialog">@L["Common.Cancel"]</button>
         </EditForm>
     </div>
 }
@@ -67,19 +68,20 @@ else if (rooms != null)
     private RoomDraft draft = new();
     private string? dialogError;
 
-    private readonly List<DataGridColumn<RoomDTO>> columns = new()
+    private List<DataGridColumn<RoomDTO>>? _columns;
+    private List<DataGridColumn<RoomDTO>> Columns => _columns ??= new()
     {
-        new() { Title = "Название комнаты", Value = r => r.Name, Width = 300 },
+        new() { Title = L["Column.Room"], Value = r => r.Name, Width = 300 },
         new()
         {
-            Title = "Всего книг",
+            Title = L["Column.TotalBooks"],
             Value = r => r.RoomBook?.Sum(rb => rb.BookCount) ?? 0,
             FilterKind = FilterKind.Number,
             Width = 120
         },
         new()
         {
-            Title = "Выдано",
+            Title = L["Rooms.Borrowed"],
             Value = r => r.RoomBook?.Sum(rb => rb.BorrowedCount) ?? 0,
             FilterKind = FilterKind.Number,
             Width = 100,
@@ -98,7 +100,7 @@ else if (rooms != null)
         },
         new()
         {
-            Title = "Доступно",
+            Title = L["Rooms.Available"],
             Value = r => (r.RoomBook?.Sum(rb => rb.BookCount) ?? 0) - (r.RoomBook?.Sum(rb => rb.BorrowedCount) ?? 0),
             FilterKind = FilterKind.Number,
             Width = 120,
@@ -138,8 +140,8 @@ else if (rooms != null)
 
         actions = new()
         {
-            new() { Label = "Добавить", Icon = "➕", MinSelection = 0, ShowInContextMenu = false, Handler = _ => OpenCreateDialogAsync() },
-            new() { Label = "Открыть", Icon = "📖", CanExecute = s => s.Count == 1, Handler = s => { Nav.NavigateTo($"/rooms/{s[0].Id}"); return Task.CompletedTask; } }
+            new() { Label = L["Common.Add"], Icon = "➕", MinSelection = 0, ShowInContextMenu = false, Handler = _ => OpenCreateDialogAsync() },
+            new() { Label = L["Rooms.Open"], Icon = "📖", CanExecute = s => s.Count == 1, Handler = s => { Nav.NavigateTo($"/rooms/{s[0].Id}"); return Task.CompletedTask; } }
         };
     }
 
@@ -155,7 +157,7 @@ else if (rooms != null)
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка загрузки: {ex.Message}");
+            Toast.ShowError(L["Common.LoadError", ex.Message]);
         }
         finally
         {
@@ -185,7 +187,7 @@ else if (rooms != null)
         try
         {
             await ApiClient.CreateRoomAsync(new CreateRoomRequest(draft.Name, []));
-            Toast.ShowSuccess($"Комната «{draft.Name}» добавлена");
+            Toast.ShowSuccess(L["Rooms.Added", draft.Name]);
             CloseDialog();
             await LoadAsync();
         }

@@ -1214,4 +1214,582 @@ Email: {1}
   <data name="UserProfile.Updated" xml:space="preserve">
     <value>Пользователь «{0} {1}» обновлён</value>
   </data>
+  <data name="Books.Title" xml:space="preserve">
+    <value>Книги</value>
+  </data>
+  <data name="Books.Fund" xml:space="preserve">
+    <value>Библиотечный фонд</value>
+  </data>
+  <data name="Books.Loading" xml:space="preserve">
+    <value>Загрузка данных...</value>
+  </data>
+  <data name="Books.NewBook" xml:space="preserve">
+    <value>Новая книга</value>
+  </data>
+  <data name="Books.EditBook" xml:space="preserve">
+    <value>Редактирование книги</value>
+  </data>
+  <data name="Books.TitleField" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="Books.AuthorField" xml:space="preserve">
+    <value>Автор</value>
+  </data>
+  <data name="Books.YearField" xml:space="preserve">
+    <value>Год</value>
+  </data>
+  <data name="Books.PublisherField" xml:space="preserve">
+    <value>Издательство</value>
+  </data>
+  <data name="Books.GenreField" xml:space="preserve">
+    <value>Жанр</value>
+  </data>
+  <data name="Books.ImageUrlsField" xml:space="preserve">
+    <value>URL-ы обложек (по одному на строку)</value>
+  </data>
+  <data name="Books.ImageUrlsPlaceholder" xml:space="preserve">
+    <value>https://...</value>
+  </data>
+  <data name="Books.ImageUrlsHint" xml:space="preserve">
+    <value>Первый URL станет основной обложкой.</value>
+  </data>
+  <data name="Books.DescriptionField" xml:space="preserve">
+    <value>Описание</value>
+  </data>
+  <data name="Books.Details" xml:space="preserve">
+    <value>Подробнее</value>
+  </data>
+  <data name="Books.Add" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="Books.Edit" xml:space="preserve">
+    <value>Редактировать</value>
+  </data>
+  <data name="Books.Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Books.CoverAlt" xml:space="preserve">
+    <value>Обложка «{0}»</value>
+  </data>
+  <data name="Books.NoCover" xml:space="preserve">
+    <value>Нет обложки</value>
+  </data>
+  <data name="Books.Author" xml:space="preserve">
+    <value>Автор</value>
+  </data>
+  <data name="Books.YearLabel" xml:space="preserve">
+    <value>Год</value>
+  </data>
+  <data name="Books.PublisherLabel" xml:space="preserve">
+    <value>Издательство</value>
+  </data>
+  <data name="Books.GenreLabel" xml:space="preserve">
+    <value>Жанр</value>
+  </data>
+  <data name="Books.NoDescription" xml:space="preserve">
+    <value>Описание не добавлено.</value>
+  </data>
+  <data name="Books.LoadError" xml:space="preserve">
+    <value>Ошибка загрузки: {0}</value>
+  </data>
+  <data name="Books.Added" xml:space="preserve">
+    <value>Книга «{0}» добавлена</value>
+  </data>
+  <data name="Books.Updated" xml:space="preserve">
+    <value>Книга «{0}» обновлена</value>
+  </data>
+  <data name="Books.DeleteBlocked" xml:space="preserve">
+    <value>Нельзя удалить книгу «{0}»: она есть в {1} комнате(ах). Сначала уберите её из всех комнат.</value>
+  </data>
+  <data name="Books.DeleteConfirm" xml:space="preserve">
+    <value>Удалить книгу «{0}»?
+Автор: {1}
+
+Это действие необратимо.</value>
+  </data>
+  <data name="Books.DeleteConfirmTitle" xml:space="preserve">
+    <value>Удаление книги</value>
+  </data>
+  <data name="Books.Deleted" xml:space="preserve">
+    <value>Книга «{0}» удалена</value>
+  </data>
+  <data name="Books.DeleteError" xml:space="preserve">
+    <value>Ошибка удаления: {0}</value>
+  </data>
+  <data name="Books.BackToCatalog" xml:space="preserve">
+    <value>в каталог</value>
+  </data>
+  <data name="BookProfile.Loading" xml:space="preserve">
+    <value>Загрузка книги...</value>
+  </data>
+  <data name="BookProfile.NotFoundTitle" xml:space="preserve">
+    <value>Книга не найдена</value>
+  </data>
+  <data name="BookProfile.NotFound" xml:space="preserve">
+    <value>Возможно, она была удалена из фонда.</value>
+  </data>
+  <data name="BookProfile.Publisher" xml:space="preserve">
+    <value>Издательство</value>
+  </data>
+  <data name="BookProfile.InFund" xml:space="preserve">
+    <value>В фонде</value>
+  </data>
+  <data name="BookProfile.Available" xml:space="preserve">
+    <value>Доступно {0} из {1}</value>
+  </data>
+  <data name="BookProfile.AllBorrowed" xml:space="preserve">
+    <value>Все экземпляры выданы</value>
+  </data>
+  <data name="BookProfile.Description" xml:space="preserve">
+    <value>Описание</value>
+  </data>
+  <data name="BookProfile.NoDescription" xml:space="preserve">
+    <value>Описание пока не добавлено.</value>
+  </data>
+  <data name="BookProfile.RequestTitle" xml:space="preserve">
+    <value>Запрос на выдачу</value>
+  </data>
+  <data name="BookProfile.AvailableOne" xml:space="preserve">
+    <value>Доступно: {0} из {1} — комната «{2}»</value>
+  </data>
+  <data name="BookProfile.SelectRoom" xml:space="preserve">
+    <value>Выберите комнату</value>
+  </data>
+  <data name="BookProfile.RoomSelectPlaceholder" xml:space="preserve">
+    <value>— Выберите комнату —</value>
+  </data>
+  <data name="BookProfile.RoomAvailable" xml:space="preserve">
+    <value>доступно {0} из {1}</value>
+  </data>
+  <data name="BookProfile.RequestSending" xml:space="preserve">
+    <value>Отправка...</value>
+  </data>
+  <data name="BookProfile.RequestButton" xml:space="preserve">
+    <value>Отправить заявку</value>
+  </data>
+  <data name="BookProfile.RequestSent" xml:space="preserve">
+    <value>Заявка отправлена</value>
+  </data>
+  <data name="BookProfile.SelectRoomError" xml:space="preserve">
+    <value>Выберите комнату</value>
+  </data>
+  <data name="BookProfile.RequestPending" xml:space="preserve">
+    <value>Заявка отправлена, ожидает рассмотрения</value>
+  </data>
+  <data name="BookProfile.RequestOnlyActiveTitle" xml:space="preserve">
+    <value>Заявки на выдачу доступны только пользователям с активным профилем</value>
+  </data>
+  <data name="BookProfile.RequestBook" xml:space="preserve">
+    <value>Запросить книгу</value>
+  </data>
+  <data name="BookProfile.ProfileNotActive" xml:space="preserve">
+    <value>Ваш профиль не активен — запросить книгу нельзя.</value>
+  </data>
+  <data name="BookProfile.AllBorrowedBtn" xml:space="preserve">
+    <value>Все экземпляры выданы</value>
+  </data>
+  <data name="BookProfile.RequestBookBtn" xml:space="preserve">
+    <value>📩 Запросить книгу</value>
+  </data>
+  <data name="BookProfile.CoverLoadFailed" xml:space="preserve">
+    <value>Не удалось загрузить обложку</value>
+  </data>
+  <data name="Catalog.PageTitle" xml:space="preserve">
+    <value>Каталог книг</value>
+  </data>
+  <data name="Catalog.Title" xml:space="preserve">
+    <value>Каталог</value>
+  </data>
+  <data name="Catalog.Subtitle" xml:space="preserve">
+    <value>Найдите нужную книгу и проверьте её наличие в фонде.</value>
+  </data>
+  <data name="Catalog.SearchPlaceholder" xml:space="preserve">
+    <value>Поиск по книгам...</value>
+  </data>
+  <data name="Catalog.SearchTitle" xml:space="preserve">
+    <value>Поиск по названию, автору, издательству, жанру</value>
+  </data>
+  <data name="Catalog.GenrePlaceholder" xml:space="preserve">
+    <value>Жанр</value>
+  </data>
+  <data name="Catalog.PublisherPlaceholder" xml:space="preserve">
+    <value>Издательство</value>
+  </data>
+  <data name="Catalog.YearTitle" xml:space="preserve">
+    <value>Год издания</value>
+  </data>
+  <data name="Catalog.YearFromPlaceholder" xml:space="preserve">
+    <value>Год от</value>
+  </data>
+  <data name="Catalog.YearToPlaceholder" xml:space="preserve">
+    <value>Год до</value>
+  </data>
+  <data name="Catalog.SortAria" xml:space="preserve">
+    <value>Сортировка</value>
+  </data>
+  <data name="Catalog.OrderAria" xml:space="preserve">
+    <value>Направление сортировки</value>
+  </data>
+  <data name="Catalog.SortByTitle" xml:space="preserve">
+    <value>По названию</value>
+  </data>
+  <data name="Catalog.SortByAuthor" xml:space="preserve">
+    <value>По автору</value>
+  </data>
+  <data name="Catalog.SortByYear" xml:space="preserve">
+    <value>По году</value>
+  </data>
+  <data name="Catalog.SortByPopularity" xml:space="preserve">
+    <value>По популярности</value>
+  </data>
+  <data name="Catalog.OrderAsc" xml:space="preserve">
+    <value>По возрастанию</value>
+  </data>
+  <data name="Catalog.OrderDesc" xml:space="preserve">
+    <value>По убыванию</value>
+  </data>
+  <data name="Catalog.AvailableOnly" xml:space="preserve">
+    <value>Только в наличии</value>
+  </data>
+  <data name="Catalog.ResetFilters" xml:space="preserve">
+    <value>Сбросить</value>
+  </data>
+  <data name="Catalog.Loading" xml:space="preserve">
+    <value>Поиск книг...</value>
+  </data>
+  <data name="Catalog.EmptyTitle" xml:space="preserve">
+    <value>Ничего не найдено</value>
+  </data>
+  <data name="Catalog.Empty" xml:space="preserve">
+    <value>Попробуйте изменить поисковый запрос или снять фильтры.</value>
+  </data>
+  <data name="Catalog.LoadMoreLoading" xml:space="preserve">
+    <value>Загрузка...</value>
+  </data>
+  <data name="Catalog.LoadMore" xml:space="preserve">
+    <value>Показать ещё</value>
+  </data>
+  <data name="Catalog.LoadError" xml:space="preserve">
+    <value>Ошибка загрузки каталога: {0}</value>
+  </data>
+  <data name="Requests.Title" xml:space="preserve">
+    <value>Заявки на выдачу</value>
+  </data>
+  <data name="Requests.Pending" xml:space="preserve">
+    <value>Ожидают</value>
+  </data>
+  <data name="Requests.Approved" xml:space="preserve">
+    <value>Забронированы</value>
+  </data>
+  <data name="Requests.Empty" xml:space="preserve">
+    <value>Заявок нет.</value>
+  </data>
+  <data name="Requests.ApproveTitle" xml:space="preserve">
+    <value>Одобрить заявку</value>
+  </data>
+  <data name="Requests.Reader" xml:space="preserve">
+    <value>Читатель</value>
+  </data>
+  <data name="Requests.Room" xml:space="preserve">
+    <value>Комната</value>
+  </data>
+  <data name="Requests.ApproveInfo" xml:space="preserve">
+    <value>Экземпляр будет забронирован на {0} ч. Читатель должен забрать книгу до истечения срока, иначе бронь автоматически снимется. Фактическая выдача оформляется отдельно, когда читатель придёт.</value>
+  </data>
+  <data name="Requests.ApproveSaving" xml:space="preserve">
+    <value>Одобрение...</value>
+  </data>
+  <data name="Requests.ApproveButton" xml:space="preserve">
+    <value>Одобрить</value>
+  </data>
+  <data name="Requests.ApproveSuccess" xml:space="preserve">
+    <value>Заявка одобрена</value>
+  </data>
+  <data name="Requests.IssueTitle" xml:space="preserve">
+    <value>Оформить выдачу</value>
+  </data>
+  <data name="Requests.ReturnBy" xml:space="preserve">
+    <value>Вернуть до</value>
+  </data>
+  <data name="Requests.ReservationExpires" xml:space="preserve">
+    <value>Бронь действует до</value>
+  </data>
+  <data name="Requests.IssueTerm" xml:space="preserve">
+    <value>Срок: <strong>{0}</strong> дн. (от {1} до {2}, сегодня {3})</value>
+  </data>
+  <data name="Requests.IssueSaving" xml:space="preserve">
+    <value>Выдача...</value>
+  </data>
+  <data name="Requests.IssueButton" xml:space="preserve">
+    <value>Оформить выдачу</value>
+  </data>
+  <data name="Requests.IssueSuccess" xml:space="preserve">
+    <value>Книга выдана</value>
+  </data>
+  <data name="Requests.RejectTitle" xml:space="preserve">
+    <value>Отклонить заявку</value>
+  </data>
+  <data name="Requests.RejectReason" xml:space="preserve">
+    <value>Причина</value>
+  </data>
+  <data name="Requests.RejectPlaceholder" xml:space="preserve">
+    <value>Кратко объясните читателю причину отказа</value>
+  </data>
+  <data name="Requests.RejectHint" xml:space="preserve">
+    <value>Обязательное поле, до 1000 символов.</value>
+  </data>
+  <data name="Requests.RejectSaving" xml:space="preserve">
+    <value>Отклонение...</value>
+  </data>
+  <data name="Requests.RejectButton" xml:space="preserve">
+    <value>Отклонить</value>
+  </data>
+  <data name="Requests.RejectSuccess" xml:space="preserve">
+    <value>Заявка отклонена</value>
+  </data>
+  <data name="Requests.LoadError" xml:space="preserve">
+    <value>Ошибка загрузки: {0}</value>
+  </data>
+  <data name="Requests.ReserveUntil" xml:space="preserve">
+    <value>Бронь до</value>
+  </data>
+  <data name="Requests.PickedUp" xml:space="preserve">
+    <value>Выдана</value>
+  </data>
+  <data name="Requests.ProcessedBy" xml:space="preserve">
+    <value>Обработал</value>
+  </data>
+  <data name="Requests.UserProfile" xml:space="preserve">
+    <value>Профиль читателя</value>
+  </data>
+  <data name="Rooms.Title" xml:space="preserve">
+    <value>Комнаты</value>
+  </data>
+  <data name="Rooms.NewTitle" xml:space="preserve">
+    <value>Новая комната</value>
+  </data>
+  <data name="Rooms.Name" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="Rooms.Open" xml:space="preserve">
+    <value>Открыть</value>
+  </data>
+  <data name="Rooms.Borrowed" xml:space="preserve">
+    <value>Выдано</value>
+  </data>
+  <data name="Rooms.Available" xml:space="preserve">
+    <value>Доступно</value>
+  </data>
+  <data name="Rooms.Added" xml:space="preserve">
+    <value>Комната «{0}» добавлена</value>
+  </data>
+  <data name="RoomProfile.PageTitle" xml:space="preserve">
+    <value>Комната — {0}</value>
+  </data>
+  <data name="RoomProfile.Rename" xml:space="preserve">
+    <value>Переименовать</value>
+  </data>
+  <data name="RoomProfile.DeleteBlocked" xml:space="preserve">
+    <value>Нельзя удалить комнату, в которой есть книги</value>
+  </data>
+  <data name="RoomProfile.DeleteTooltip" xml:space="preserve">
+    <value>Удалить комнату</value>
+  </data>
+  <data name="RoomProfile.Delete" xml:space="preserve">
+    <value>Удалить комнату</value>
+  </data>
+  <data name="RoomProfile.AddBooks" xml:space="preserve">
+    <value>Добавить книги</value>
+  </data>
+  <data name="RoomProfile.DiscardHistory" xml:space="preserve">
+    <value>История списаний</value>
+  </data>
+  <data name="RoomProfile.Saving" xml:space="preserve">
+    <value>Сохранение...</value>
+  </data>
+  <data name="RoomProfile.Save" xml:space="preserve">
+    <value>💾 Сохранить</value>
+  </data>
+  <data name="RoomProfile.HasChanges" xml:space="preserve">
+    <value>Есть несохранённые изменения</value>
+  </data>
+  <data name="RoomProfile.NotFound" xml:space="preserve">
+    <value>Комната не найдена.</value>
+  </data>
+  <data name="RoomProfile.BackToRooms" xml:space="preserve">
+    <value>Вернуться к списку</value>
+  </data>
+  <data name="RoomProfile.RoomBooksCountLabel" xml:space="preserve">
+    <value>Книг в комнате</value>
+  </data>
+  <data name="RoomProfile.TotalCopiesLabel" xml:space="preserve">
+    <value>Всего экземпляров</value>
+  </data>
+  <data name="RoomProfile.BorrowedLabel" xml:space="preserve">
+    <value>Выдано</value>
+  </data>
+  <data name="RoomProfile.AvailableLabel" xml:space="preserve">
+    <value>Доступно</value>
+  </data>
+  <data name="RoomProfile.BooksTitle" xml:space="preserve">
+    <value>Книги в комнате ({0})</value>
+  </data>
+  <data name="RoomProfile.NoBooks" xml:space="preserve">
+    <value>В комнате пока нет книг.</value>
+  </data>
+  <data name="RoomProfile.RenameDialogTitle" xml:space="preserve">
+    <value>Переименовать комнату</value>
+  </data>
+  <data name="RoomProfile.Name" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="RoomProfile.EditCountTitle" xml:space="preserve">
+    <value>Изменить количество</value>
+  </data>
+  <data name="RoomProfile.EditCountIssued" xml:space="preserve">
+    <value>Выдано</value>
+  </data>
+  <data name="RoomProfile.EditCountAvailableNow" xml:space="preserve">
+    <value>Доступно сейчас</value>
+  </data>
+  <data name="RoomProfile.EditCountTotal" xml:space="preserve">
+    <value>Всего экземпляров</value>
+  </data>
+  <data name="RoomProfile.EditCountMin" xml:space="preserve">
+    <value>Не может быть меньше выданного ({0}).</value>
+  </data>
+  <data name="RoomProfile.EditCountApply" xml:space="preserve">
+    <value>Применить</value>
+  </data>
+  <data name="RoomProfile.DiscardTitle" xml:space="preserve">
+    <value>Списать экземпляры</value>
+  </data>
+  <data name="RoomProfile.DiscardTotal" xml:space="preserve">
+    <value>Всего</value>
+  </data>
+  <data name="RoomProfile.DiscardIssued" xml:space="preserve">
+    <value>Выдано</value>
+  </data>
+  <data name="RoomProfile.DiscardAvailableToDiscard" xml:space="preserve">
+    <value>Доступно к списанию</value>
+  </data>
+  <data name="RoomProfile.DiscardAmountLabel" xml:space="preserve">
+    <value>Сколько списать</value>
+  </data>
+  <data name="RoomProfile.DiscardReasonLabel" xml:space="preserve">
+    <value>Причина</value>
+  </data>
+  <data name="RoomProfile.DiscardCompensation" xml:space="preserve">
+    <value>Сумма компенсации (₽)</value>
+  </data>
+  <data name="RoomProfile.DiscardCompensationHint" xml:space="preserve">
+    <value>Оставьте пустым, если компенсация не взимается.</value>
+  </data>
+  <data name="RoomProfile.DiscardApprovedByLabel" xml:space="preserve">
+    <value>Кто утвердил</value>
+  </data>
+  <data name="RoomProfile.DiscardSignedHint" xml:space="preserve">
+    <value>Списание будет автоматически подписано текущим пользователем.</value>
+  </data>
+  <data name="RoomProfile.DiscardButtonSaving" xml:space="preserve">
+    <value>Списание...</value>
+  </data>
+  <data name="RoomProfile.DiscardButton" xml:space="preserve">
+    <value>Списать</value>
+  </data>
+  <data name="RoomProfile.DiscardHistoryTitle" xml:space="preserve">
+    <value>История списаний</value>
+  </data>
+  <data name="RoomProfile.DiscardHistoryEmpty" xml:space="preserve">
+    <value>В этой комнате ещё не было списаний.</value>
+  </data>
+  <data name="RoomProfile.AddBooksDialogTitle" xml:space="preserve">
+    <value>Добавить книги в комнату</value>
+  </data>
+  <data name="RoomProfile.RemoveBookError" xml:space="preserve">
+    <value>Нельзя убрать «{0}»: выдано {1} экз.</value>
+  </data>
+  <data name="RoomProfile.NoAvailableForDiscard" xml:space="preserve">
+    <value>Нет доступных экземпляров для списания</value>
+  </data>
+  <data name="RoomProfile.Discarded" xml:space="preserve">
+    <value>Книга списана</value>
+  </data>
+  <data name="RoomProfile.Saved" xml:space="preserve">
+    <value>Изменения сохранены</value>
+  </data>
+  <data name="RoomProfile.Renamed" xml:space="preserve">
+    <value>Комната переименована</value>
+  </data>
+  <data name="RoomProfile.DeleteBlockedBooks" xml:space="preserve">
+    <value>Нельзя удалить комнату, в которой есть книги. Сначала удалите все книги из комнаты.</value>
+  </data>
+  <data name="RoomProfile.DeleteConfirmMessage" xml:space="preserve">
+    <value>Удалить комнату «{0}»?
+
+Это действие необратимо.</value>
+  </data>
+  <data name="RoomProfile.DeleteConfirmTitle" xml:space="preserve">
+    <value>Удаление комнаты</value>
+  </data>
+  <data name="RoomProfile.Deleted" xml:space="preserve">
+    <value>Комната «{0}» удалена</value>
+  </data>
+  <data name="RoomProfile.DeleteError" xml:space="preserve">
+    <value>Ошибка удаления: {0}</value>
+  </data>
+  <data name="RoomProfile.ReloadConfirmMessage" xml:space="preserve">
+    <value>В комнате есть несохранённые изменения. Сбросить их?</value>
+  </data>
+  <data name="RoomProfile.ReloadConfirmTitle" xml:space="preserve">
+    <value>Несохранённые изменения</value>
+  </data>
+  <data name="RoomProfile.ReloadConfirmButton" xml:space="preserve">
+    <value>Сбросить</value>
+  </data>
+  <data name="RoomProfile.ReloadCancelButton" xml:space="preserve">
+    <value>Вернуться к редактированию</value>
+  </data>
+  <data name="RoomProfile.EditCountButton" xml:space="preserve">
+    <value>Изменить кол-во</value>
+  </data>
+  <data name="RoomProfile.RemoveButton" xml:space="preserve">
+    <value>Убрать</value>
+  </data>
+  <data name="RoomProfile.AddToRoom" xml:space="preserve">
+    <value>Добавить в комнату</value>
+  </data>
+  <data name="RoomProfile.DiscardApprovedBy" xml:space="preserve">
+    <value>Списал</value>
+  </data>
+  <data name="RoomProfile.DiscardCompensationColumn" xml:space="preserve">
+    <value>Компенсация, ₽</value>
+  </data>
+  <data name="Column.Genre" xml:space="preserve">
+    <value>Жанр</value>
+  </data>
+  <data name="Column.Publisher" xml:space="preserve">
+    <value>Издательство</value>
+  </data>
+  <data name="Column.Total" xml:space="preserve">
+    <value>Всего</value>
+  </data>
+  <data name="Column.TotalBooks" xml:space="preserve">
+    <value>Всего книг</value>
+  </data>
+  <data name="Column.Year" xml:space="preserve">
+    <value>Год</value>
+  </data>
+  <data name="BookProfile.NoCover" xml:space="preserve">
+    <value>Нет обложки</value>
+  </data>
+  <data name="RoomProfile.AvailableColumn" xml:space="preserve">
+    <value>Доступно</value>
+  </data>
+  <data name="RoomProfile.BorrowedColumn" xml:space="preserve">
+    <value>Выдано</value>
+  </data>
+  <data name="RoomProfile.DiscardHistoryLoadError" xml:space="preserve">
+    <value>Ошибка загрузки истории списаний: {0}</value>
+  </data>
 </root>

@@ -11,24 +11,25 @@
 @inject AuthenticationStateProvider AuthProvider
 @inject NavigationManager Nav
 @inject IToastService Toast
+@inject IStringLocalizer<SharedResources> L
 @attribute [Authorize]
 
-<PageTitle>@(book?.Title ?? "Загрузка...")</PageTitle>
+<PageTitle>@(book?.Title ?? L["Books.Loading"])</PageTitle>
 
-<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/catalog"))" BackText="@(BackLink.HasReturnUrl(Nav) ? "назад" : "в каталог")" OnRefresh="LoadAsync" IsLoading="@isLoading" />
+<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/catalog"))" BackText="@(BackLink.HasReturnUrl(Nav) ? L["Common.Back"].Value : L["Books.BackToCatalog"].Value)" OnRefresh="LoadAsync" IsLoading="@isLoading" />
 
 @if (isLoading)
 {
     <div class="text-center py-5">
         <div class="spinner-border text-primary" role="status"></div>
-        <p class="mt-2 text-muted">Загрузка книги...</p>
+        <p class="mt-2 text-muted">@L["BookProfile.Loading"]</p>
     </div>
 }
 else if (book == null)
 {
     <div class="alert alert-warning mt-4">
-        <h4 class="alert-heading">Книга не найдена</h4>
-        <p class="mb-0">Возможно, она была удалена из фонда.</p>
+        <h4 class="alert-heading">@L["BookProfile.NotFoundTitle"]</h4>
+        <p class="mb-0">@L["BookProfile.NotFound"]</p>
     </div>
 }
 else
@@ -42,7 +43,7 @@ else
                     var sortedImages = book.Images.OrderByDescending(i => i.IsMain).ThenBy(i => i.SortOrder).ToList();
                     <div class="detail-cover-wrap">
                         @* Заглушка под картинкой: если обложка не загрузится, img удалится по onerror и покажется текст. *@
-                        <div class="detail-cover-placeholder">Не удалось загрузить обложку</div>
+                        <div class="detail-cover-placeholder">@L["BookProfile.CoverLoadFailed"]</div>
                         <img src="@sortedImages[0].Url" alt="@book.Title" class="main-cover shadow-sm" onerror="this.remove()" />
                     </div>
 
@@ -58,7 +59,7 @@ else
                 }
                 else
                 {
-                    <div class="detail-cover-placeholder">Нет обложки</div>
+                    <div class="detail-cover-placeholder">@L["BookProfile.NoCover"]</div>
                 }
             </div>
         </div>
@@ -76,11 +77,11 @@ else
             <table class="table table-sm table-borderless w-50 mb-4">
                 <tbody>
                     <tr>
-                        <td class="text-muted">Издательство</td>
+                        <td class="text-muted">@L["BookProfile.Publisher"]</td>
                         <td>@book.Publisher</td>
                     </tr>
                     <tr>
-                        <td class="text-muted">В фонде</td>
+                        <td class="text-muted">@L["BookProfile.InFund"]</td>
                         <td>
                             @{
                                 var available = book.RoomBook?.Sum(rb => rb.AvailableCount) ?? 0;
@@ -88,11 +89,11 @@ else
                             }
                             @if (available > 0)
                             {
-                                <span class="text-success fw-bold">Доступно @available из @total</span>
+                                <span class="text-success fw-bold">@L["BookProfile.Available", available, total]</span>
                             }
                             else
                             {
-                                <span class="text-danger fw-bold">Все экземпляры выданы</span>
+                                <span class="text-danger fw-bold">@L["BookProfile.AllBorrowed"]</span>
                             }
                         </td>
                     </tr>
@@ -101,12 +102,12 @@ else
 
             @if (!string.IsNullOrWhiteSpace(book.Description))
             {
-                <h5 class="mt-4 mb-2">Описание</h5>
+                <h5 class="mt-4 mb-2">@L["BookProfile.Description"]</h5>
                 <p style="white-space: pre-wrap; line-height: 1.6;">@book.Description</p>
             }
             else
             {
-                <p class="text-muted fst-italic mt-4">Описание пока не добавлено.</p>
+                <p class="text-muted fst-italic mt-4">@L["BookProfile.NoDescription"]</p>
             }
 
             @* Блок действий читателя *@
@@ -115,29 +116,29 @@ else
                 @if (hasPendingRequest)
                 {
                     <button class="btn btn-outline-secondary" disabled>
-                        ⏳ Заявка отправлена, ожидает рассмотрения
+                        ⏳ @L["BookProfile.RequestPending"]
                     </button>
                 }
                 else if (!userProfileActive)
                 {
                     <button class="btn btn-secondary" disabled
-                            title="Заявки на выдачу доступны только пользователям с активным профилем">
-                        Запросить книгу
+                            title="@L["BookProfile.RequestOnlyActiveTitle"]">
+                        @L["BookProfile.RequestBook"]
                     </button>
                     <span class="text-warning ms-2 small">
-                        Ваш профиль не активен — запросить книгу нельзя.
+                        @L["BookProfile.ProfileNotActive"]
                     </span>
                 }
                 else if (!HasAnyAvailable)
                 {
                     <button class="btn btn-secondary" disabled>
-                        Все экземпляры выданы
+                        @L["BookProfile.AllBorrowedBtn"]
                     </button>
                 }
                 else
                 {
                     <button class="btn btn-primary" @onclick="OpenRequestDialog">
-                        📩 Запросить книгу
+                        📩 @L["BookProfile.RequestBookBtn"]
                     </button>
                 }
             </div>
@@ -151,25 +152,24 @@ else
 {
     <div class="modal-backdrop" @onclick="CloseRequestDialog"></div>
     <div class="modal-dialog modal-dialog-wide" @onclick:stopPropagation="true">
-        <h3>Запрос на выдачу</h3>
+        <h3>@L["BookProfile.RequestTitle"]</h3>
         <p class="mb-3"><strong>@book!.Title</strong> — @book.Author</p>
 
         @if (availableOptions.Count == 1)
         {
             <p class="text-muted small mb-3">
-                Доступно: @availableOptions[0].Available из @availableOptions[0].Total —
-                комната «@availableOptions[0].RoomName»
+                @L["BookProfile.AvailableOne", availableOptions[0].Available, availableOptions[0].Total, availableOptions[0].RoomName]
             </p>
         }
         else
         {
             <div class="mb-3">
-                <label class="form-label">Выберите комнату</label>
+                <label class="form-label">@L["BookProfile.SelectRoom"]</label>
                 <select class="form-select" @bind="selectedRoomBookId">
-                    <option value="@Guid.Empty">— Выберите комнату —</option>
+                    <option value="@Guid.Empty">@L["BookProfile.RoomSelectPlaceholder"]</option>
                     @foreach (var opt in availableOptions)
                     {
-                        <option value="@opt.RoomBookId">«@opt.RoomName» — доступно @opt.Available из @opt.Total</option>
+                        <option value="@opt.RoomBookId">«@opt.RoomName» — @L["BookProfile.RoomAvailable", opt.Available, opt.Total]</option>
                     }
                 </select>
             </div>
@@ -184,10 +184,10 @@ else
             <button class="btn btn-primary"
                     disabled="@(selectedRoomBookId == Guid.Empty || isSubmitting)"
                     @onclick="SubmitRequestAsync">
-                @(isSubmitting ? "Отправка..." : "Отправить заявку")
+                @(isSubmitting ? L["BookProfile.RequestSending"] : L["BookProfile.RequestButton"])
             </button>
             <button class="btn btn-secondary ms-2" @onclick="CloseRequestDialog" disabled="@isSubmitting">
-                Отмена
+                @L["Common.Cancel"]
             </button>
         </div>
     </div>
@@ -230,7 +230,7 @@ else
             book = resp.Book.FirstOrDefault();
             if (book == null)
             {
-                Toast.ShowError("Книга не найдена");
+                Toast.ShowError(L["BookProfile.NotFound"]);
                 return;
             }
 
@@ -239,7 +239,7 @@ else
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка загрузки: {ex.Message}");
+            Toast.ShowError(L["Common.LoadError", ex.Message]);
         }
         finally
         {
@@ -307,7 +307,7 @@ else
     {
         if (selectedRoomBookId == Guid.Empty)
         {
-            requestDialogError = "Выберите комнату";
+            requestDialogError = L["BookProfile.SelectRoomError"];
             return;
         }
 
@@ -319,7 +319,7 @@ else
             {
                 RoomBookId = selectedRoomBookId
             });
-            Toast.ShowSuccess("Заявка отправлена");
+            Toast.ShowSuccess(L["BookProfile.RequestSent"]);
             CloseRequestDialog();
 
             // Перечитать страницу: hasPendingRequest должен стать true,

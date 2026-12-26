@@ -12,16 +12,17 @@
 @inject IConfirmService Confirm
 @inject AuthenticationStateProvider AuthProvider
 @inject IToastService Toast
+@inject IStringLocalizer<SharedResources> L
 
-<PageTitle>Книги</PageTitle>
+<PageTitle>@L["Books.Title"]</PageTitle>
 
 <PageHeader OnRefresh="RefreshAsync" IsLoading="@isLoading" />
 
-<h1>Библиотечный фонд</h1>
+<h1>@L["Books.Fund"]</h1>
 
 @if (books == null)
 {
-    <p>Загрузка данных...</p>
+    <p>@L["Books.Loading"]</p>
 }
 else
 {
@@ -35,7 +36,7 @@ else
               ShowFilterMenu="false"
               ShowExport="false"
               IsLoading="isLoading"
-              Columns="columns"
+              Columns="Columns"
               Actions="actions"
               OnRowDoubleClick="OpenDetailsAsync" />
 }
@@ -46,14 +47,14 @@ else
     <div class="modal-backdrop" @onclick="CloseDialog"></div>
 
     <div class="modal-dialog modal-dialog-wide" @onclick:stopPropagation="true">
-        <h3>@(dialogMode == DialogMode.Create ? "Новая книга" : "Редактирование книги")</h3>
+        <h3>@(dialogMode == DialogMode.Create ? L["Books.NewBook"] : L["Books.EditBook"])</h3>
 
                 <EditForm Model="draft" OnValidSubmit="SaveAsync">
             <DataAnnotationsValidator />
 
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Название <span class="text-danger">*</span></label>
+                    <label class="form-label">@L["Books.TitleField"] <span class="text-danger">*</span></label>
                     <CharCounter Current="@(draft.Title?.Length ?? 0)" Max="@BookPolicy.MaxTitleLength" />
                 </div>
                 <InputTextLive @bind-Value="draft.Title" class="form-control" />
@@ -61,20 +62,20 @@ else
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Автор <span class="text-danger">*</span></label>
+                    <label class="form-label">@L["Books.AuthorField"] <span class="text-danger">*</span></label>
                     <CharCounter Current="@(draft.Author?.Length ?? 0)" Max="@BookPolicy.MaxAuthorLength" />
                 </div>
                 <InputTextLive @bind-Value="draft.Author" class="form-control" />
                 <ValidationMessage For="() => draft.Author" class="text-danger" />
             </div>
             <div class="mb-3">
-                <label class="form-label">Год <span class="text-danger">*</span></label>
+                <label class="form-label">@L["Books.YearField"] <span class="text-danger">*</span></label>
                 <InputNumber @bind-Value="draft.Year" class="form-control" />
                 <ValidationMessage For="() => draft.Year" class="text-danger" />
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Издательство <span class="text-danger">*</span></label>
+                    <label class="form-label">@L["Books.PublisherField"] <span class="text-danger">*</span></label>
                     <CharCounter Current="@(draft.Publisher?.Length ?? 0)" Max="@BookPolicy.MaxPublisherLength" />
                 </div>
                 <InputTextLive @bind-Value="draft.Publisher" class="form-control" />
@@ -82,20 +83,20 @@ else
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Жанр</label>
+                    <label class="form-label">@L["Books.GenreField"]</label>
                     <CharCounter Current="@(draft.Genre?.Length ?? 0)" Max="@BookPolicy.MaxGenreLength" />
                 </div>
                 <InputTextLive @bind-Value="draft.Genre" class="form-control" />
                 <ValidationMessage For="() => draft.Genre" class="text-danger" />
             </div>
             <div class="mb-3">
-                <label class="form-label">URL-ы обложек (по одному на строку)</label>
-                <InputTextAreaLive @bind-Value="draft.ImageUrlsRaw" class="form-control" rows="3" placeholder="https://..." />
-                <small class="text-muted">Первый URL станет основной обложкой.</small>
+                <label class="form-label">@L["Books.ImageUrlsField"]</label>
+                <InputTextAreaLive @bind-Value="draft.ImageUrlsRaw" class="form-control" rows="3" placeholder="@L["Books.ImageUrlsPlaceholder"]" />
+                <small class="text-muted">@L["Books.ImageUrlsHint"]</small>
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Описание</label>
+                    <label class="form-label">@L["Books.DescriptionField"]</label>
                     <CharCounter Current="@(draft.Description?.Length ?? 0)" Max="@BookPolicy.MaxDescriptionLength" />
                 </div>
                 <InputTextAreaLive @bind-Value="draft.Description" class="form-control" rows="4" />
@@ -106,8 +107,8 @@ else
             {
                 <div class="alert alert-danger mb-3" style="white-space: pre-line;">@dialogError</div>
             }
-            <button type="submit" class="btn btn-primary">Сохранить</button>
-            <button type="button" class="btn btn-secondary ms-2" @onclick="CloseDialog">Отмена</button>
+            <button type="submit" class="btn btn-primary">@L["Common.Save"]</button>
+            <button type="button" class="btn btn-secondary ms-2" @onclick="CloseDialog">@L["Common.Cancel"]</button>
         </EditForm>
     </div>
 }
@@ -125,7 +126,7 @@ else
                 @if (!string.IsNullOrWhiteSpace(detailsBook.MainCoverUrl))
                 {
                     <img src="@detailsBook.MainCoverUrl"
-                         alt="Обложка «@detailsBook.Title»"
+                         alt="@L["Books.CoverAlt", detailsBook.Title]"
                          style="max-width: 100%; max-height: 400px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" />
                 }
                 else
@@ -133,17 +134,17 @@ else
                     <div style="display: flex; align-items: center; justify-content: center;
                         width: 100%; height: 200px; background: #f3f3f3;
                         border-radius: 6px; color: #888; font-size: 14px;">
-                        Нет обложки
+                        @L["Books.NoCover"]
                     </div>
                 }
             </div>
             <div class="col-md-8">
-                <p class="mb-2"><strong>Автор:</strong> @detailsBook.Author</p>
-                <p class="mb-2"><strong>Год:</strong> @detailsBook.Year</p>
-                <p class="mb-2"><strong>Издательство:</strong> @detailsBook.Publisher</p>
+                <p class="mb-2"><strong>@L["Books.Author"]:</strong> @detailsBook.Author</p>
+                <p class="mb-2"><strong>@L["Books.YearLabel"]:</strong> @detailsBook.Year</p>
+                <p class="mb-2"><strong>@L["Books.PublisherLabel"]:</strong> @detailsBook.Publisher</p>
                 @if (!string.IsNullOrWhiteSpace(detailsBook.Genre))
                 {
-                    <p class="mb-2"><strong>Жанр:</strong> @detailsBook.Genre</p>
+                    <p class="mb-2"><strong>@L["Books.GenreLabel"]:</strong> @detailsBook.Genre</p>
                 }
 
                 @if (!string.IsNullOrWhiteSpace(detailsBook.Description))
@@ -154,13 +155,13 @@ else
                 else
                 {
                     <hr />
-                    <p class="text-muted">Описание не добавлено.</p>
+                    <p class="text-muted">@L["Books.NoDescription"]</p>
                 }
             </div>
         </div>
 
         <div class="mt-4">
-            <button class="btn btn-secondary" @onclick="CloseDialog">Закрыть</button>
+            <button class="btn btn-secondary" @onclick="CloseDialog">@L["Common.Close"]</button>
         </div>
     </div>
 }
@@ -186,12 +187,13 @@ else
     private BookDTO? detailsBook;
     private string? dialogError;
 
-    private readonly List<DataGridColumn<BookDTO>> columns = new()
+    private List<DataGridColumn<BookDTO>>? _columns;
+    private List<DataGridColumn<BookDTO>> Columns => _columns ??= new()
     {
-        new() { Title = "Название", Value = b => b.Title, Width = 300, ServerSortKey = "title" },
-        new() { Title = "Автор", Value = b => b.Author, Width = 250, ServerSortKey = "author" },
-        new() { Title = "Год", Value = b => b.Year, FilterKind = FilterKind.Number, Width = 100, ServerSortKey = "year" },
-        new() { Title = "Жанр", Value = b => b.Genre, Width = 200, ServerSortKey = "genre" }
+        new() { Title = L["Column.Title"], Value = b => b.Title, Width = 300, ServerSortKey = "title" },
+        new() { Title = L["Column.Author"], Value = b => b.Author, Width = 250, ServerSortKey = "author" },
+        new() { Title = L["Column.Year"], Value = b => b.Year, FilterKind = FilterKind.Number, Width = 100, ServerSortKey = "year" },
+        new() { Title = L["Column.Genre"], Value = b => b.Genre, Width = 200, ServerSortKey = "genre" }
     };
 
     private List<DataGridAction<BookDTO>> actions = new();
@@ -213,7 +215,7 @@ else
         {
             new()
             {
-                Label = "Подробнее",
+                Label = L["Books.Details"],
                 Icon = "ℹ️",
                 MinSelection = 1,
                 CanExecute = s => s.Count == 1,
@@ -226,7 +228,7 @@ else
 
         actions.Add(new()
         {
-            Label = "Добавить",
+            Label = L["Books.Add"],
             Icon = "➕",
             MinSelection = 0,
             ShowInContextMenu = false,
@@ -234,14 +236,14 @@ else
         });
         actions.Add(new()
         {
-            Label = "Редактировать",
+            Label = L["Books.Edit"],
             Icon = "✏️",
             CanExecute = s => s.Count == 1,
             Handler = s => OpenEditDialogAsync(s[0])
         });
         actions.Add(new()
         {
-            Label = "Удалить",
+            Label = L["Books.Delete"],
             Icon = "🗑️",
             SeparatorBefore = true,
             CanExecute = s => s.Count == 1 && s[0].RoomBook is not { Count: > 0 },
@@ -288,7 +290,7 @@ else
         catch (Exception ex)
         {
             if (!cts.IsCancellationRequested)
-                Toast.ShowError($"Ошибка загрузки: {ex.Message}");
+                Toast.ShowError(L["Books.LoadError", ex.Message]);
         }
         finally
         {
@@ -375,7 +377,7 @@ else
                     Description = draft.Description,
                     ImageUrls = draft.ImageUrls
                 });
-                Toast.ShowSuccess($"Книга «{draft.Title}» добавлена");
+                Toast.ShowSuccess(L["Books.Added", draft.Title]);
             }
             else if (dialogMode == DialogMode.Edit && editingId.HasValue)
             {
@@ -390,7 +392,7 @@ else
                     Description = draft.Description,
                     ImageUrls = draft.ImageUrls
                 });
-                Toast.ShowSuccess($"Книга «{draft.Title}» обновлена");
+                Toast.ShowSuccess(L["Books.Updated", draft.Title]);
             }
             CloseDialog();
             await LoadAsync();
@@ -406,15 +408,14 @@ else
         // Проверка до модалки. Если удалить нельзя — не мучаем пользователя вводом слова
         if (book.RoomBook is { Count: > 0 })
         {
-            Toast.ShowError($"Нельзя удалить книгу «{book.Title}»: она есть в {book.RoomBook.Count} комнате(ах). " +
-                           "Сначала уберите её из всех комнат.");
+            Toast.ShowError(L["Books.DeleteBlocked", book.Title, book.RoomBook.Count]);
             return;
         }
 
         var confirmed = await Confirm.AskAsync(
-            $"Удалить книгу «{book.Title}»?\nАвтор: {book.Author}\n\nЭто действие необратимо.",
-            title: "Удаление книги",
-            confirmText: "Удалить",
+            L["Books.DeleteConfirm", book.Title, book.Author],
+            title: L["Books.DeleteConfirmTitle"],
+            confirmText: L["Books.Delete"],
             requireConfirmationWord: true);
 
         if (!confirmed) return;
@@ -422,7 +423,7 @@ else
         try
         {
             await ApiClient.DeleteBookAsync(book.Id);
-            Toast.ShowSuccess($"Книга «{book.Title}» удалена");
+            Toast.ShowSuccess(L["Books.Deleted", book.Title]);
             await LoadAsync();
 
             // Удалили последнюю запись страницы — возвращаемся на предыдущую.
@@ -434,7 +435,7 @@ else
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка удаления: {ex.Message}");
+            Toast.ShowError(L["Books.DeleteError", ex.Message]);
         }
     }
 
