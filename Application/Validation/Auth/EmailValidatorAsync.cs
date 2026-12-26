@@ -1,12 +1,7 @@
-﻿namespace LibApp.Application.Validation.Auth;
+namespace LibApp.Application.Validation.Auth;
 
 public class EmailValidatorAsync : IValidator
 {
-    public async Task<ValidationResponse> ValidateAsync(string email, CancellationToken cancellationToken = default)
-    {
-        var errors = EmailPolicy.Validate(email);
-
-        await Task.CompletedTask;
-        return new ValidationResponse(!errors.Any(), errors);
-    }
+    public Task<ValidationResponse> ValidateAsync(string email, CancellationToken cancellationToken = default)
+        => Task.FromResult(ValidationResponse.FromPolicyErrors(EmailPolicy.Validate(email)));
 }

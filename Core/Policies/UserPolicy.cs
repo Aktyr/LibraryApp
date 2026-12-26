@@ -1,35 +1,35 @@
-﻿namespace LibApp.Core.Policies;
+namespace LibApp.Core.Policies;
 
 public static class UserPolicy
 {
     public const int MaxNameLength = 100;
     public const int MaxContactInfoLength = 200;
 
-    public static List<string> ValidateNameAndContact(
+    public static List<PolicyError> ValidateNameAndContact(
         string? lastName,
         string? firstName,
         string? middleName,
         string? contactInfo)
     {
-        var errors = new List<string>();
+        var errors = new List<PolicyError>();
 
         if (string.IsNullOrWhiteSpace(lastName))
-            errors.Add("Фамилия обязательна");
+            errors.Add(new(PolicyErrorCode.UserLastNameRequired));
         else if (lastName.Length > MaxNameLength)
-            errors.Add($"Фамилия не может превышать {MaxNameLength} символов");
+            errors.Add(new PolicyError(PolicyErrorCode.UserLastNameTooLong, MaxNameLength));
 
         if (string.IsNullOrWhiteSpace(firstName))
-            errors.Add("Имя обязательно");
+            errors.Add(new(PolicyErrorCode.UserFirstNameRequired));
         else if (firstName.Length > MaxNameLength)
-            errors.Add($"Имя не может превышать {MaxNameLength} символов");
+            errors.Add(new PolicyError(PolicyErrorCode.UserFirstNameTooLong, MaxNameLength));
 
         if (middleName?.Length > MaxNameLength)
-            errors.Add($"Отчество не может превышать {MaxNameLength} символов");
+            errors.Add(new PolicyError(PolicyErrorCode.UserMiddleNameTooLong, MaxNameLength));
 
         if (string.IsNullOrWhiteSpace(contactInfo))
-            errors.Add("Контактная информация обязательна");
+            errors.Add(new(PolicyErrorCode.UserContactRequired));
         else if (contactInfo.Length > MaxContactInfoLength)
-            errors.Add($"Контактная информация не может превышать {MaxContactInfoLength} символов");
+            errors.Add(new PolicyError(PolicyErrorCode.UserContactTooLong, MaxContactInfoLength));
 
         return errors;
     }

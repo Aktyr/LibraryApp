@@ -1,4 +1,4 @@
-﻿namespace LibApp.ApplicationTests.Validation;
+namespace LibApp.ApplicationTests.Validation;
 
 [TestFixture]
 public class RoomBookSynchronizationValidatorTests
@@ -141,8 +141,8 @@ public class RoomBookSynchronizationValidatorTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item(
-                $"Нельзя установить общее количество (5) меньше суммы выданных (7) и забронированных (0) для RoomBook Id {existingRoomBookId}"));
+            Assert.That(result.PolicyErrors.Select(e => e.Code),
+                Has.Member(PolicyErrorCode.RoomBookCountLessThanBorrowedAndReserved));
         });
     }
 

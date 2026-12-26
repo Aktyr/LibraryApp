@@ -1,4 +1,4 @@
-﻿@page "/users"
+@page "/users"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 @using Microsoft.AspNetCore.Authorization
 @attribute [EnumAuthorize(UserRole.Librarian, UserRole.Admin)]
@@ -449,10 +449,10 @@ else
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             foreach (var error in EmailPolicy.Validate(Email))
-                yield return new ValidationResult(error, [nameof(Email)]);
+                yield return new ValidationResult(PolicyErrorFormatter.Format(error), [nameof(Email)]);
 
             foreach (var error in PasswordPolicy.Validate(Password))
-                yield return new ValidationResult(error, [nameof(Password)]);
+                yield return new ValidationResult(PolicyErrorFormatter.Format(error), [nameof(Password)]);
         }
     }
 }

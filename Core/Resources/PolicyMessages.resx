@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="UserLastNameRequired" xml:space="preserve">
+    <value>Фамилия обязательна</value>
+  </data>
+  <data name="UserLastNameTooLong" xml:space="preserve">
+    <value>Фамилия не может превышать {0} символов</value>
+  </data>
+  <data name="UserFirstNameRequired" xml:space="preserve">
+    <value>Имя обязательно</value>
+  </data>
+  <data name="UserFirstNameTooLong" xml:space="preserve">
+    <value>Имя не может превышать {0} символов</value>
+  </data>
+  <data name="UserMiddleNameTooLong" xml:space="preserve">
+    <value>Отчество не может превышать {0} символов</value>
+  </data>
+  <data name="UserContactRequired" xml:space="preserve">
+    <value>Контактная информация обязательна</value>
+  </data>
+  <data name="UserContactTooLong" xml:space="preserve">
+    <value>Контактная информация не может превышать {0} символов</value>
+  </data>
+  <data name="BookTitleRequired" xml:space="preserve">
+    <value>Название книги обязательно</value>
+  </data>
+  <data name="BookTitleTooLong" xml:space="preserve">
+    <value>Название книги не может превышать {0} символов</value>
+  </data>
+  <data name="BookAuthorRequired" xml:space="preserve">
+    <value>Автор книги обязателен</value>
+  </data>
+  <data name="BookAuthorTooLong" xml:space="preserve">
+    <value>Имя Автора не может превышать {0} символов</value>
+  </data>
+  <data name="BookYearOutOfRange" xml:space="preserve">
+    <value>Год должен быть между 0 и {0}</value>
+  </data>
+  <data name="BookPublisherRequired" xml:space="preserve">
+    <value>Издательство обязательно</value>
+  </data>
+  <data name="BookGenreTooLong" xml:space="preserve">
+    <value>Название жанра не может превышать {0} символов</value>
+  </data>
+  <data name="BookDescriptionTooLong" xml:space="preserve">
+    <value>Описание не может превышать {0} символов</value>
+  </data>
+  <data name="BookImageUrlTooLong" xml:space="preserve">
+    <value>URL изображения не может превышать {0} символов</value>
+  </data>
+  <data name="BookImageUrlInvalid" xml:space="preserve">
+    <value>URL изображения должен быть абсолютным http/https-адресом</value>
+  </data>
+  <data name="RoomNameRequired" xml:space="preserve">
+    <value>Название комнаты обязательно</value>
+  </data>
+  <data name="RoomNameTooLong" xml:space="preserve">
+    <value>Название комнаты не может превышать {0} символов</value>
+  </data>
+  <data name="EmailRequired" xml:space="preserve">
+    <value>Email обязателен</value>
+  </data>
+  <data name="EmailTooLong" xml:space="preserve">
+    <value>Email не может превышать {0} символов</value>
+  </data>
+  <data name="EmailInvalid" xml:space="preserve">
+    <value>Некорректный формат email</value>
+  </data>
+  <data name="PasswordRequired" xml:space="preserve">
+    <value>Пароль обязателен</value>
+  </data>
+  <data name="PasswordTooShort" xml:space="preserve">
+    <value>Пароль должен быть не менее {0} символов</value>
+  </data>
+  <data name="PasswordTooLong" xml:space="preserve">
+    <value>Пароль слишком длинный</value>
+  </data>
+  <data name="PasswordRequiresUpper" xml:space="preserve">
+    <value>Пароль должен содержать хотя бы одну заглавную букву</value>
+  </data>
+  <data name="PasswordRequiresLower" xml:space="preserve">
+    <value>Пароль должен содержать хотя бы одну строчную букву</value>
+  </data>
+  <data name="PasswordRequiresDigit" xml:space="preserve">
+    <value>Пароль должен содержать хотя бы одну цифру</value>
+  </data>
+  <data name="PasswordRequiresNonAlphanumeric" xml:space="preserve">
+    <value>Пароль должен содержать хотя бы один спецсимвол</value>
+  </data>
+  <data name="DiscardAmountMustBePositive" xml:space="preserve">
+    <value>Количество списываемых экземпляров должно быть больше нуля</value>
+  </data>
+  <data name="DiscardAmountExceedsTotal" xml:space="preserve">
+    <value>Нельзя списать {0} экз. Доступно: {1}</value>
+  </data>
+  <data name="DiscardAmountExceedsAvailable" xml:space="preserve">
+    <value>Нельзя списать {0} экз. Выдано: {1}, доступно: {2}</value>
+  </data>
+  <data name="DiscardLossCompensationRequired" xml:space="preserve">
+    <value>При утрате книги необходимо указать сумму компенсации (&gt; 0)</value>
+  </data>
+  <data name="DiscardCompensationNegative" xml:space="preserve">
+    <value>Сумма компенсации не может быть отрицательной</value>
+  </data>
+  <data name="DiscardApprovedByTooLong" xml:space="preserve">
+    <value>ApprovedBy не может превышать {0} символов</value>
+  </data>
+  <data name="BorrowingDaysOutOfRange" xml:space="preserve">
+    <value>Срок выдачи должен быть от {0} до {1} дней</value>
+  </data>
+  <data name="BorrowingExtraDaysMustBePositive" xml:space="preserve">
+    <value>Срок продления должен быть больше 0</value>
+  </data>
+  <data name="BorrowingExtendLimitExceeded" xml:space="preserve">
+    <value>Суммарное продление не может превышать {0} дней. Уже продлено: {1}, доступно: {2}.</value>
+  </data>
+  <data name="PenaltyPaymentNoPenalty" xml:space="preserve">
+    <value>Нет штрафа для оплаты</value>
+  </data>
+  <data name="PenaltyPaymentBookNotReturned" xml:space="preserve">
+    <value>Штраф можно оплатить только после возврата книги</value>
+  </data>
+  <data name="PenaltyPaymentAlreadyPaid" xml:space="preserve">
+    <value>Штраф уже оплачен</value>
+  </data>
+  <data name="RoomBookCountLessThanBorrowedAndReserved" xml:space="preserve">
+    <value>Нельзя установить общее количество ({0}) меньше суммы выданных ({1}) и забронированных ({2}) для RoomBook Id {3}</value>
+  </data>
+</root>

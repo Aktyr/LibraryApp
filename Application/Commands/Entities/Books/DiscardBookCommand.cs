@@ -1,4 +1,4 @@
-﻿namespace LibApp.Application.Commands.Entities.Books;
+namespace LibApp.Application.Commands.Entities.Books;
 
 /// <summary>
 /// Списывает экземпляры книги из фонда конкретной комнаты.
@@ -45,8 +45,8 @@ public class DiscardBookCommand(
             request.DiscardReason,
             request.ApprovedBy);
 
-        if (errors.Any())
-            throw new LibValidationException { ExceptionDetails = errors };
+        if (errors.Count > 0)
+            throw new LibValidationException { ExceptionDetails = PolicyErrorFormatter.FormatAll(errors) };
 
         // Создаём запись о списании
         var discarded = new DiscardedBook

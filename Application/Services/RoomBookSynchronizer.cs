@@ -1,4 +1,4 @@
-﻿using LibApp.Application.Validation.Services;
+using LibApp.Application.Validation.Services;
 
 namespace LibApp.Application.Services;
 
@@ -90,8 +90,11 @@ public class RoomBookSynchronizer : IRoomBookSynchronizer, IService
                 if (dto.BookCount < minBookCount)
                     throw new LibValidationException
                     {
-                        ExceptionDetails = [RoomBookErrors.BookCountLessThanBorrowedAndReserved(
-                            dto.BookCount, existing.BorrowedCount, existing.ReservedCount, dto.Id)]
+                        ExceptionDetails =
+                        [
+                            PolicyErrorFormatter.Format(RoomBookErrors.BookCountLessThanBorrowedAndReserved(
+                                dto.BookCount, existing.BorrowedCount, existing.ReservedCount, dto.Id))
+                        ]
                     };
 
                 existing.BookCount = dto.BookCount;

@@ -1,4 +1,4 @@
-﻿namespace LibApp.ApplicationTests.Validation;
+namespace LibApp.ApplicationTests.Validation;
 
 [TestFixture]
 public class EmailValidatorAsyncTests
@@ -18,6 +18,7 @@ public class EmailValidatorAsyncTests
         {
             Assert.That(result.IsValid, Is.True);
             Assert.That(result.Errors, Is.Empty);
+            Assert.That(result.PolicyErrors, Is.Empty);
         });
     }
 
@@ -35,7 +36,7 @@ public class EmailValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Email обязателен"));
+            Assert.That(result.PolicyErrors.Select(e => e.Code), Has.Member(PolicyErrorCode.EmailRequired));
         });
     }
 
@@ -53,7 +54,7 @@ public class EmailValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Некорректный формат email"));
+            Assert.That(result.PolicyErrors.Select(e => e.Code), Has.Member(PolicyErrorCode.EmailInvalid));
         });
     }
 
@@ -71,7 +72,7 @@ public class EmailValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Некорректный формат email"));
+            Assert.That(result.PolicyErrors.Select(e => e.Code), Has.Member(PolicyErrorCode.EmailInvalid));
         });
     }
 
@@ -89,7 +90,7 @@ public class EmailValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Некорректный формат email"));
+            Assert.That(result.PolicyErrors.Select(e => e.Code), Has.Member(PolicyErrorCode.EmailInvalid));
         });
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace LibApp.Core.Policies;
+namespace LibApp.Core.Policies;
 
 public static class BookPolicy
 {
@@ -17,7 +17,7 @@ public static class BookPolicy
     /// пустая строка допустима и означает «не задано». CoverUrl, если задан,
     /// должен быть абсолютным http/https-адресом.
     /// </summary>
-    public static List<string> Validate(
+    public static List<PolicyError> Validate(
         string? title,
         string? author,
         int year,
@@ -26,29 +26,29 @@ public static class BookPolicy
         string? description = null,
         IReadOnlyCollection<string>? imageUrls = null)
     {
-        var errors = new List<string>();
+        var errors = new List<PolicyError>();
 
         if (string.IsNullOrWhiteSpace(title))
-            errors.Add("Название книги обязательно");
+            errors.Add(new(PolicyErrorCode.BookTitleRequired));
         else if (title.Length > MaxTitleLength)
-            errors.Add($"Название книги не может превышать {MaxTitleLength} символов");
+            errors.Add(new PolicyError(PolicyErrorCode.BookTitleTooLong, MaxTitleLength));
 
         if (string.IsNullOrWhiteSpace(author))
-            errors.Add("Автор книги обязателен");
+            errors.Add(new(PolicyErrorCode.BookAuthorRequired));
         else if (author.Length > MaxAuthorLength)
-            errors.Add($"Имя Автора не может превышать {MaxAuthorLength} символов");
+            errors.Add(new PolicyError(PolicyErrorCode.BookAuthorTooLong, MaxAuthorLength));
 
         if (year < 0 || year > MaxYear)
-            errors.Add($"Год должен быть между 0 и {MaxYear}");
+            errors.Add(new PolicyError(PolicyErrorCode.BookYearOutOfRange, MaxYear));
 
         if (string.IsNullOrWhiteSpace(publisher))
-            errors.Add("Издательство обязательно");
+            errors.Add(new PolicyError(PolicyErrorCode.BookPublisherRequired));
 
         if (genre?.Length > MaxGenreLength)
-            errors.Add($"Название жанра не может превышать {MaxGenreLength} символов");
+            errors.Add(new PolicyError(PolicyErrorCode.BookGenreTooLong, MaxGenreLength));
 
         if (description?.Length > MaxDescriptionLength)
-            errors.Add($"Описание не может превышать {MaxDescriptionLength} символов");
+            errors.Add(new PolicyError(PolicyErrorCode.BookDescriptionTooLong, MaxDescriptionLength));
 
         if (imageUrls is not null)
         {
@@ -56,10 +56,10 @@ public static class BookPolicy
             {
                 if (string.IsNullOrWhiteSpace(url)) continue;
                 if (url.Length > MaxImageUrlLength)
-                    errors.Add($"URL изображения не может превышать {MaxImageUrlLength} символов");
+                    errors.Add(new PolicyError(PolicyErrorCode.BookImageUrlTooLong, MaxImageUrlLength));
                 else if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
                          (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
-                    errors.Add("URL изображения должен быть абсолютным http/https-адресом");
+                    errors.Add(new PolicyError(PolicyErrorCode.BookImageUrlInvalid));
             }
         }
 

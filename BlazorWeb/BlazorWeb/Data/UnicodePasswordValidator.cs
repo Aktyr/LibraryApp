@@ -1,4 +1,4 @@
-﻿namespace BlazorWeb.Data;
+namespace BlazorWeb.Data;
 
 /// <summary>
 /// Замена стандартного Identity PasswordValidator. Правила — из <see cref="PasswordPolicy"/> (SSOT),
@@ -9,7 +9,7 @@
 /// работают не так, как ожидается. <see cref="PasswordPolicy"/> использует regex \p{Ll}/\p{Lu},
 /// что корректно для любого алфавита.
 ///
-/// PasswordPolicyCode.TooLong НЕ маппится в IdentityError: Identity не поддерживает
+/// PolicyErrorCode.PasswordTooLong НЕ маппится в IdentityError: Identity не поддерживает
 /// максимальную длину пароля. Правило MaxLength живёт в PasswordPolicy и проверяется
 /// отдельно в UserService.CreateUserAsync.
 /// </summary>
@@ -20,8 +20,8 @@ public class UnicodePasswordValidator : IPasswordValidator<ApplicationUser>
         ApplicationUser user,
         string? password)
     {
-        var errors = PasswordPolicy.ValidateDetailed(password)
-            .Where(e => e.Code is not PasswordPolicyCode.TooLong)
+        var errors = PasswordPolicy.Validate(password)
+            .Where(e => e.Code is not PolicyErrorCode.PasswordTooLong)
             .ToList();
 
         if (errors.Count == 0)
@@ -31,10 +31,10 @@ public class UnicodePasswordValidator : IPasswordValidator<ApplicationUser>
             errors.Select(MapToIdentityError).ToArray()));
     }
 
-    private static IdentityError MapToIdentityError(PasswordError error) => new()
+    private static IdentityError MapToIdentityError(PolicyError error) => new()
     {
         Code = ToIdentityCode(error.Code),
-        Description = error.Message
+        Description = PolicyErrorFormatter.Format(error)
     };
 
     /// <summary>
@@ -50,15 +50,15 @@ public class UnicodePasswordValidator : IPasswordValidator<ApplicationUser>
         public static readonly string RequiresNonAlphanumeric = nameof(IdentityErrorDescriber.PasswordRequiresNonAlphanumeric);
     }
 
-    private static string ToIdentityCode(PasswordPolicyCode code) => code switch
+    private static string ToIdentityCode(PolicyErrorCode code) => code switch
     {
-        PasswordPolicyCode.Required or PasswordPolicyCode.TooShort => IdentityPasswordCodes.TooShort,
-        PasswordPolicyCode.RequiresUpper => IdentityPasswordCodes.RequiresUpper,
-        PasswordPolicyCode.RequiresLower => IdentityPasswordCodes.RequiresLower,
-        PasswordPolicyCode.RequiresDigit => IdentityPasswordCodes.RequiresDigit,
-        PasswordPolicyCode.RequiresNonAlphanumeric => IdentityPasswordCodes.RequiresNonAlphanumeric,
-        PasswordPolicyCode.TooLong => throw new InvalidOperationException(
-            "PasswordPolicyCode.TooLong должен быть отфильтрован до маппинга в Identity: " +
+        PolicyErrorCode.PasswordRequired or PolicyErrorCode.PasswordTooShort => IdentityPasswordCodes.TooShort,
+        PolicyErrorCode.PasswordRequiresUpper => IdentityPasswordCodes.RequiresUpper,
+        PolicyErrorCode.PasswordRequiresLower => IdentityPasswordCodes.RequiresLower,
+        PolicyErrorCode.PasswordRequiresDigit => IdentityPasswordCodes.RequiresDigit,
+        PolicyErrorCode.PasswordRequiresNonAlphanumeric => IdentityPasswordCodes.RequiresNonAlphanumeric,
+        PolicyErrorCode.PasswordTooLong => throw new InvalidOperationException(
+            "PolicyErrorCode.PasswordTooLong должен быть отфильтрован до маппинга в Identity: " +
             "Identity не поддерживает максимальную длину пароля."),
         _ => throw new ArgumentOutOfRangeException(nameof(code), code, "Unknown password policy code")
     };

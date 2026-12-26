@@ -1,4 +1,4 @@
-﻿namespace LibApp.Core.Policies;
+namespace LibApp.Core.Policies;
 
 public static class DiscardPolicy
 {
@@ -15,7 +15,7 @@ public static class DiscardPolicy
     /// <c>AvailableCount + 1</c>.
     /// </param>
     /// <param name="approvedBy">ФИО утвердившего; null или пусто — проверка длины пропускается.</param>
-    public static List<string> ValidateDiscard(
+    public static List<PolicyError> ValidateDiscard(
         int amount,
         int bookCount,
         int availableCount,
@@ -23,28 +23,32 @@ public static class DiscardPolicy
         DiscardReason? reason = null,
         string? approvedBy = null)
     {
-        var errors = new List<string>();
+        var errors = new List<PolicyError>();
 
         if (amount <= 0)
-            errors.Add("Количество списываемых экземпляров должно быть больше нуля");
+            errors.Add(new PolicyError(PolicyErrorCode.DiscardAmountMustBePositive));
 
         if (amount > bookCount)
-            errors.Add($"Нельзя списать {amount} экз. Доступно: {bookCount}");
+            errors.Add(new PolicyError(PolicyErrorCode.DiscardAmountExceedsTotal, amount, bookCount));
 
         if (amount > availableCount)
-            errors.Add($"Нельзя списать {amount} экз. Выдано: {bookCount - availableCount}, доступно: {availableCount}");
+            errors.Add(new PolicyError(
+                PolicyErrorCode.DiscardAmountExceedsAvailable,
+                amount,
+                bookCount - availableCount,
+                availableCount));
 
         if (reason == DiscardReason.Loss)
         {
             if (!compensation.HasValue || compensation.Value <= 0)
-                errors.Add("При утрате книги необходимо указать сумму компенсации (> 0)");
+                errors.Add(new PolicyError(PolicyErrorCode.DiscardLossCompensationRequired));
         }
 
         if (compensation.HasValue && compensation.Value < 0)
-            errors.Add("Сумма компенсации не может быть отрицательной");
+            errors.Add(new PolicyError(PolicyErrorCode.DiscardCompensationNegative));
 
         if (!string.IsNullOrEmpty(approvedBy) && approvedBy.Length > MaxApprovedByNameLength)
-            errors.Add($"ApprovedBy не может превышать {MaxApprovedByNameLength} символов");
+            errors.Add(new PolicyError(PolicyErrorCode.DiscardApprovedByTooLong, MaxApprovedByNameLength));
 
         return errors;
     }

@@ -1,4 +1,4 @@
-﻿namespace LibApp.ApplicationTests.Validation;
+namespace LibApp.ApplicationTests.Validation;
 
 [TestFixture]
 public class RoomValidatorAsyncTests
@@ -43,7 +43,7 @@ public class RoomValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Название комнаты обязательно"));
+            Assert.That(result.PolicyErrors.Select(e => e.Code), Has.Member(PolicyErrorCode.RoomNameRequired));
         });
     }
 
@@ -65,7 +65,7 @@ public class RoomValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Название комнаты обязательно"));
+            Assert.That(result.PolicyErrors.Select(e => e.Code), Has.Member(PolicyErrorCode.RoomNameRequired));
         });
     }
 
@@ -109,7 +109,7 @@ public class RoomValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Название комнаты не может превышать 100 символов"));
+            Assert.That(result.PolicyErrors.Select(e => e.Code), Has.Member(PolicyErrorCode.RoomNameTooLong));
         });
     }
 }

@@ -1,4 +1,4 @@
-﻿using LibApp.Core.Policies;
+using LibApp.Core.Policies;
 
 namespace LibApp.ApplicationTests.Validation;
 
@@ -126,7 +126,7 @@ public class BookValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item($"Год должен быть между 0 и {DateTime.Now.Year + 5}"));
+            Assert.That(result.PolicyErrors.Select(e => e.Code), Has.Member(PolicyErrorCode.BookYearOutOfRange));
         });
     }
 
@@ -151,7 +151,7 @@ public class BookValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item($"Год должен быть между 0 и {DateTime.Now.Year + 5}"));
+            Assert.That(result.PolicyErrors.Select(e => e.Code), Has.Member(PolicyErrorCode.BookYearOutOfRange));
         });
     }
 
@@ -177,7 +177,7 @@ public class BookValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Название жанра не может превышать 100 символов"));
+            Assert.That(result.PolicyErrors.Select(e => e.Code), Has.Member(PolicyErrorCode.BookGenreTooLong));
         });
     }
     [Test]
@@ -229,8 +229,7 @@ public class BookValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors,
-                Contains.Item($"Описание не может превышать {BookPolicy.MaxDescriptionLength} символов"));
+            Assert.That(result.PolicyErrors.Select(e => e.Code), Has.Member(PolicyErrorCode.BookDescriptionTooLong));
         });
     }
 
@@ -256,7 +255,7 @@ public class BookValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("URL изображения должен быть абсолютным http/https-адресом"));
+            Assert.That(result.PolicyErrors.Select(e => e.Code), Has.Member(PolicyErrorCode.BookImageUrlInvalid));
         });
     }
 
@@ -285,7 +284,7 @@ public class BookValidatorAsyncTests
             Assert.Multiple(() =>
             {
                 Assert.That(result.IsValid, Is.False, $"URL '{unsafeUrl}' должен быть отклонён");
-                Assert.That(result.Errors, Contains.Item("URL изображения должен быть абсолютным http/https-адресом"));
+                Assert.That(result.PolicyErrors.Select(e => e.Code), Has.Member(PolicyErrorCode.BookImageUrlInvalid));
             });
         }
     }

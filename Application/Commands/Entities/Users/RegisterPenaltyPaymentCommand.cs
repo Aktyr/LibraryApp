@@ -1,4 +1,4 @@
-﻿namespace LibApp.Application.Commands.Entities.Users;
+namespace LibApp.Application.Commands.Entities.Users;
 
 /// <summary>
 /// Принимает оплату штрафа. Частичные оплаты не поддерживаются: сумма всегда равна
@@ -38,7 +38,7 @@ public class RegisterPenaltyPaymentCommand(
             hasExistingPayment: urb.PenaltyPayments.Count > 0);
 
         if (errors.Count > 0)
-            throw new LibValidationException { ExceptionDetails = errors };
+            throw new LibValidationException { ExceptionDetails = PolicyErrorFormatter.FormatAll(errors) };
 
         var cashierId = currentUser.LibraryUserId
             ?? throw new UnauthorizedException("Не удалось определить кассира");

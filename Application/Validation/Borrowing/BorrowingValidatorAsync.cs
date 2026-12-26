@@ -1,4 +1,4 @@
-﻿namespace LibApp.Application.Validation.Borrowing;
+namespace LibApp.Application.Validation.Borrowing;
 
 public class BorrowingValidatorAsync : IValidator
 {
@@ -37,15 +37,17 @@ public class BorrowingValidatorAsync : IValidator
         else if (roomBook.AvailableCount <= 0)
             errors.Add("Нет доступных экземпляров книги");
 
-        errors.AddRange(BorrowingPolicy.ValidateBorrow(borrowDays, _settings.MinBorrowDays, _settings.MaxBorrowDays));
+        var policyErrors = BorrowingPolicy.ValidateBorrow(borrowDays, _settings.MinBorrowDays, _settings.MaxBorrowDays);
+        errors.AddRange(PolicyErrorFormatter.FormatAll(policyErrors));
 
         await Task.CompletedTask;
-        return new ValidationResponse(!errors.Any(), errors);
+        return new ValidationResponse(!errors.Any(), errors) { PolicyErrors = policyErrors };
     }
 
     public async Task<ValidationResponse> ValidateExtendAsync(UserRoomBook userRoomBook, int extraDays, CancellationToken cancellationToken = default)
     {
         var errors = new List<string>();
+        var policyErrors = new List<PolicyError>();
 
         if (userRoomBook == null)
             errors.Add("Запись о выдаче не найдена");
@@ -53,11 +55,13 @@ public class BorrowingValidatorAsync : IValidator
             errors.Add("Нельзя продлить уже возвращенную книгу");
         else
         {
-            errors.AddRange(BorrowingPolicy.ValidateExtend(userRoomBook.TotalExtendedDays, extraDays, _settings.MaxExtendDeadlineDays));
+            policyErrors.AddRange(BorrowingPolicy.ValidateExtend(
+                userRoomBook.TotalExtendedDays, extraDays, _settings.MaxExtendDeadlineDays));
+            errors.AddRange(PolicyErrorFormatter.FormatAll(policyErrors));
         }
 
         await Task.CompletedTask;
-        return new ValidationResponse(!errors.Any(), errors);
+        return new ValidationResponse(!errors.Any(), errors) { PolicyErrors = policyErrors };
     }
 
     public async Task<ValidationResponse> ValidateReturnAsync(UserRoomBook userRoomBook, CancellationToken cancellationToken = default)

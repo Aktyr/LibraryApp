@@ -1,4 +1,4 @@
-﻿@page "/Account/Register"
+@page "/Account/Register"
 
 @using System.ComponentModel.DataAnnotations
 @using System.Text
@@ -183,10 +183,10 @@
             ValidationContext validationContext)
         {
             foreach (var error in EmailPolicy.Validate(Email))
-                yield return new ValidationResult(error, [nameof(Email)]);
+                yield return new ValidationResult(PolicyErrorFormatter.Format(error), [nameof(Email)]);
 
             foreach (var error in PasswordPolicy.Validate(Password))
-                yield return new ValidationResult(error, [nameof(Password)]);
+                yield return new ValidationResult(PolicyErrorFormatter.Format(error), [nameof(Password)]);
         }
     }
 }

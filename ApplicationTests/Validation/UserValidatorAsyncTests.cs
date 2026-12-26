@@ -1,9 +1,12 @@
-﻿namespace LibApp.ApplicationTests.Validation;
+namespace LibApp.ApplicationTests.Validation;
 
 [TestFixture]
 public class UserValidatorAsyncTests
 {
     private static UserValidatorAsync CreateValidator() => new();
+
+    private static IEnumerable<PolicyErrorCode> ErrorCodes(ValidationResponse response)
+        => response.PolicyErrors.Select(e => e.Code);
 
     #region ValidateEmailAsync
 
@@ -23,7 +26,7 @@ public class UserValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Has.Member("Некорректный формат email"));
+            Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.EmailInvalid));
         });
     }
 
@@ -35,7 +38,7 @@ public class UserValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Has.Member("Email обязателен"));
+            Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.EmailRequired));
         });
     }
 
@@ -51,20 +54,20 @@ public class UserValidatorAsyncTests
         Assert.That(result.IsValid, Is.True);
     }
 
-    [TestCase("password123!", "Пароль должен содержать хотя бы одну заглавную букву")]
-    [TestCase("PASSWORD123!", "Пароль должен содержать хотя бы одну строчную букву")]
-    [TestCase("Password!", "Пароль должен содержать хотя бы одну цифру")]
-    [TestCase("Password123", "Пароль должен содержать хотя бы один спецсимвол")]
-    [TestCase("Pass1!", "Пароль должен быть не менее 8 символов")]
-    [TestCase("", "Пароль обязателен")]
-    public async Task ValidatePasswordAsync_WeakPassword_ReturnsExpectedError(string password, string expectedError)
+    [TestCase("password123!", PolicyErrorCode.PasswordRequiresUpper)]
+    [TestCase("PASSWORD123!", PolicyErrorCode.PasswordRequiresLower)]
+    [TestCase("Password!", PolicyErrorCode.PasswordRequiresDigit)]
+    [TestCase("Password123", PolicyErrorCode.PasswordRequiresNonAlphanumeric)]
+    [TestCase("Pass1!", PolicyErrorCode.PasswordTooShort)]
+    [TestCase("", PolicyErrorCode.PasswordRequired)]
+    public async Task ValidatePasswordAsync_WeakPassword_ReturnsExpectedError(string password, PolicyErrorCode expectedCode)
     {
         var validator = CreateValidator();
         var result = await validator.ValidatePasswordAsync(password);
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Has.Member(expectedError));
+            Assert.That(ErrorCodes(result), Has.Member(expectedCode));
         });
     }
 
@@ -77,7 +80,7 @@ public class UserValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Has.Member("Пароль слишком длинный"));
+            Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.PasswordTooLong));
         });
     }
 
@@ -100,7 +103,7 @@ public class UserValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Has.Member("Пароль должен содержать хотя бы одну строчную букву"));
+            Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.PasswordRequiresLower));
         });
     }
 
@@ -112,7 +115,7 @@ public class UserValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Has.Member("Пароль должен содержать хотя бы одну заглавную букву"));
+            Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.PasswordRequiresUpper));
         });
     }
 
@@ -128,18 +131,18 @@ public class UserValidatorAsyncTests
         Assert.That(result.IsValid, Is.True);
     }
 
-    [TestCase("", "First", "Middle", "info", "Фамилия обязательна")]
-    [TestCase("Last", "", "Middle", "info", "Имя обязательно")]
-    [TestCase("Last", "First", "", "", "Контактная информация обязательна")]
+    [TestCase("", "First", "Middle", "info", PolicyErrorCode.UserLastNameRequired)]
+    [TestCase("Last", "", "Middle", "info", PolicyErrorCode.UserFirstNameRequired)]
+    [TestCase("Last", "First", "", "", PolicyErrorCode.UserContactRequired)]
     public async Task ValidateNameAndContactAsync_WithEmptyRequiredFields_ReturnsError(
-        string lastName, string firstName, string middleName, string contactInfo, string expectedError)
+        string lastName, string firstName, string middleName, string contactInfo, PolicyErrorCode expectedCode)
     {
         var validator = CreateValidator();
         var result = await validator.ValidateNameAndContactAsync(lastName, firstName, middleName, contactInfo);
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Has.Member(expectedError));
+            Assert.That(ErrorCodes(result), Has.Member(expectedCode));
         });
     }
 
@@ -151,7 +154,7 @@ public class UserValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Has.Member("Фамилия не может превышать 100 символов"));
+            Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.UserLastNameTooLong));
         });
     }
 
@@ -163,7 +166,7 @@ public class UserValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Has.Member("Имя не может превышать 100 символов"));
+            Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.UserFirstNameTooLong));
         });
     }
 
@@ -175,7 +178,7 @@ public class UserValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Has.Member("Отчество не может превышать 100 символов"));
+            Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.UserMiddleNameTooLong));
         });
     }
 
@@ -187,7 +190,7 @@ public class UserValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Has.Member("Контактная информация не может превышать 200 символов"));
+            Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.UserContactTooLong));
         });
     }
 
@@ -225,6 +228,9 @@ public class UserValidatorAsyncTests
         {
             Assert.That(result.IsValid, Is.False);
             Assert.That(result.Errors, Has.Count.GreaterThanOrEqualTo(3));
+            Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.EmailInvalid));
+            Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.PasswordTooShort));
+            Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.UserLastNameRequired));
         });
     }
 

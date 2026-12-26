@@ -1,8 +1,8 @@
-﻿namespace LibApp.Application.Validation.Entities;
+namespace LibApp.Application.Validation.Entities;
 
 public class BookValidatorAsync : IValidator
 {
-    public async Task<ValidationResponse> ValidateAsync(Book book, CancellationToken cancellationToken = default)
+    public Task<ValidationResponse> ValidateAsync(Book book, CancellationToken cancellationToken = default)
     {
         var imageUrls = book.Images?.Select(i => i.Url).ToList();
         var errors = BookPolicy.Validate(
@@ -14,7 +14,6 @@ public class BookValidatorAsync : IValidator
             book.Description,
             imageUrls);
 
-        await Task.CompletedTask;
-        return new ValidationResponse(errors.Count == 0, errors);
+        return Task.FromResult(ValidationResponse.FromPolicyErrors(errors));
     }
 }

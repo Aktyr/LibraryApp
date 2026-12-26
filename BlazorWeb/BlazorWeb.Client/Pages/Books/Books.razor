@@ -1,4 +1,4 @@
-﻿@page "/books"
+@page "/books"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 @using BlazorWeb.Client.Shared.CharCounter
 @using Microsoft.AspNetCore.Authorization
@@ -469,14 +469,14 @@ else
             var errors = BookPolicy.Validate(Title, Author, Year, Publisher, Genre, Description, ImageUrls);
             foreach (var error in errors)
             {
-                string[]? memberNames = error switch
+                string[]? memberNames = error.Code switch
                 {
-                    _ when error.Contains("Год") => [nameof(Year)],
-                    _ when error.Contains("Описание") => [nameof(Description)],
-                    _ when error.Contains("URL") => [nameof(ImageUrlsRaw)], // Привязка к полю ввода
+                    PolicyErrorCode.BookYearOutOfRange => [nameof(Year)],
+                    PolicyErrorCode.BookDescriptionTooLong => [nameof(Description)],
+                    PolicyErrorCode.BookImageUrlTooLong or PolicyErrorCode.BookImageUrlInvalid => [nameof(ImageUrlsRaw)], // Привязка к полю ввода
                     _ => null
                 };
-                yield return new ValidationResult(error, memberNames);
+                yield return new ValidationResult(PolicyErrorFormatter.Format(error), memberNames);
             }
         }
     }

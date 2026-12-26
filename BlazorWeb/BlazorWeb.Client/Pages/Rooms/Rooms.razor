@@ -1,4 +1,4 @@
-﻿@page "/rooms"
+@page "/rooms"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize]
@@ -202,7 +202,7 @@ else if (rooms != null)
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             foreach (var error in RoomPolicy.Validate(Name))
-                yield return new ValidationResult(error, [nameof(Name)]);
+                yield return new ValidationResult(PolicyErrorFormatter.Format(error), [nameof(Name)]);
         }
     }
 }

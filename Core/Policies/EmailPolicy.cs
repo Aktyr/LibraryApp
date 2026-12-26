@@ -1,4 +1,4 @@
-﻿namespace LibApp.Core.Policies;
+namespace LibApp.Core.Policies;
 
 public static class EmailPolicy
 {
@@ -18,15 +18,15 @@ public static class EmailPolicy
         }
     }
 
-    public static List<string> Validate(string? email)
+    public static List<PolicyError> Validate(string? email)
     {
-        var errors = new List<string>();
+        var errors = new List<PolicyError>();
         if (string.IsNullOrWhiteSpace(email))
-            errors.Add("Email обязателен");
+            errors.Add(new PolicyError(PolicyErrorCode.EmailRequired));
         else if (email.Length > MaxLength)
-            errors.Add($"Email не может превышать {MaxLength} символов");
+            errors.Add(new PolicyError(PolicyErrorCode.EmailTooLong, MaxLength));
         else if (!IsValid(email))
-            errors.Add("Некорректный формат email");
+            errors.Add(new PolicyError(PolicyErrorCode.EmailInvalid));
 
         return errors;
     }

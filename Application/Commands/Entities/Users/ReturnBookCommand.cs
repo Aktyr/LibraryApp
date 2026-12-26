@@ -1,4 +1,4 @@
-﻿namespace LibApp.Application.Commands.Entities.Users;
+namespace LibApp.Application.Commands.Entities.Users;
 
 public class ReturnBookCommand(
     IUnitOfWork unitOfWork,
@@ -54,7 +54,7 @@ public class ReturnBookCommand(
                 approvedBy: currentUser.FullName);
 
             if (discardErrors.Count > 0)
-                throw new LibValidationException { ExceptionDetails = discardErrors };
+                throw new LibValidationException { ExceptionDetails = PolicyErrorFormatter.FormatAll(discardErrors) };
         }
 
         // Расчёт штрафа (если есть)

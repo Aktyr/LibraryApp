@@ -1,4 +1,4 @@
-﻿namespace LibApp.Application.Validation.Services;
+namespace LibApp.Application.Validation.Services;
 
 public class RoomBookSynchronizationValidator : IRoomBookSynchronizationValidator, IValidator
 {
@@ -9,6 +9,7 @@ public class RoomBookSynchronizationValidator : IRoomBookSynchronizationValidato
         CancellationToken cancellationToken = default)
     {
         var errors = new List<string>();
+        var policyErrors = new List<PolicyError>();
 
         if (room == null)
             errors.Add("Комната не может быть null");
@@ -40,7 +41,7 @@ public class RoomBookSynchronizationValidator : IRoomBookSynchronizationValidato
 
                 var minBookCount = existing.BorrowedCount + existing.ReservedCount;
                 if (dto.BookCount < minBookCount)
-                    errors.Add(RoomBookErrors.BookCountLessThanBorrowedAndReserved(
+                    policyErrors.Add(RoomBookErrors.BookCountLessThanBorrowedAndReserved(
                         dto.BookCount, existing.BorrowedCount, existing.ReservedCount, dto.Id));
             }
         }
@@ -58,7 +59,8 @@ public class RoomBookSynchronizationValidator : IRoomBookSynchronizationValidato
                 errors.Add($"Книга с Id {bookId} уже присутствует в комнате. Используйте существующую запись (укажите Id) для изменения количества.");
         }
 
+        errors.AddRange(PolicyErrorFormatter.FormatAll(policyErrors));
 
-        return Task.FromResult(new ValidationResponse(!errors.Any(), errors));
+        return Task.FromResult(new ValidationResponse(!errors.Any(), errors) { PolicyErrors = policyErrors });
     }
 }

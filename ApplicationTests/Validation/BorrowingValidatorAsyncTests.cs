@@ -1,4 +1,4 @@
-﻿namespace LibApp.ApplicationTests.Validation;
+namespace LibApp.ApplicationTests.Validation;
 
 [TestFixture]
 public class BorrowingValidatorAsyncTests
@@ -110,7 +110,7 @@ public class BorrowingValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Срок продления должен быть больше 0"));
+            Assert.That(result.PolicyErrors.Select(e => e.Code), Has.Member(PolicyErrorCode.BorrowingExtraDaysMustBePositive));
         });
     }
 
@@ -132,7 +132,7 @@ public class BorrowingValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Has.Some.Contains("Суммарное продление не может превышать 14 дней"));
+            Assert.That(result.PolicyErrors.Select(e => e.Code), Has.Member(PolicyErrorCode.BorrowingExtendLimitExceeded));
         });
     }
 
@@ -174,7 +174,7 @@ public class BorrowingValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Срок продления должен быть больше 0"));
+            Assert.That(result.PolicyErrors.Select(e => e.Code), Has.Member(PolicyErrorCode.BorrowingExtraDaysMustBePositive));
         });
     }
 
@@ -198,8 +198,7 @@ public class BorrowingValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors,
-                Contains.Item("Суммарное продление не может превышать 14 дней. Уже продлено: 0, доступно: 14."));
+            Assert.That(result.PolicyErrors.Select(e => e.Code), Has.Member(PolicyErrorCode.BorrowingExtendLimitExceeded));
         });
     }
 

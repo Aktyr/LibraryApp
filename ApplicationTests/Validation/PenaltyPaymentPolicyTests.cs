@@ -1,4 +1,4 @@
-﻿namespace LibApp.ApplicationTests.Validation;
+namespace LibApp.ApplicationTests.Validation;
 
 [TestFixture]
 public class PenaltyPaymentPolicyTests
@@ -16,7 +16,7 @@ public class PenaltyPaymentPolicyTests
         Assert.Multiple(() =>
         {
             Assert.That(errors, Has.Count.EqualTo(1));
-            Assert.That(errors, Has.Member("Нет штрафа для оплаты"));
+            Assert.That(errors.Select(e => e.Code), Has.Member(PolicyErrorCode.PenaltyPaymentNoPenalty));
         });
     }
 
@@ -30,7 +30,7 @@ public class PenaltyPaymentPolicyTests
             hasExistingPayment: false);
 
         // Assert
-        Assert.That(errors, Has.Member("Нет штрафа для оплаты"));
+        Assert.That(errors.Select(e => e.Code), Has.Member(PolicyErrorCode.PenaltyPaymentNoPenalty));
     }
 
     [Test]
@@ -43,7 +43,7 @@ public class PenaltyPaymentPolicyTests
             hasExistingPayment: false);
 
         // Assert
-        Assert.That(errors, Has.Member("Штраф можно оплатить только после возврата книги"));
+        Assert.That(errors.Select(e => e.Code), Has.Member(PolicyErrorCode.PenaltyPaymentBookNotReturned));
     }
 
     [Test]
@@ -56,7 +56,7 @@ public class PenaltyPaymentPolicyTests
             hasExistingPayment: true);
 
         // Assert
-        Assert.That(errors, Has.Member("Штраф уже оплачен"));
+        Assert.That(errors.Select(e => e.Code), Has.Member(PolicyErrorCode.PenaltyPaymentAlreadyPaid));
     }
 
     [Test]
