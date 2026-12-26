@@ -11,7 +11,7 @@
 1. Скопировать `.env.example` в `.env` и задать значения:
 
 ```
-JWT_SECRET_KEY=<случайная строка, минимум 32 символа>  
+JWT_SECRET_KEY=<случайная строка, минимум 32 символа>
 ADMIN_PASSWORD=<пароль админа, минимум 8 символов с заглавной/строчной/цифрой/спецсимволом>
 ```
 
@@ -37,8 +37,8 @@ docker-compose up -d postgres
 2. Секреты в user-secrets:
 
 ```
-dotnet user-secrets set "ApplicationSettings:Jwt:SecretKey" "<32+ символа>" --project WebAPI  
-dotnet user-secrets set "ApplicationSettings:Jwt:SecretKey" "<32+ символа>" --project BlazorWeb/BlazorWeb  
+dotnet user-secrets set "ApplicationSettings:Jwt:SecretKey" "<32+ символа>" --project WebAPI
+dotnet user-secrets set "ApplicationSettings:Jwt:SecretKey" "<32+ символа>" --project BlazorWeb/BlazorWeb
 dotnet user-secrets set "Seed:AdminPassword" "<пароль>" --project BlazorWeb/BlazorWeb
 ```
 
