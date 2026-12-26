@@ -917,10 +917,17 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     private async Task NotifyFiltersChangedAsync()
         => await OnFiltersChanged.InvokeAsync(filterClauses.Select(c => c.Clone()).ToList());
 
+    private IReadOnlyList<FilterOperator> OpsForColumn(DataGridColumn<TItem> col)
+    {
+        var ops = OpsFor(col.FilterKind);
+        return col.AllowedOperators is null ? ops : ops.Where(col.AllowedOperators.Contains).ToArray();
+    }
+
     private void NormalizeOperatorForColumn()
     {
         var col = CurrentEditingColumn(); if (col is null) return;
-        var ops = OpsFor(col.FilterKind);
+        var ops = OpsForColumn(col);
+        if (ops.Count == 0) return;
         if (!ops.Contains(editingClause.Operator))
         {
             editingClause.Operator = col.DefaultFilterOperator is { } def && ops.Contains(def) ? def : ops[0];
@@ -929,7 +936,11 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         }
     }
 
-    private IEnumerable<FilterOperator> AvailableOperators() { var col = CurrentEditingColumn(); return col is null ? Array.Empty<FilterOperator>() : OpsFor(col.FilterKind); }
+    private IEnumerable<FilterOperator> AvailableOperators()
+    {
+        var col = CurrentEditingColumn();
+        return col is null ? Array.Empty<FilterOperator>() : OpsForColumn(col);
+    }
 
     private static FilterOperator[] OpsFor(FilterKind kind) => kind switch
     {

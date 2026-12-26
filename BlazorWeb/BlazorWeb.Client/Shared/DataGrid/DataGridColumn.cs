@@ -74,6 +74,13 @@ public class DataGridColumn<TItem>
     public Type? EnumType { get; set; }
 
     /// <summary>
+    /// Подпись значения перечисления в выпадающем списке фильтра.
+    /// null — используется имя значения (<see cref="object.ToString"/>).
+    /// Значение option остаётся сырым именем enum.
+    /// </summary>
+    public Func<Enum, string>? EnumLabel { get; set; }
+
+    /// <summary>
     /// Разрешить фильтр по этой колонке в панели чипов.
     /// В серверном режиме страница сама решает, какие колонки она умеет
     /// фильтровать на сервере; остальные в меню «Добавить фильтр» не попадают.
@@ -85,4 +92,12 @@ public class DataGridColumn<TItem>
     /// null — берётся первый доступный оператор для <see cref="FilterKind"/>.
     /// </summary>
     public FilterOperator? DefaultFilterOperator { get; set; }
+
+    /// <summary>
+    /// Ограничение набора операторов фильтра для колонки.
+    /// null — доступны все операторы для <see cref="FilterKind"/>.
+    /// Нужно, когда серверная сторона поддерживает только часть операторов,
+    /// например один выбор из перечисления.
+    /// </summary>
+    public IReadOnlyList<FilterOperator>? AllowedOperators { get; set; }
 }

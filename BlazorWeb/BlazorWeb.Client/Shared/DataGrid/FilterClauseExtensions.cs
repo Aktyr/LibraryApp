@@ -27,4 +27,19 @@ public static class FilterClauseExtensions
             _ => (null, null)
         };
     }
+
+    /// <summary>
+    /// Извлекает значение перечисления из условия «равно» по колонке.
+    /// Неизвестное или пустое значение даёт null — фильтр не применяется.
+    /// </summary>
+    public static TEnum? GetEnumValue<TEnum>(this IReadOnlyList<FilterClause> clauses, string columnId)
+        where TEnum : struct, Enum
+    {
+        var clause = clauses.FirstOrDefault(c => c.ColumnId == columnId);
+        if (clause is null || clause.Operator != FilterOperator.Equals) return null;
+
+        return Enum.TryParse<TEnum>(clause.Value, ignoreCase: true, out var value) && Enum.IsDefined(value)
+            ? value
+            : null;
+    }
 }

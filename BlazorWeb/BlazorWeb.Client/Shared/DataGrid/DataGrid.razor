@@ -391,7 +391,8 @@
                             <option value="">— Любое —</option>
                             @foreach (var val in Enum.GetValues(enumCol.EnumType))
                             {
-                                <option value="@val">@val.ToString()</option>
+                                var enumVal = (Enum)val;
+                                <option value="@enumVal">@(enumCol.EnumLabel?.Invoke(enumVal) ?? enumVal.ToString())</option>
                             }
                         </select>
                     }

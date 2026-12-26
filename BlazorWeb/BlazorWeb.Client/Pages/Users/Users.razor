@@ -30,29 +30,6 @@
 }
 else
 {
-    <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
-        <div>
-            <label class="form-label small mb-1">Роль</label>
-            <select class="form-select form-select-sm" @bind="roleFilter" @bind:after="ReloadFromFirstPageAsync">
-                <option value="">Все роли</option>
-                @foreach (var role in Enum.GetValues<UserRole>())
-                {
-                    <option value="@role">@Badges.RoleName(role)</option>
-                }
-            </select>
-        </div>
-        <div>
-            <label class="form-label small mb-1">Профиль</label>
-            <select class="form-select form-select-sm" @bind="statusFilter" @bind:after="ReloadFromFirstPageAsync">
-                <option value="">Все статусы</option>
-                @foreach (var status in Enum.GetValues<SubscriptionStatus>())
-                {
-                    <option value="@status">@Badges.StatusName(status)</option>
-                }
-            </select>
-        </div>
-    </div>
-
     <DataGrid TItem="UserDTO"
               Items="users"
               PageSize="pageSize"
@@ -60,7 +37,7 @@ else
               IsServerSidePaging="true"
               OnPageRequest="OnPageRequest"
               OnSearch="OnSearch"
-              ShowFilterMenu="false"
+              OnFiltersChanged="OnFiltersChanged"
               ShowExport="false"
               IsLoading="isLoading"
               Columns="Columns"
@@ -178,17 +155,22 @@ else
         {
             Title = "ФИО",
             Width = 280,
+            CanFilter = false,
             Value = u => $"{u.LastName} {u.FirstName} {u.MiddleName}".Trim(),
             FilterText = u => $"{u.LastName} {u.FirstName} {u.MiddleName}".Trim(),
             ServerSortKey = "name"
         },
         new()
         {
+            Id = "role",
             Title = "Роль",
             Width = 140,
             Value = u => u.Role,
             FilterKind = FilterKind.Enum,
             EnumType = typeof(UserRole),
+            EnumLabel = v => Badges.RoleName((UserRole)v),
+            DefaultFilterOperator = FilterOperator.Equals,
+            AllowedOperators = [FilterOperator.Equals],
             FilterText = u => Badges.RoleName(u.Role),
             Template = u => Badges.Role(u.Role),
             ServerSortKey = "role"
@@ -197,6 +179,7 @@ else
         {
             Title = "На руках",
             Width = 110,
+            CanFilter = false,
             FilterKind = FilterKind.Number,
             Sortable = false,
             Value = u => u.ActiveBorrowedCount,
@@ -216,23 +199,30 @@ else
         {
             Title = "Email",
             Width = 220,
+            CanFilter = false,
             Value = u => u.Email,
             ServerSortKey = "email"
         },
         new()
         {
+            Id = "profile",
             Title = "Профиль",
             Width = 140,
             Value = u => u.SubscriptionStatus,
             FilterKind = FilterKind.Enum,
             EnumType = typeof(SubscriptionStatus),
+            EnumLabel = v => Badges.StatusName((SubscriptionStatus)v),
+            DefaultFilterOperator = FilterOperator.Equals,
+            AllowedOperators = [FilterOperator.Equals],
             FilterText = u => Badges.StatusName(u.SubscriptionStatus),
             Template = u => Badges.Status(u.SubscriptionStatus),
             ServerSortKey = "status"
-        },        new()
+        },
+        new()
         {
             Title = "Ближайший возврат",
             Width = 170,
+            CanFilter = false,
             FilterKind = FilterKind.Number,
             Sortable = false,
             Value = u => u.NearestReturnTimeSpan.HasValue
@@ -375,6 +365,19 @@ else
         sortBy = request.SortColumn ?? "name";
         sortDescending = request.SortDescending;
         await LoadAsync();
+    }
+
+    // Фильтры «Роль» и «Профиль» живут в чип-фильтре DataGrid:
+    // грид серверный, поэтому условия уходят в запрос к API.
+    private async Task OnFiltersChanged(IReadOnlyList<FilterClause> clauses)
+    {
+        var role = clauses.GetEnumValue<UserRole>("role");
+        var status = clauses.GetEnumValue<SubscriptionStatus>("profile");
+        if (role == roleFilter && status == statusFilter) return;
+
+        roleFilter = role;
+        statusFilter = status;
+        await ReloadFromFirstPageAsync();
     }
 
     private async Task OpenCreateDialogAsync()
