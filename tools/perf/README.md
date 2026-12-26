@@ -29,7 +29,7 @@
 docker exec libapp-postgres psql -U postgres -c "CREATE DATABASE libapp_perf;"
 
 # 2. API на отдельном порту; миграции применяются при старте
-$env:ConnectionStrings__DefaultConnection = 'Host=127.0.0.1;Port=5434;Database=libapp_perf;Username=postgres;Password=postgres'
+$env:ConnectionStrings__DefaultConnection = "Host=127.0.0.1;Port=5434;Database=libapp_perf;Username=postgres;Password=$env:POSTGRES_PASSWORD"
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 $env:ASPNETCORE_URLS = 'http://localhost:7272'
 dotnet run --project WebAPI --no-launch-profile

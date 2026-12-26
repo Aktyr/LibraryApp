@@ -4,15 +4,16 @@ services:
     container_name: libapp-postgres
     restart: unless-stopped
     ports:
-      - "5434:5432"
+      # Только локальный доступ: наружу база не публикуется.
+      - "127.0.0.1:5434:5432"
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: libapp
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-libapp}
     volumes:
       - libapp-pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d libapp"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -49,7 +50,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
-      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=libapp;Username=postgres;Password=postgres"
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-libapp};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
       ApplicationSettings__Jwt__SecretKey: ${JWT_SECRET_KEY:?JWT_SECRET_KEY is required}
       ApplicationSettings__Jwt__Issuer: LibraryApp
       ApplicationSettings__Jwt__Audience: LibraryApp
@@ -59,11 +60,11 @@ services:
       # EmailNotificationService требует непустой SmtpUsername, иначе отсеивает
       # письмо до коннекта. Для production — заменить env на реальные креды
       # провайдера (SMTP.BZ, Yandex Cloud Postbox и т.п.).
-      ApplicationSettings__Notification__SmtpServer: smtp4dev
-      ApplicationSettings__Notification__SmtpPort: 25
-      ApplicationSettings__Notification__SmtpUsername: "dev"
-      ApplicationSettings__Notification__SmtpPassword: "dev"
-      ApplicationSettings__Notification__FromEmail: noreply@example.com
+      ApplicationSettings__Notification__SmtpServer: ${SMTP_SERVER:-smtp4dev}
+      ApplicationSettings__Notification__SmtpPort: ${SMTP_PORT:-25}
+      ApplicationSettings__Notification__SmtpUsername: ${SMTP_USERNAME:-}
+      ApplicationSettings__Notification__SmtpPassword: ${SMTP_PASSWORD:-}
+      ApplicationSettings__Notification__FromEmail: ${SMTP_FROM_EMAIL:-noreply@example.com}
       ApplicationSettings__Notification__Enabled: ${NOTIFICATION_ENABLED:-false}
     ports:
       - "5096:8080"
@@ -82,7 +83,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
-      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=libapp;Username=postgres;Password=postgres"
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-libapp};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
       ApiBaseUrl: "http://webapi:8080/"
       ApplicationSettings__Jwt__SecretKey: ${JWT_SECRET_KEY:?JWT_SECRET_KEY is required}
       ApplicationSettings__Jwt__Issuer: LibraryApp
