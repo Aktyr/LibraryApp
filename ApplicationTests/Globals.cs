@@ -7,7 +7,6 @@ global using LibApp.Application.Commands.Reports;
 global using LibApp.Application.Commands.Search;
 global using LibApp.Application.Configuration;
 global using LibApp.Application.Converters;
-global using LibApp.Application.Converters.Borrowing;
 global using LibApp.Application.Helpers;
 global using LibApp.Application.Interfaces;
 global using LibApp.Application.Services;

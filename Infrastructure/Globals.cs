@@ -3,7 +3,6 @@ global using LibApp.Application.Commands.Entities.Books;
 global using LibApp.Application.Commands.Entities.Rooms;
 global using LibApp.Application.Commands.Entities.Users;
 global using LibApp.Application.Converters;
-global using LibApp.Application.Converters.Borrowing;
 global using LibApp.Application.Interfaces;
 global using LibApp.Application.Services;
 global using LibApp.Application.Validation.Auth;
