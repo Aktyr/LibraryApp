@@ -1,4 +1,6 @@
-﻿namespace LibApp.ApplicationTests.Commands.Auth;
+﻿using LibApp.Core.Policies;
+
+namespace LibApp.ApplicationTests.Commands.Auth;
 
 [TestFixture]
 public class RegisterCommandTests
@@ -130,7 +132,8 @@ public class RegisterCommandTests
         {
             var ex = await Assert.ThrowsAsync<LibValidationException>(async () =>
                 await registerCommand.Execute(registerRequest, CancellationToken.None));
-            Assert.That(ex.ExceptionDetails, Contains.Item("Email уже зарегистрирован"));
+            Assert.That(ex.ExceptionDetails,
+                Contains.Item(PolicyErrorFormatter.Format(new PolicyError(PolicyErrorCode.EmailAlreadyRegistered))));
         });
     }
 

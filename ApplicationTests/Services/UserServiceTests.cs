@@ -1,4 +1,6 @@
-﻿namespace LibApp.ApplicationTests.Services;
+﻿using LibApp.Core.Policies;
+
+namespace LibApp.ApplicationTests.Services;
 
 [TestFixture]
 public class UserServiceTests
@@ -58,7 +60,8 @@ public class UserServiceTests
         {
             var ex = await Assert.ThrowsAsync<LibValidationException>(async () =>
                 await service.CreateUserAsync("test@test.com", "Password123!", "Иванов", "Иван", "", "info", UserRole.Reader));
-            Assert.That(ex.ExceptionDetails, Contains.Item("Email уже зарегистрирован"));
+            Assert.That(ex.ExceptionDetails,
+                Contains.Item(PolicyErrorFormatter.Format(new PolicyError(PolicyErrorCode.EmailAlreadyRegistered))));
         });
     }
 

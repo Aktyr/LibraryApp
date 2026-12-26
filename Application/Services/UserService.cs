@@ -32,7 +32,10 @@
         // Проверка уникальности email
         var userRepo = _unitOfWork.GetRepository<User>();
         if (await userRepo.AnyAsync(u => u.Email == email, cancellationToken))
-            throw new LibValidationException { ExceptionDetails = ["Email уже зарегистрирован"] };
+            throw new LibValidationException
+            {
+                ExceptionDetails = [PolicyErrorFormatter.Format(new PolicyError(PolicyErrorCode.EmailAlreadyRegistered))]
+            };
 
         // Хеширование
         var passwordHash = BCrypt.Net.BCrypt.HashPassword(password);
