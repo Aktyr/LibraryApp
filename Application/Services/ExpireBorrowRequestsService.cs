@@ -1,4 +1,7 @@
-﻿namespace LibApp.Application.Services;
+﻿using LibApp.Core.Entities;
+using LibApp.Core.Records;
+
+namespace LibApp.Application.Services;
 
 /// <summary>
 /// Фоновый сервис истечения броней. Переводит BorrowRequest.Status = Approved
@@ -76,9 +79,11 @@ public class ExpireBorrowRequestsService : BackgroundService, IService
         using var scope = _serviceProvider.CreateScope();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         var auditService = scope.ServiceProvider.GetRequiredService<IAuditService>();
+        var emailService = scope.ServiceProvider.GetRequiredService<INotificationService>();
         var timeProvider = scope.ServiceProvider.GetRequiredService<TimeProvider>();
 
         var repo = unitOfWork.GetRepository<BorrowRequest>();
+        var outboxRepo = unitOfWork.GetRepository<OutboxMessage>();
         var now = timeProvider.GetUtcNow().UtcDateTime;
 
         var expiredCount = 0;
@@ -112,6 +117,22 @@ public class ExpireBorrowRequestsService : BackgroundService, IService
             {
                 borrowRequest.Status = BorrowRequestStatus.Expired;
                 borrowRequest.RoomBook.ReservedCount--;
+
+                // Письмо об истечении брони сохраняется в outbox в той же транзакции.
+                var (expiredSubject, expiredBody) = emailService.RenderBorrowRequestExpired(
+                    borrowRequest.User, borrowRequest);
+
+                await outboxRepo.AddAsync(new OutboxMessage
+                {
+                    Id = new Id(Guid.NewGuid()),
+                    CreatedAt = now,
+                    EmailTo = borrowRequest.User.Email,
+                    Subject = expiredSubject,
+                    Body = expiredBody,
+                    IsHtml = true,
+                    MaxAttempts = 5,
+                    MessageType = "BorrowRequestExpired"
+                }, cancellationToken);
             }
 
             // Одна запись за цикл, а не по одной на заявку. EntityId = null:

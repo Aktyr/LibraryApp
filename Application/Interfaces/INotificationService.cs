@@ -28,4 +28,29 @@ public interface INotificationService
         BorrowRequest borrowRequest,
         IReadOnlyCollection<string> warnings,
         CancellationToken cancellationToken);
+
+    // --- Render-методы (чистые, без I/O). Команды используют их, чтобы сложить
+    //   письмо в outbox в той же транзакции, что и бизнес-действие. ---
+
+    /// <summary>Рендер письма «книга выдана».</summary>
+    (string Subject, string Body) RenderBorrowConfirmation(User user, UserRoomBook userRoomBook);
+
+    /// <summary>Рендер напоминания о приближении срока возврата.</summary>
+    (string Subject, string Body) RenderReturnReminder(User user, UserRoomBook userRoomBook);
+
+    /// <summary>Рендер уведомления о просрочке с суммой штрафа.</summary>
+    (string Subject, string Body) RenderOverdueNotification(User user, UserRoomBook userRoomBook, decimal penalty);
+
+    /// <summary>Рендер письма «заявка одобрена».</summary>
+    (string Subject, string Body) RenderBorrowRequestApproved(
+        User user, BorrowRequest borrowRequest, IReadOnlyCollection<string> warnings);
+
+    /// <summary>Рендер письма «заявка отклонена».</summary>
+    (string Subject, string Body) RenderBorrowRequestRejected(User user, BorrowRequest borrowRequest, string comment);
+
+    /// <summary>Рендер письма «бронь истекла».</summary>
+    (string Subject, string Body) RenderBorrowRequestExpired(User user, BorrowRequest borrowRequest);
+
+    /// <summary>Диагностика SMTP-конфига при старте: вкл/выкл, host:port, TLS, auth да/нет.</summary>
+    void LogSmtpConfiguration();
 }

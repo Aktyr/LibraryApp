@@ -1,5 +1,10 @@
 ﻿namespace LibApp.Infrastructure.Db;
 
+using LibApp.Core.Entities;
+using LibApp.Core.Enums;
+using System.Data;
+using System.Data.Common;
+
 public class UnitOfWork : IUnitOfWork
 {
     private readonly DbContext _context;
@@ -81,6 +86,61 @@ public class UnitOfWork : IUnitOfWork
         {
             await RollbackTransactionAsync(cancellationToken);
             throw;
+        }
+    }
+
+    public async Task<List<T>> ExecuteSqlRawAsync<T>(string sql, params object[] parameters) where T : class
+    {
+        return await _context.Database.SqlQueryRaw<T>(sql, parameters).ToListAsync();
+    }
+
+    public async Task<List<OutboxMessage>> ExecuteOutboxQueryAsync(string sql, CancellationToken cancellationToken = default, params object[] parameters)
+    {
+        // Чтение через сырой DbCommand + DbDataReader, обходя маппинг сущностей EF Core:
+        // SqlQueryRaw не поддерживает value-object Id и требует unsealed тип с virtual-свойствами.
+        using var command = _context.Database.GetDbConnection().CreateCommand();
+        command.CommandText = sql;
+        for (var i = 0; i < parameters.Length; i++)
+        {
+            var param = command.CreateParameter();
+            param.ParameterName = $"p{i}";
+            param.Value = parameters[i] ?? DBNull.Value;
+            command.Parameters.Add(param);
+        }
+
+        var wasOpen = command.Connection.State == ConnectionState.Open;
+        if (!wasOpen)
+            await command.Connection.OpenAsync();
+
+        try
+        {
+            using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            var results = new List<OutboxMessage>();
+            while (await reader.ReadAsync())
+            {
+                results.Add(new OutboxMessage
+                {
+                    Id = new Id(reader.GetGuid(0)),
+                    CreatedAt = reader.GetDateTime(1),
+                    ProcessedAt = reader.IsDBNull(2) ? null : reader.GetDateTime(2),
+                    Status = Enum.Parse<OutboxStatus>(reader.GetString(3)),
+                    EmailTo = reader.GetString(4),
+                    Subject = reader.GetString(5),
+                    Body = reader.GetString(6),
+                    IsHtml = reader.GetBoolean(7),
+                    Attempts = reader.GetInt32(8),
+                    MaxAttempts = reader.GetInt32(9),
+                    LastError = reader.IsDBNull(10) ? null : reader.GetString(10),
+                    NextAttemptAt = reader.IsDBNull(11) ? null : reader.GetDateTime(11),
+                    MessageType = reader.GetString(12)
+                });
+            }
+            return results;
+        }
+        finally
+        {
+            if (!wasOpen)
+                await command.Connection.CloseAsync();
         }
     }
 

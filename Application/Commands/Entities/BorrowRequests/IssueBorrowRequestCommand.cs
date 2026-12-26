@@ -4,8 +4,8 @@
 /// Оформляет фактическую выдачу по брони (BorrowRequest.Status = Approved). Создаёт
 /// UserRoomBook через IBorrowingService (та же валидация лимитов и просрочек, что
 /// в прямой выдаче), декрементит RoomBook.ReservedCount, переводит заявку в Completed,
-/// заполняет PickedUpAt. Email-подтверждение «книга выдана» отправляется после коммита:
-/// сбой SMTP не откатывает выдачу.
+/// заполняет PickedUpAt. Email-подтверждение «книга выдана» сохраняется в outbox в той же
+/// транзакции: EmailOutboxWorker отправит его после коммита.
 /// </summary>
 public class IssueBorrowRequestCommand(
     IUnitOfWork unitOfWork,
@@ -13,23 +13,19 @@ public class IssueBorrowRequestCommand(
     ICurrentUserService currentUser,
     TimeProvider timeProvider,
     INotificationService notificationService,
-    ILogger<IssueBorrowRequestCommand> logger,
     IAuditService auditService)
     : AuditedCreateOrUpdateCommand<IssueBorrowRequest, BasicCreateDeleteResponse>(unitOfWork, auditService)
 {
-    // Заполняется в ExecuteCore, читается в Execute после коммита.
     // Команда transient, экземпляр живёт один вызов — состояние безопасно.
-    private UserRoomBook? _issuedBorrow;
 
     /// <summary>
-    /// Выполняет транзакцию (создание выдачи, декремент брони, смена статуса, аудит),
-    /// после коммита отправляет email. Ошибка SMTP логируется, но не пробрасывается.
+    /// Выполняет транзакцию (создание выдачи, декремент брони, смена статуса, аудит,
+    /// запись в outbox), после коммита письмо отправляется EmailOutboxWorker-ами.
     /// </summary>
     public override async Task<BasicCreateDeleteResponse> Execute(
         IssueBorrowRequest request, CancellationToken cancellationToken)
     {
         var response = await base.Execute(request, cancellationToken);
-        await TrySendConfirmationEmailAsync();
         return response;
     }
 
@@ -87,6 +83,23 @@ public class IssueBorrowRequestCommand(
 
         await borrowRequestRepo.UpdateAsync(borrowRequest, cancellationToken);
 
+        // Письмо подтверждения выдачи сохраняется в outbox в той же транзакции.
+        var (confirmSubject, confirmBody) = notificationService.RenderBorrowConfirmation(
+            userRoomBook.User, userRoomBook);
+
+        var outboxRepo = UnitOfWork.GetRepository<OutboxMessage>();
+        await outboxRepo.AddAsync(new OutboxMessage
+        {
+            Id = new Id(Guid.NewGuid()),
+            CreatedAt = now,
+            EmailTo = userRoomBook.User.Email,
+            Subject = confirmSubject,
+            Body = confirmBody,
+            IsHtml = true,
+            MaxAttempts = 5,
+            MessageType = "BorrowConfirmation"
+        }, cancellationToken);
+
         // Один аудит — Borrow, как в прямой выдаче через BorrowBookCommand.
         // ApproveBorrowRequest уже записан при Approve, второй раз не дублируем.
         var audit = new AuditEntry(
@@ -95,28 +108,6 @@ public class IssueBorrowRequestCommand(
             userRoomBook.Id.Value,
             $"Выдана книга «{userRoomBook.RoomBook.Book.Title}» пользователю «{userRoomBook.User.FullName}» по брони. Срок: {userRoomBook.Deadline:d}");
 
-        _issuedBorrow = userRoomBook;
-
         return (ResponseFactory.Success($"Книга выдана. Срок возврата: {userRoomBook.Deadline:d}"), audit);
-    }
-
-    private async Task TrySendConfirmationEmailAsync()
-    {
-        if (_issuedBorrow is null) return;
-
-        try
-        {
-            // CancellationToken.None: транзакция закоммичена, клиент мог отвалиться.
-            await notificationService.SendBorrowConfirmationAsync(
-                _issuedBorrow.User,
-                _issuedBorrow,
-                CancellationToken.None);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex,
-                "Borrow request {BorrowRequestId} issued, but confirmation email failed",
-                _issuedBorrow.BorrowRequestId?.Value);
-        }
     }
 }

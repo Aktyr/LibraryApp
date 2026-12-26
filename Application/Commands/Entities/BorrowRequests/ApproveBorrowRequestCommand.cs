@@ -14,25 +14,22 @@ public class ApproveBorrowRequestCommand(
     TimeProvider timeProvider,
     IOptionsSnapshot<BorrowingSettings> settings,
     INotificationService notificationService,
-    ILogger<ApproveBorrowRequestCommand> logger,
     IAuditService auditService)
     : AuditedCreateOrUpdateCommand<ApproveBorrowRequest, BasicCreateDeleteResponse>(unitOfWork, auditService)
 {
-    // Заполняется в ExecuteCore, читается в Execute после коммита.
     // Команда transient, экземпляр живёт один вызов — состояние безопасно.
-    private BorrowRequest? _approvedRequest;
     private List<string> _warnings = [];
 
     /// <summary>
-    /// Выполняет транзакцию (бронь, смена статуса, аудит), после коммита отправляет email.
-    /// Сбой SMTP логируется, но не пробрасывается: бронь уже активна, откат транзакции
-    /// на основании ошибки почты невозможен.
+    /// Выполняет транзакцию (бронь, смена статуса, аудит, запись в outbox),
+    /// после коммита письмо отправляется EmailOutboxWorker-ами.
+    /// Сбой SMTP не откатывает транзакцию: бронь уже активна, письмо остаётся
+    /// в outbox на ripetitive попытки.
     /// </summary>
     public override async Task<BasicCreateDeleteResponse> Execute(
         ApproveBorrowRequest request, CancellationToken cancellationToken)
     {
         var response = await base.Execute(request, cancellationToken);
-        await TrySendApprovalEmailAsync();
         return response;
     }
 
@@ -80,13 +77,29 @@ public class ApproveBorrowRequestCommand(
         // что бронь не даёт права забрать книгу, пока не исправлена ситуация.
         _warnings = CollectWarnings(borrowRequest.User, now, settings.Value);
 
+        // Письмо сохраняется в outbox в той же транзакции, что и одобрение заявки.
+        // EmailOutboxWorker отправит его после коммита.
+        var (approvalSubject, approvalBody) = notificationService.RenderBorrowRequestApproved(
+            borrowRequest.User, borrowRequest, _warnings);
+
+        var outboxRepo = UnitOfWork.GetRepository<OutboxMessage>();
+        await outboxRepo.AddAsync(new OutboxMessage
+        {
+            Id = new Id(Guid.NewGuid()),
+            CreatedAt = now,
+            EmailTo = borrowRequest.User.Email,
+            Subject = approvalSubject,
+            Body = approvalBody,
+            IsHtml = true,
+            MaxAttempts = 5,
+            MessageType = "BorrowRequestApproved"
+        }, cancellationToken);
+
         var audit = new AuditEntry(
             AuditActionType.ApproveBorrowRequest,
             nameof(BorrowRequest),
             borrowRequest.Id.Value,
             $"Одобрена заявка читателя «{borrowRequest.User.FullName}» на книгу «{roomBook.Book.Title}». Бронь до: {borrowRequest.ExpiresAt:dd.MM.yyyy HH:mm}");
-
-        _approvedRequest = borrowRequest;
 
         return (ResponseFactory.Success($"Заявка одобрена. Бронь до: {borrowRequest.ExpiresAt:dd.MM.yyyy HH:mm}"), audit);
     }
@@ -106,27 +119,5 @@ public class ApproveBorrowRequestCommand(
             warnings.Add("У вас есть просроченные книги. Верните их, чтобы забрать бронь.");
 
         return warnings;
-    }
-
-    private async Task TrySendApprovalEmailAsync()
-    {
-        if (_approvedRequest is null) return;
-
-        try
-        {
-            // CancellationToken.None: транзакция закоммичена, клиент мог отвалиться.
-            // Письмо нужно отправить независимо от состояния HTTP-запроса.
-            await notificationService.SendBorrowRequestApprovedAsync(
-                _approvedRequest.User,
-                _approvedRequest,
-                _warnings,
-                CancellationToken.None);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex,
-                "Borrow request {BorrowRequestId} approved, but approval email failed",
-                _approvedRequest.Id.Value);
-        }
     }
 }
