@@ -864,4 +864,354 @@
   <data name="MyRequests.Title" xml:space="preserve">
     <value>Мои заявки</value>
   </data>
+  <data name="Common.Add" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="Common.Back" xml:space="preserve">
+    <value>назад</value>
+  </data>
+  <data name="Common.ErrorWithMessage" xml:space="preserve">
+    <value>Ошибка: {0}</value>
+  </data>
+  <data name="Users.ActiveLoans" xml:space="preserve">
+    <value>На руках</value>
+  </data>
+  <data name="Users.Added" xml:space="preserve">
+    <value>Пользователь «{0} {1}» добавлен</value>
+  </data>
+  <data name="Users.Days" xml:space="preserve">
+    <value>{0} дн.</value>
+  </data>
+  <data name="Users.DaysOverdue" xml:space="preserve">
+    <value>⚠ {0} дн. просрочено</value>
+  </data>
+  <data name="Users.LoadError" xml:space="preserve">
+    <value>Ошибка загрузки пользователей: {0}</value>
+  </data>
+  <data name="Users.Loading" xml:space="preserve">
+    <value>Загрузка данных...</value>
+  </data>
+  <data name="Users.NearestReturn" xml:space="preserve">
+    <value>Ближайший возврат</value>
+  </data>
+  <data name="Users.New" xml:space="preserve">
+    <value>Новый пользователь</value>
+  </data>
+  <data name="Users.Password" xml:space="preserve">
+    <value>Пароль</value>
+  </data>
+  <data name="Users.Profile" xml:space="preserve">
+    <value>Профиль</value>
+  </data>
+  <data name="Users.Role" xml:space="preserve">
+    <value>Роль</value>
+  </data>
+  <data name="Users.Title" xml:space="preserve">
+    <value>Пользователи</value>
+  </data>
+  <data name="UserProfile.ActiveBorrowsEmpty" xml:space="preserve">
+    <value>Нет активных выдач.</value>
+  </data>
+  <data name="UserProfile.ActiveBorrowsTitle" xml:space="preserve">
+    <value>Активные выдачи ({0})</value>
+  </data>
+  <data name="UserProfile.ActiveHint" xml:space="preserve">
+    <value>&lt;b&gt;Продлить&lt;/b&gt; — двойной клик по строке или кнопка, если не исчерпан лимит | &lt;b&gt;Вернуть&lt;/b&gt; — одиночный возврат откроет осмотр с указанием состояния книги; массовый примет книги как «Ок» без осмотра</value>
+  </data>
+  <data name="UserProfile.AllTime" xml:space="preserve">
+    <value>Всего за всё время</value>
+  </data>
+  <data name="UserProfile.Anonymize" xml:space="preserve">
+    <value>Анонимизировать</value>
+  </data>
+  <data name="UserProfile.AnonymizeBlockedActive" xml:space="preserve">
+    <value>Нельзя анонимизировать: {0} активных выдач.</value>
+  </data>
+  <data name="UserProfile.AnonymizeBlockedPenalties" xml:space="preserve">
+    <value>Нельзя анонимизировать: {0} неоплаченных штрафов.</value>
+  </data>
+  <data name="UserProfile.AnonymizeConfirmMessage" xml:space="preserve">
+    <value>Анонимизировать пользователя «{0}»?
+Email: {1}
+
+Персональные данные (ФИО, email, контакт, пароль) будут необратимо затёрты. История выдач и штрафов сохранится для отчётности.
+
+Действие необратимо.</value>
+  </data>
+  <data name="UserProfile.AnonymizeConfirmTitle" xml:space="preserve">
+    <value>Анонимизация пользователя</value>
+  </data>
+  <data name="UserProfile.AnonymizeConfirmWord" xml:space="preserve">
+    <value>АНОНИМИЗИРОВАТЬ</value>
+  </data>
+  <data name="UserProfile.Anonymized" xml:space="preserve">
+    <value>Пользователь «{0} {1}» анонимизирован</value>
+  </data>
+  <data name="UserProfile.AnonymizeError" xml:space="preserve">
+    <value>Ошибка анонимизации: {0}</value>
+  </data>
+  <data name="UserProfile.AnonymizeUser" xml:space="preserve">
+    <value>Анонимизировать пользователя</value>
+  </data>
+  <data name="UserProfile.AuditLoadError" xml:space="preserve">
+    <value>Ошибка загрузки журнала действий: {0}</value>
+  </data>
+  <data name="UserProfile.AuditTitle" xml:space="preserve">
+    <value>Журнал действий</value>
+  </data>
+  <data name="UserProfile.AuditTooltip" xml:space="preserve">
+    <value>История действий пользователя в системе</value>
+  </data>
+  <data name="UserProfile.Available" xml:space="preserve">
+    <value>Доступно</value>
+  </data>
+  <data name="UserProfile.AvailableBooks" xml:space="preserve">
+    <value>Доступные книги ({0})</value>
+  </data>
+  <data name="UserProfile.AvailableBooksTitle" xml:space="preserve">
+    <value>Доступные книги для выдачи</value>
+  </data>
+  <data name="UserProfile.AvailableHint" xml:space="preserve">
+    <value>&lt;b&gt;📖 Выдать&lt;/b&gt; — двойной клик по книге или кнопка | &lt;b&gt;Лимит выдачи&lt;/b&gt; — блокируется при превышении лимита книг или наличии просрочек</value>
+  </data>
+  <data name="UserProfile.BackToList" xml:space="preserve">
+    <value>Вернуться к списку</value>
+  </data>
+  <data name="UserProfile.BookCondition" xml:space="preserve">
+    <value>Состояние книги</value>
+  </data>
+  <data name="UserProfile.BookIssued" xml:space="preserve">
+    <value>Книга выдана</value>
+  </data>
+  <data name="UserProfile.BookReturned" xml:space="preserve">
+    <value>Книга возвращена</value>
+  </data>
+  <data name="UserProfile.BorrowBlockedFrozen" xml:space="preserve">
+    <value>Профиль заморожен. Выдача книг запрещена.</value>
+  </data>
+  <data name="UserProfile.BorrowBlockedOverdue" xml:space="preserve">
+    <value>У пользователя есть просроченные книги. Примите возврат просроченных книг, чтобы разблокировать выдачу.</value>
+  </data>
+  <data name="UserProfile.BorrowBlockedUnconfirmed" xml:space="preserve">
+    <value>Профиль не подтверждён. Выдача книг запрещена.</value>
+  </data>
+  <data name="UserProfile.BorrowDialogTitle" xml:space="preserve">
+    <value>Выдать книгу</value>
+  </data>
+  <data name="UserProfile.BorrowSummary" xml:space="preserve">
+    <value>{0} — на руках &lt;strong&gt;{1} / {2}&lt;/strong&gt;, после выдачи будет &lt;strong&gt;{3} / {2}&lt;/strong&gt;</value>
+  </data>
+  <data name="UserProfile.BulkReturnConfirm" xml:space="preserve">
+    <value>Вернуть все</value>
+  </data>
+  <data name="UserProfile.BulkReturnErrors" xml:space="preserve">
+    <value>Возвращено: {0}, ошибок: {1}.
+{2}</value>
+  </data>
+  <data name="UserProfile.BulkReturnMessage" xml:space="preserve">
+    <value>Вернуть {0} книг(и) без осмотра?
+
+{1}
+
+Книги будут приняты как «Ок». Для возврата с указанием причины списания верните книги по одной.</value>
+  </data>
+  <data name="UserProfile.BulkReturnSuccess" xml:space="preserve">
+    <value>Возвращено книг: {0}</value>
+  </data>
+  <data name="UserProfile.BulkReturnTitle" xml:space="preserve">
+    <value>Массовый возврат</value>
+  </data>
+  <data name="UserProfile.CompensationAmount" xml:space="preserve">
+    <value>Сумма компенсации, ₽</value>
+  </data>
+  <data name="UserProfile.ConfirmReturn" xml:space="preserve">
+    <value>Подтвердить возврат</value>
+  </data>
+  <data name="UserProfile.Contact" xml:space="preserve">
+    <value>Контакт:</value>
+  </data>
+  <data name="UserProfile.CurrentDeadline" xml:space="preserve">
+    <value>Текущий срок:</value>
+  </data>
+  <data name="UserProfile.DeadlineExtended" xml:space="preserve">
+    <value>Срок продлён</value>
+  </data>
+  <data name="UserProfile.Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="UserProfile.DeleteBlockedActive" xml:space="preserve">
+    <value>Нельзя удалить: у пользователя {0} активных выдач.</value>
+  </data>
+  <data name="UserProfile.DeleteBlockedPenalties" xml:space="preserve">
+    <value>Нельзя удалить: {0} неоплаченных штрафов. Сначала примите оплату.</value>
+  </data>
+  <data name="UserProfile.DeleteConfirmMessage" xml:space="preserve">
+    <value>Удалить пользователя «{0}»?
+Email: {1}
+
+Пользователь пропадёт из списка и не сможет входить в систему, но история выдач и штрафов сохранится.</value>
+  </data>
+  <data name="UserProfile.DeleteConfirmTitle" xml:space="preserve">
+    <value>Удаление пользователя</value>
+  </data>
+  <data name="UserProfile.Deleted" xml:space="preserve">
+    <value>Пользователь «{0} {1}» деактивирован</value>
+  </data>
+  <data name="UserProfile.DeletedAlert" xml:space="preserve">
+    <value>⚠️ Пользователь &lt;strong&gt;деактивирован&lt;/strong&gt; и не может входить в систему.</value>
+  </data>
+  <data name="UserProfile.DeletedAlertProfile" xml:space="preserve">
+    <value>Профиль также</value>
+  </data>
+  <data name="UserProfile.DeleteError" xml:space="preserve">
+    <value>Ошибка деактивации: {0}</value>
+  </data>
+  <data name="UserProfile.DeleteUser" xml:space="preserve">
+    <value>Удалить пользователя</value>
+  </data>
+  <data name="UserProfile.DiscardWarning" xml:space="preserve">
+    <value>⚠️ Книга будет списана из фонда: экземпляр в комнате уменьшится на 1. Если это последний экземпляр во всех комнатах — книга помечается как «Списана».</value>
+  </data>
+  <data name="UserProfile.DueTerm" xml:space="preserve">
+    <value>Срок: &lt;strong&gt;{0}&lt;/strong&gt; дн. (от {1} до {2}, сегодня {3})</value>
+  </data>
+  <data name="UserProfile.Edit" xml:space="preserve">
+    <value>Редактировать</value>
+  </data>
+  <data name="UserProfile.EditDialogTitle" xml:space="preserve">
+    <value>Редактирование пользователя</value>
+  </data>
+  <data name="UserProfile.Extend" xml:space="preserve">
+    <value>Продлить</value>
+  </data>
+  <data name="UserProfile.ExtendedSummary" xml:space="preserve">
+    <value>Продлено: &lt;strong&gt;{0}&lt;/strong&gt; из {1} дн. (доступно ещё &lt;strong&gt;{2}&lt;/strong&gt;)</value>
+  </data>
+  <data name="UserProfile.ExtendError" xml:space="preserve">
+    <value>Ошибка продления: {0}</value>
+  </data>
+  <data name="UserProfile.ExtendLimitReached" xml:space="preserve">
+    <value>Лимит продлений исчерпан.</value>
+  </data>
+  <data name="UserProfile.ExtendTitle" xml:space="preserve">
+    <value>Продлить выдачу</value>
+  </data>
+  <data name="UserProfile.ExtraDays" xml:space="preserve">
+    <value>Дополнительно дней</value>
+  </data>
+  <data name="UserProfile.HistoryHint" xml:space="preserve">
+    <value>&lt;b&gt;💰 Оплатить штраф&lt;/b&gt; — только для возвратов с неоплаченным штрафом | &lt;b&gt;Оплата всегда полная&lt;/b&gt; — частичные платежи не поддерживаются</value>
+  </data>
+  <data name="UserProfile.HistoryReturns" xml:space="preserve">
+    <value>История возвратов ({0})</value>
+  </data>
+  <data name="UserProfile.HistoryReturnsTitle" xml:space="preserve">
+    <value>История возвратов</value>
+  </data>
+  <data name="UserProfile.Issue" xml:space="preserve">
+    <value>Выдать</value>
+  </data>
+  <data name="UserProfile.LimitReachedAlert" xml:space="preserve">
+    <value>Лимит книг на руках достигнут ({0} / {1}). Верните одну из книг, чтобы выдать новую.</value>
+  </data>
+  <data name="UserProfile.LoadAvailableError" xml:space="preserve">
+    <value>Ошибка загрузки доступных книг: {0}</value>
+  </data>
+  <data name="UserProfile.LossCompensationHint" xml:space="preserve">
+    <value>При утрате необходимо указать сумму (&gt; 0).</value>
+  </data>
+  <data name="UserProfile.NewDeadline" xml:space="preserve">
+    <value>Новый срок: {0}</value>
+  </data>
+  <data name="UserProfile.NotFound" xml:space="preserve">
+    <value>Пользователь не найден.</value>
+  </data>
+  <data name="UserProfile.OfTotal" xml:space="preserve">
+    <value>{0} из {1}</value>
+  </data>
+  <data name="UserProfile.OptionalCompensationHint" xml:space="preserve">
+    <value>Опционально. Оставьте пустым, если компенсация не взимается.</value>
+  </data>
+  <data name="UserProfile.OverdueAlert" xml:space="preserve">
+    <value>У пользователя есть просроченные книги. Выдача заблокирована до их возврата.</value>
+  </data>
+  <data name="UserProfile.PageTitle" xml:space="preserve">
+    <value>Профиль — {0}</value>
+  </data>
+  <data name="UserProfile.PayFullOnly" xml:space="preserve">
+    <value>Оплата принимается только в полном размере. Частичные оплаты не поддерживаются.</value>
+  </data>
+  <data name="UserProfile.Paying" xml:space="preserve">
+    <value>Оплата...</value>
+  </data>
+  <data name="UserProfile.PayNoteLabel" xml:space="preserve">
+    <value>Примечание (необязательно)</value>
+  </data>
+  <data name="UserProfile.PayNotePlaceholder" xml:space="preserve">
+    <value>Номер квитанции и т.п.</value>
+  </data>
+  <data name="UserProfile.PaySummary" xml:space="preserve">
+    <value>Читатель: &lt;strong&gt;{0}&lt;/strong&gt; · Сумма штрафа: &lt;strong&gt;{1}&lt;/strong&gt;</value>
+  </data>
+  <data name="UserProfile.PayTitle" xml:space="preserve">
+    <value>Оплатить штраф</value>
+  </data>
+  <data name="UserProfile.PenaltyPaid" xml:space="preserve">
+    <value>Штраф оплачен</value>
+  </data>
+  <data name="UserProfile.Profile" xml:space="preserve">
+    <value>Профиль:</value>
+  </data>
+  <data name="UserProfile.Restore" xml:space="preserve">
+    <value>Восстановить</value>
+  </data>
+  <data name="UserProfile.RestoreConfirmMessage" xml:space="preserve">
+    <value>Восстановить пользователя «{0}»?
+Он снова получит доступ к системе.</value>
+  </data>
+  <data name="UserProfile.RestoreConfirmTitle" xml:space="preserve">
+    <value>Восстановление</value>
+  </data>
+  <data name="UserProfile.Restored" xml:space="preserve">
+    <value>Пользователь восстановлен</value>
+  </data>
+  <data name="UserProfile.Return" xml:space="preserve">
+    <value>Вернуть</value>
+  </data>
+  <data name="UserProfile.ReturnBy" xml:space="preserve">
+    <value>Вернуть до</value>
+  </data>
+  <data name="UserProfile.ReturnDiscardSuffix" xml:space="preserve">
+    <value> — списать</value>
+  </data>
+  <data name="UserProfile.ReturnDueDate" xml:space="preserve">
+    <value>Срок возврата: {0}</value>
+  </data>
+  <data name="UserProfile.Returning" xml:space="preserve">
+    <value>Возврат...</value>
+  </data>
+  <data name="UserProfile.ReturnLossSuffix" xml:space="preserve">
+    <value> — списать, компенсация обязательна</value>
+  </data>
+  <data name="UserProfile.ReturnOk" xml:space="preserve">
+    <value>Ок — вернуть в фонд (без списания)</value>
+  </data>
+  <data name="UserProfile.ReturnTitle" xml:space="preserve">
+    <value>Возврат книги</value>
+  </data>
+  <data name="UserProfile.RoomAndAvailable" xml:space="preserve">
+    <value>Комната: {0} · доступно: {1} из {2}</value>
+  </data>
+  <data name="UserProfile.StatusChanged" xml:space="preserve">
+    <value>Статус подписки изменён</value>
+  </data>
+  <data name="UserProfile.StatusChangeError" xml:space="preserve">
+    <value>Ошибка изменения статуса: {0}</value>
+  </data>
+  <data name="UserProfile.SubscriptionAlert" xml:space="preserve">
+    <value>⚠️ Профиль пользователя &lt;strong&gt;{0}&lt;/strong&gt;. Выдача новых книг заблокирована. Разблокируйте профиль, чтобы продолжить выдачу.</value>
+  </data>
+  <data name="UserProfile.Updated" xml:space="preserve">
+    <value>Пользователь «{0} {1}» обновлён</value>
+  </data>
 </root>

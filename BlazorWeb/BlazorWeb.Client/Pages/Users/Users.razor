@@ -17,16 +17,17 @@
 @inject AuthenticationStateProvider AuthProvider
 @inject IUserManagementPolicy Policy
 @inject IToastService Toast
+@inject IStringLocalizer<SharedResources> L
 
-<PageTitle>Пользователи</PageTitle>
+<PageTitle>@L["Users.Title"]</PageTitle>
 
 <PageHeader OnRefresh="RefreshAsync" IsLoading="@isLoading" />
 
-<h1>Пользователи</h1>
+<h1>@L["Users.Title"]</h1>
 
 @if (users == null)
 {
-    <p>Загрузка данных...</p>
+    <p>@L["Users.Loading"]</p>
 }
 else
 {
@@ -50,7 +51,7 @@ else
     <div class="modal-backdrop" @onclick="CloseDialog"></div>
 
     <div class="modal-dialog modal-dialog-wide" @onclick:stopPropagation="true">
-        <h3>Новый пользователь</h3>
+        <h3>@L["Users.New"]</h3>
         <EditForm Model="draft" OnValidSubmit="SaveAsync">
             <DataAnnotationsValidator />
 
@@ -64,7 +65,7 @@ else
             </div>
             <div class="mb-3">
                 <label class="form-label d-flex align-items-center">
-                    Пароль <span class="text-danger ms-1">*</span>
+                    @L["Users.Password"] <span class="text-danger ms-1">*</span>
                     <PasswordHint />
                 </label>
                 <InputText @bind-Value="draft.Password" class="form-control" type="password" />
@@ -72,7 +73,7 @@ else
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Фамилия <span class="text-danger">*</span></label>
+                    <label class="form-label">@L["MyProfile.LastName"] <span class="text-danger">*</span></label>
                     <CharCounter Current="@(draft.LastName?.Length ?? 0)" Max="@UserPolicy.MaxNameLength" />
                 </div>
                 <InputTextLive @bind-Value="draft.LastName" class="form-control" />
@@ -80,7 +81,7 @@ else
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Имя <span class="text-danger">*</span></label>
+                    <label class="form-label">@L["MyProfile.FirstName"] <span class="text-danger">*</span></label>
                     <CharCounter Current="@(draft.FirstName?.Length ?? 0)" Max="@UserPolicy.MaxNameLength" />
                 </div>
                 <InputTextLive @bind-Value="draft.FirstName" class="form-control" />
@@ -88,7 +89,7 @@ else
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Отчество</label>
+                    <label class="form-label">@L["MyProfile.MiddleName"]</label>
                     <CharCounter Current="@(draft.MiddleName?.Length ?? 0)" Max="@UserPolicy.MaxNameLength" />
                 </div>
                 <InputTextLive @bind-Value="draft.MiddleName" class="form-control" />
@@ -96,7 +97,7 @@ else
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Контактная информация <span class="text-danger">*</span></label>
+                    <label class="form-label">@L["MyProfile.ContactInfo"] <span class="text-danger">*</span></label>
                     <CharCounter Current="@(draft.ContactInfo?.Length ?? 0)" Max="@UserPolicy.MaxContactInfoLength" />
                 </div>
                 <InputTextLive @bind-Value="draft.ContactInfo" class="form-control" />
@@ -106,17 +107,17 @@ else
             @if (Policy.CanCreate(actorRole, UserRole.Librarian))
             {
                 <div class="mb-3">
-                    <label class="form-label">Роль</label>
+                    <label class="form-label">@L["Users.Role"]</label>
                     <select class="form-select" @bind="draft.Role">
-                        <option value="@UserRole.Reader">Читатель</option>
-                        <option value="@UserRole.Librarian">Библиотекарь</option>
-                        <option value="@UserRole.Admin">Администратор</option>
+                        <option value="@UserRole.Reader">@Badges.RoleName(UserRole.Reader)</option>
+                        <option value="@UserRole.Librarian">@Badges.RoleName(UserRole.Librarian)</option>
+                        <option value="@UserRole.Admin">@Badges.RoleName(UserRole.Admin)</option>
                     </select>
                 </div>
             }
 
-            <button type="submit" class="btn btn-primary">Сохранить</button>
-            <button type="button" class="btn btn-secondary ms-2" @onclick="CloseDialog">Отмена</button>
+            <button type="submit" class="btn btn-primary">@L["Common.Save"]</button>
+            <button type="button" class="btn btn-secondary ms-2" @onclick="CloseDialog">@L["Common.Cancel"]</button>
 
             @if (!string.IsNullOrWhiteSpace(dialogError))
             {
@@ -153,7 +154,7 @@ else
     {
         new()
         {
-            Title = "ФИО",
+            Title = L["Column.FullName"],
             Width = 280,
             CanFilter = false,
             Value = u => $"{u.LastName} {u.FirstName} {u.MiddleName}".Trim(),
@@ -163,7 +164,7 @@ else
         new()
         {
             Id = "role",
-            Title = "Роль",
+            Title = L["Column.Role"],
             Width = 140,
             Value = u => u.Role,
             FilterKind = FilterKind.Enum,
@@ -177,7 +178,7 @@ else
         },
         new()
         {
-            Title = "На руках",
+            Title = L["Users.ActiveLoans"],
             Width = 110,
             CanFilter = false,
             FilterKind = FilterKind.Number,
@@ -197,7 +198,7 @@ else
         },
         new()
         {
-            Title = "Email",
+            Title = L["Column.Email"],
             Width = 220,
             CanFilter = false,
             Value = u => u.Email,
@@ -206,7 +207,7 @@ else
         new()
         {
             Id = "profile",
-            Title = "Профиль",
+            Title = L["Users.Profile"],
             Width = 140,
             Value = u => u.SubscriptionStatus,
             FilterKind = FilterKind.Enum,
@@ -220,7 +221,7 @@ else
         },
         new()
         {
-            Title = "Ближайший возврат",
+            Title = L["Users.NearestReturn"],
             Width = 170,
             CanFilter = false,
             FilterKind = FilterKind.Number,
@@ -243,12 +244,12 @@ else
                 {
                     b.OpenElement(0, "span");
                     b.AddAttribute(1, "style", "color:#a30000;font-weight:600;");
-                    b.AddContent(2, $"⚠ {-days} дн. просрочено");
+                    b.AddContent(2, L["Users.DaysOverdue", -days]);
                     b.CloseElement();
                 }
                 else
                 {
-                    b.AddContent(0, $"{days} дн.");
+                    b.AddContent(0, L["Users.Days", days]);
                 }
             }
         }
@@ -275,7 +276,7 @@ else
         {
             new()
             {
-                Label = "Добавить",
+                Label = L["Common.Add"],
                 Icon = "➕",
                 MinSelection = 0,
                 ShowInContextMenu = false,
@@ -283,7 +284,7 @@ else
             },
             new()
             {
-                Label = "Профиль",
+                Label = L["Users.Profile"],
                 Icon = "📖",
                 CanExecute = s => s.Count == 1,
                 Handler = s => { Nav.NavigateTo($"/users/{s[0].Id}"); return Task.CompletedTask; }
@@ -333,7 +334,7 @@ else
         catch (Exception ex)
         {
             if (!cts.IsCancellationRequested)
-                Toast.ShowError($"Ошибка загрузки пользователей: {ex.Message}");
+                Toast.ShowError(L["Users.LoadError", ex.Message]);
         }
         finally
         {
@@ -412,7 +413,7 @@ else
                 ContactInfo = draft.ContactInfo,
                 Role = role
             });
-            Toast.ShowSuccess($"Пользователь «{draft.LastName} {draft.FirstName}» добавлен");
+            Toast.ShowSuccess(L["Users.Added", draft.LastName, draft.FirstName]);
             CloseDialog();
             await LoadAsync();
         }

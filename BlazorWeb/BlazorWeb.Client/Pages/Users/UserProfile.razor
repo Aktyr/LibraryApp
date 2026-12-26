@@ -28,17 +28,17 @@
 @inject IUserManagementPolicy Policy
 @inject IStringLocalizer<SharedResources> L
 
-<PageTitle>Профиль — @FullName</PageTitle>
+<PageTitle>@L["UserProfile.PageTitle", FullName]</PageTitle>
 
 @* ---------- Шапка ---------- *@
-<PageHeader BackUrl="@BackUrl" BackText="@(BackLink.HasReturnUrl(Nav) ? "назад" : "к списку")" OnRefresh="ReloadAsync" IsLoading="@isLoading">
+<PageHeader BackUrl="@BackUrl" BackText="@(BackLink.HasReturnUrl(Nav) ? L["Common.Back"].Value : null)" OnRefresh="ReloadAsync" IsLoading="@isLoading">
     <ChildContent>
         @if (user != null)
         {
             @if (user.IsDeleted)
             {
                 <button class="btn btn-sm btn-warning" @onclick="RestoreUserAsync" disabled="@isLoading">
-                    ♻️ Восстановить
+                    ♻️ @L["UserProfile.Restore"]
                 </button>
                 @if (CanDelete)
                 {
@@ -46,7 +46,7 @@
                         <button class="btn btn-sm btn-outline-dark"
                                 @onclick="AnonymizeUserAsync"
                                 disabled="@(isLoading || !CanAnonymizeUser)">
-                            🕵️ Анонимизировать
+                            🕵️ @L["UserProfile.Anonymize"]
                         </button>
                     </span>
                 }
@@ -55,7 +55,7 @@
             {
                 @if (CanEdit)
                 {
-                    <button class="btn btn-sm btn-outline-secondary" @onclick="OpenEditDialogAsync" disabled="@isLoading">✏️ Редактировать</button>
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="OpenEditDialogAsync" disabled="@isLoading">✏️ @L["UserProfile.Edit"]</button>
                 }
                 @if (CanDelete)
                 {
@@ -63,7 +63,7 @@
                         <button class="btn btn-sm btn-outline-danger"
                                 @onclick="DeleteUserAsync"
                                 disabled="@(isLoading || !CanDeleteUser)">
-                            🗑️ Удалить
+                            🗑️ @L["UserProfile.Delete"]
                         </button>
                     </span>
                 }
@@ -75,14 +75,14 @@
                     <button class="btn btn-sm btn-outline-primary"
                             @onclick="OpenAvailableBooksDialog"
                             disabled="@(isLoading || !CanBorrow)"
-                            title="@(CanBorrow ? "Доступные книги для выдачи" : BorrowBlockReason)">
-                        📚 Доступные книги (@availableTotal)
+                            title="@(CanBorrow ? L["UserProfile.AvailableBooksTitle"] : BorrowBlockReason)">
+                        📚 @L["UserProfile.AvailableBooks", availableTotal]
                     </button>
                 }
                 @if (returnedBorrows.Count > 0)
                 {
                     <button class="btn btn-sm btn-outline-secondary" @onclick="OpenHistoryDialog" disabled="@isLoading">
-                        🕰️ История возвратов (@returnedBorrows.Count)
+                        🕰️ @L["UserProfile.HistoryReturns", returnedBorrows.Count]
                     </button>
                 }
             }
@@ -91,8 +91,8 @@
                 <button class="btn btn-sm btn-outline-secondary"
                         @onclick="OpenAuditDialog"
                         disabled="@isLoading"
-                        title="История действий пользователя в системе">
-                    📋 Журнал действий
+                        title="@L["UserProfile.AuditTooltip"]">
+                    📋 @L["UserProfile.AuditTitle"]
                 </button>
             }
         }
@@ -101,12 +101,12 @@
 
 @if (isLoading)
 {
-    <p>Загрузка...</p>
+    <p>@L["Common.Loading"]</p>
 }
 else if (user == null)
 {
     <div class="alert alert-warning">
-        Пользователь не найден. <a href="/users">Вернуться к списку</a>
+        @L["UserProfile.NotFound"] <a href="/users">@L["UserProfile.BackToList"]</a>
     </div>
 }
 else
@@ -124,19 +124,19 @@ else
 
         @* Выпадающий список для управления статусом *@
         <div class="d-flex align-items-center gap-2">
-            <label class="form-label mb-0 small text-muted">Профиль:</label>
+            <label class="form-label mb-0 small text-muted">@L["UserProfile.Profile"]</label>
             <select class="form-select form-select-sm"
                     style="width: auto;"
                     @onchange="OnStatusChanged"
                     disabled="@(isLoading || user.IsDeleted)">
                 <option value="@SubscriptionStatus.Unconfirmed" selected="@(user.SubscriptionStatus == SubscriptionStatus.Unconfirmed)">
-                    Не подтверждён
+                    @Badges.StatusName(SubscriptionStatus.Unconfirmed)
                 </option>
                 <option value="@SubscriptionStatus.Active" selected="@(user.SubscriptionStatus == SubscriptionStatus.Active)">
-                    Активен
+                    @Badges.StatusName(SubscriptionStatus.Active)
                 </option>
                 <option value="@SubscriptionStatus.Frozen" selected="@(user.SubscriptionStatus == SubscriptionStatus.Frozen)">
-                    Заморожен
+                    @Badges.StatusName(SubscriptionStatus.Frozen)
                 </option>
             </select>
         </div>
@@ -145,23 +145,23 @@ else
     @* ---------- Мини-дашборд ---------- *@
     <div class="mb-3 d-flex gap-4 align-items-start flex-wrap">
         <div>
-            <small class="text-muted d-block">Активных выдач</small>
+            <small class="text-muted d-block">@L["MyProfile.ActiveBorrows"]</small>
             <span class="fs-5 fw-semibold" style="color:@BorrowedColor">
                 @user.ActiveBorrowedCount / @MaxBooksPerUser
             </span>
         </div>
         <div>
-            <small class="text-muted d-block">Просрочено</small>
+            <small class="text-muted d-block">@L["MyProfile.Overdue"]</small>
             <span class="fs-5 fw-semibold @(overdueCount > 0 ? "text-danger" : "")">
                 @overdueCount
             </span>
         </div>
         <div>
-            <small class="text-muted d-block">Всего за всё время</small>
+            <small class="text-muted d-block">@L["UserProfile.AllTime"]</small>
             <span class="fs-5 fw-semibold">@allBorrows.Count</span>
         </div>
         <div>
-            <small class="text-muted d-block">Штрафы</small>
+            <small class="text-muted d-block">@L["MyProfile.Penalties"]</small>
             <span class="fs-5 fw-semibold @(totalPenalty > 0 ? "text-danger" : "")">
                 @totalPenalty.ToString("0.##") ₽
             </span>
@@ -169,24 +169,23 @@ else
     </div>
 
     <div class="mb-4 small text-muted">
-        <span>Контакт:</span> <strong>@user.ContactInfo</strong>
+        <span>@L["UserProfile.Contact"]</span> <strong>@user.ContactInfo</strong>
     </div>
 
     @if (user.IsDeleted)
     {
         <div class="alert alert-danger py-2 mb-4">
-            ⚠️ Пользователь <strong>деактивирован</strong> и не может входить в систему.
+            @((MarkupString)L["UserProfile.DeletedAlert"].Value)
             @if (user.SubscriptionStatus != SubscriptionStatus.Active)
             {
-                <span> Профиль также <strong>@(user.SubscriptionStatus == SubscriptionStatus.Unconfirmed ? "не подтверждён" : "заморожен")</strong>.</span>
+                <span> @L["UserProfile.DeletedAlertProfile"] <strong>@StatusText(user.SubscriptionStatus)</strong>.</span>
             }
         </div>
     }
     else if (user.SubscriptionStatus != SubscriptionStatus.Active)
     {
         <div class="alert alert-danger py-2 mb-4">
-            ⚠️ Профиль пользователя <strong>@(user.SubscriptionStatus == SubscriptionStatus.Unconfirmed ? "не подтверждён" : "заморожен")</strong>.
-            Выдача новых книг заблокирована. Разблокируйте Профиль, чтобы продолжить выдачу.
+            @((MarkupString)L["UserProfile.SubscriptionAlert", StatusText(user.SubscriptionStatus)].Value)
         </div>
     }
     else if (!CanBorrow && availableTotal > 0)
@@ -198,10 +197,10 @@ else
 
     @* ---------- Активные выдачи ---------- *@
     <div class="mb-4">
-        <h4>Активные выдачи (@activeBorrows.Count)</h4>
+        <h4>@L["UserProfile.ActiveBorrowsTitle", activeBorrows.Count]</h4>
         @if (activeBorrows.Count == 0)
         {
-            <p class="text-muted mb-0">Нет активных выдач.</p>
+            <p class="text-muted mb-0">@L["UserProfile.ActiveBorrowsEmpty"]</p>
         }
         else
         {
@@ -210,7 +209,7 @@ else
                       PageSize="10"
                       Columns="ActiveColumns"
                       Actions="activeActions"
-                      Hint="<b>Продлить</b> — двойной клик по строке или кнопка, если не исчерпан лимит | <b>Вернуть</b> — одиночный возврат откроет осмотр с указанием состояния книги; массовый примет книги как «Ок» без осмотра"
+                      Hint="@L["UserProfile.ActiveHint"]"
                       SelectionMode="DataGridSelectionMode.Multiple"
                       OnRowDoubleClick="OnActiveRowDoubleClick" />
         }
@@ -223,13 +222,13 @@ else
     <div class="modal-backdrop" @onclick="CloseDialog"></div>
 
     <div class="modal-dialog modal-dialog-wide" @onclick:stopPropagation="true">
-        <h3>Редактирование пользователя</h3>
+        <h3>@L["UserProfile.EditDialogTitle"]</h3>
         <EditForm Model="draft" OnValidSubmit="SaveAsync">
             <DataAnnotationsValidator />
 
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Фамилия <span class="text-danger">*</span></label>
+                    <label class="form-label">@L["MyProfile.LastName"] <span class="text-danger">*</span></label>
                     <CharCounter Current="@(draft.LastName?.Length ?? 0)" Max="@UserPolicy.MaxNameLength" />
                 </div>
                 <InputTextLive @bind-Value="draft.LastName" class="form-control" />
@@ -237,7 +236,7 @@ else
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Имя <span class="text-danger">*</span></label>
+                    <label class="form-label">@L["MyProfile.FirstName"] <span class="text-danger">*</span></label>
                     <CharCounter Current="@(draft.FirstName?.Length ?? 0)" Max="@UserPolicy.MaxNameLength" />
                 </div>
                 <InputTextLive @bind-Value="draft.FirstName" class="form-control" />
@@ -245,7 +244,7 @@ else
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Отчество</label>
+                    <label class="form-label">@L["MyProfile.MiddleName"]</label>
                     <CharCounter Current="@(draft.MiddleName?.Length ?? 0)" Max="@UserPolicy.MaxNameLength" />
                 </div>
                 <InputTextLive @bind-Value="draft.MiddleName" class="form-control" />
@@ -253,15 +252,15 @@ else
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Контактная информация <span class="text-danger">*</span></label>
+                    <label class="form-label">@L["MyProfile.ContactInfo"] <span class="text-danger">*</span></label>
                     <CharCounter Current="@(draft.ContactInfo?.Length ?? 0)" Max="@UserPolicy.MaxContactInfoLength" />
                 </div>
                 <InputTextLive @bind-Value="draft.ContactInfo" class="form-control" />
                 <ValidationMessage For="() => draft.ContactInfo" class="text-danger" />
             </div>
 
-            <button type="submit" class="btn btn-primary">Сохранить</button>
-            <button type="button" class="btn btn-secondary ms-2" @onclick="CloseDialog">Отмена</button>
+            <button type="submit" class="btn btn-primary">@L["Common.Save"]</button>
+            <button type="button" class="btn btn-secondary ms-2" @onclick="CloseDialog">@L["Common.Cancel"]</button>
 
         </EditForm>
     </div>
@@ -272,10 +271,9 @@ else
 {
     <div class="modal-backdrop" @onclick="CloseBorrowDialog"></div>
     <div class="modal-dialog modal-dialog-wide" @onclick:stopPropagation="true">
-        <h3>Выдать книгу</h3>
+        <h3>@L["UserProfile.BorrowDialogTitle"]</h3>
         <p class="mb-3 text-muted small">
-            @FullName — на руках <strong>@user!.ActiveBorrowedCount / @MaxBooksPerUser</strong>,
-            после выдачи будет <strong>@(user.ActiveBorrowedCount + 1) / @MaxBooksPerUser</strong>
+            @((MarkupString)L["UserProfile.BorrowSummary", FullName, user!.ActiveBorrowedCount, MaxBooksPerUser, user.ActiveBorrowedCount + 1].Value)
         </p>
 
         <div class="card mb-3">
@@ -286,21 +284,19 @@ else
                     <div class="text-muted small">@borrowDialogBook.BookAuthor</div>
                 }
                 <div class="text-muted small mt-1">
-                    Комната: @borrowDialogBook.RoomName ·
-                    доступно: @borrowDialogBook.Available из @borrowDialogBook.Total
+                    @L["UserProfile.RoomAndAvailable", borrowDialogBook.RoomName, borrowDialogBook.Available, borrowDialogBook.Total]
                 </div>
             </div>
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Вернуть до</label>
+            <label class="form-label">@L["UserProfile.ReturnBy"]</label>
             <input type="date" class="form-control"
                    style="max-width: 200px;"
                    min="@MinBorrowDateIso" max="@MaxBorrowDateIso"
                    @bind="borrowDueDate" />
             <small class="text-muted">
-                Срок: <strong>@BorrowDaysComputed</strong> дн.
-                (от @MinBorrowDays до @MaxBorrowDays, сегодня @DateTime.Today.ToString("dd.MM.yyyy"))
+                @((MarkupString)L["UserProfile.DueTerm", BorrowDaysComputed, MinBorrowDays, MaxBorrowDays, DateTime.Today.ToString("dd.MM.yyyy")].Value)
             </small>
         </div>
 
@@ -308,9 +304,9 @@ else
             <button class="btn btn-primary"
                     disabled="@(!CanSubmitBorrow)"
                     @onclick="SubmitBorrowAsync">
-                Выдать
+                @L["UserProfile.Issue"]
             </button>
-            <button class="btn btn-secondary ms-2" @onclick="CloseBorrowDialog">Отмена</button>
+            <button class="btn btn-secondary ms-2" @onclick="CloseBorrowDialog">@L["Common.Cancel"]</button>
         </div>
     </div>
 }
@@ -320,37 +316,36 @@ else
 {
     <div class="modal-backdrop" @onclick="CloseExtend"></div>
     <div class="modal-dialog modal-dialog-wide" @onclick:stopPropagation="true">
-        <h3>Продлить выдачу</h3>
+        <h3>@L["UserProfile.ExtendTitle"]</h3>
         <p class="mb-1"><strong>@extendingBorrow.BookTitle</strong> — @extendingBorrow.RoomName</p>
-        <p class="mb-1">Текущий срок: <strong>@(extendingBorrow.Deadline?.ToLocalTime().ToString("dd.MM.yyyy") ?? "—")</strong></p>
+        <p class="mb-1">@L["UserProfile.CurrentDeadline"] <strong>@(extendingBorrow.Deadline?.ToLocalTime().ToString("dd.MM.yyyy") ?? "—")</strong></p>
         <p class="mb-3">
-            Продлено: <strong>@extendingBorrow.TotalExtendedDays</strong> из @MaxExtendDeadlineDays дн.
-            (доступно ещё <strong>@MaxAvailableExtend</strong>)
+            @((MarkupString)L["UserProfile.ExtendedSummary", extendingBorrow.TotalExtendedDays, MaxExtendDeadlineDays, MaxAvailableExtend].Value)
         </p>
         @if (MaxAvailableExtend > 0)
         {
             <div class="mb-3">
-                <label class="form-label">Дополнительно дней</label>
+                <label class="form-label">@L["UserProfile.ExtraDays"]</label>
                 <input type="number" class="form-control"
                        min="1" max="@MaxAvailableExtend"
                        style="width: 120px;"
                        @bind="extendDays" />
                 <small class="text-muted">
-                    Новый срок: @(NewDeadline?.ToLocalTime().ToString("dd.MM.yyyy") ?? "—")
+                    @L["UserProfile.NewDeadline", NewDeadline?.ToLocalTime().ToString("dd.MM.yyyy") ?? "—"]
                 </small>
             </div>
         }
         else
         {
-            <p class="text-danger">Лимит продлений исчерпан.</p>
+            <p class="text-danger">@L["UserProfile.ExtendLimitReached"]</p>
         }
         <div>
             <button class="btn btn-primary"
                     disabled="@(!CanExtend)"
                     @onclick="ExtendAsync">
-                Продлить
+                @L["UserProfile.Extend"]
             </button>
-            <button class="btn btn-secondary ms-2" @onclick="CloseExtend">Отмена</button>
+            <button class="btn btn-secondary ms-2" @onclick="CloseExtend">@L["Common.Cancel"]</button>
         </div>
     </div>
 }
@@ -360,18 +355,18 @@ else
 {
     <div class="modal-backdrop" @onclick="CloseReturnDialog"></div>
     <div class="modal-dialog modal-dialog-wide" @onclick:stopPropagation="true">
-        <h3>Возврат книги</h3>
+        <h3>@L["UserProfile.ReturnTitle"]</h3>
         <p class="mb-1"><strong>@returnDialogBorrow.BookTitle</strong> — @returnDialogBorrow.RoomName</p>
         <p class="mb-3 text-muted small">
-            Срок возврата: @(returnDialogBorrow.Deadline?.ToLocalTime().ToString("dd.MM.yyyy") ?? "—")
+            @L["UserProfile.ReturnDueDate", returnDialogBorrow.Deadline?.ToLocalTime().ToString("dd.MM.yyyy") ?? "—"]
         </p>
 
         <div class="mb-3">
-            <label class="form-label fw-bold">Состояние книги</label>
+            <label class="form-label fw-bold">@L["UserProfile.BookCondition"]</label>
             <select class="form-select"
                     value="@(returnReason?.ToString() ?? "")"
                     @onchange="OnReturnReasonChanged">
-                <option value="">Ок — вернуть в фонд (без списания)</option>
+                <option value="">@L["UserProfile.ReturnOk"]</option>
                 @foreach (var r in new[]
                 {
                     DiscardReason.Wear, DiscardReason.Damaged, DiscardReason.Loss,
@@ -379,8 +374,8 @@ else
                 })
                 {
                     var suffix = r == DiscardReason.Loss
-                        ? " — списать, компенсация обязательна"
-                        : " — списать";
+                        ? L["UserProfile.ReturnLossSuffix"]
+                        : L["UserProfile.ReturnDiscardSuffix"];
                     <option value="@r">@r.DisplayName()@suffix</option>
                 }
             </select>
@@ -391,7 +386,7 @@ else
         {
             <div class="mb-3">
                 <label class="form-label">
-                    Сумма компенсации, ₽
+                    @L["UserProfile.CompensationAmount"]
                     @if (returnReason == DiscardReason.Loss)
                     {
                         <span class="text-danger">*</span>
@@ -401,14 +396,13 @@ else
                        step="0.01" min="0" @bind="returnCompensation" />
                 <small class="text-muted">
                     @(returnReason == DiscardReason.Loss
-                        ? "При утрате необходимо указать сумму (> 0)."
-                        : "Опционально. Оставьте пустым, если компенсация не взимается.")
+                        ? L["UserProfile.LossCompensationHint"]
+                        : L["UserProfile.OptionalCompensationHint"])
                 </small>
             </div>
 
             <div class="alert alert-warning py-2 mb-3">
-                ⚠️ Книга будет списана из фонда: экземпляр в комнате уменьшится на 1.
-                Если это последний экземпляр во всех комнатах — книга помечается как «Списана».
+                @L["UserProfile.DiscardWarning"]
             </div>
         }
 
@@ -416,10 +410,10 @@ else
             <button class="btn btn-primary"
                     disabled="@(!CanSubmitReturn || returnDialogSaving)"
                     @onclick="SubmitReturnAsync">
-                @(returnDialogSaving ? "Возврат..." : "Подтвердить возврат")
+                @(returnDialogSaving ? L["UserProfile.Returning"] : L["UserProfile.ConfirmReturn"])
             </button>
             <button class="btn btn-secondary ms-2" @onclick="CloseReturnDialog" disabled="@returnDialogSaving">
-                Отмена
+                @L["Common.Cancel"]
             </button>
         </div>
     </div>
@@ -430,21 +424,20 @@ else
 {
     <div class="modal-backdrop" @onclick="ClosePayPenaltyDialog"></div>
     <div class="modal-dialog modal-dialog-wide" @onclick:stopPropagation="true">
-        <h3>Оплатить штраф</h3>
+        <h3>@L["UserProfile.PayTitle"]</h3>
         <p class="mb-1"><strong>@payingPenaltyBorrow.BookTitle</strong> — @payingPenaltyBorrow.RoomName</p>
         <p class="mb-3">
-            Читатель: <strong>@FullName</strong> ·
-            Сумма штрафа: <strong>@payingPenaltyBorrow.Penalty?.ToString("0.##") ₽</strong>
+            @((MarkupString)L["UserProfile.PaySummary", FullName, $"{payingPenaltyBorrow.Penalty?.ToString("0.##")} ₽"].Value)
         </p>
 
         <div class="alert alert-info py-2 mb-3">
-            Оплата принимается только в полном размере. Частичные оплаты не поддерживаются.
+            @L["UserProfile.PayFullOnly"]
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Примечание (необязательно)</label>
+            <label class="form-label">@L["UserProfile.PayNoteLabel"]</label>
             <textarea class="form-control" rows="2"
-                      placeholder="Номер квитанции и т.п."
+                      placeholder="@L["UserProfile.PayNotePlaceholder"]"
                       @bind="payPenaltyNotes"></textarea>
         </div>
 
@@ -457,29 +450,29 @@ else
             <button class="btn btn-success"
                     disabled="@payPenaltySaving"
                     @onclick="SubmitPayPenaltyAsync">
-                @(payPenaltySaving ? "Оплата..." : "Оплатить штраф")
+                @(payPenaltySaving ? L["UserProfile.Paying"] : L["UserProfile.PayTitle"])
             </button>
             <button class="btn btn-secondary ms-2"
                     @onclick="ClosePayPenaltyDialog"
                     disabled="@payPenaltySaving">
-                Отмена
+                @L["Common.Cancel"]
             </button>
         </div>
     </div>
 }
 @* ---------- Модалка доступных книг ---------- *@
-<ModalDialog IsVisible="@availableBooksDialogOpen" OnClose="CloseAvailableBooksDialog" Title="Доступные книги для выдачи">
+<ModalDialog IsVisible="@availableBooksDialogOpen" OnClose="CloseAvailableBooksDialog" Title="@L["UserProfile.AvailableBooksTitle"]">
     <ChildContent>
         @if (!CanBorrow && user != null)
         {
             <div class="alert alert-warning py-2 mb-3">
                 @if (user.ActiveBorrowedCount >= MaxBooksPerUser)
                 {
-                    <span>⚠️ Лимит книг на руках достигнут (@user.ActiveBorrowedCount / @MaxBooksPerUser). Верните одну из книг, чтобы выдать новую.</span>
+                    <span>⚠️ @L["UserProfile.LimitReachedAlert", user.ActiveBorrowedCount, MaxBooksPerUser]</span>
                 }
                 else if (overdueCount > 0)
                 {
-                    <span>⚠️ У пользователя есть просроченные книги. Выдача заблокирована до их возврата.</span>
+                    <span>⚠️ @L["UserProfile.OverdueAlert"]</span>
                 }
             </div>
         }
@@ -494,30 +487,30 @@ else
                   OnSearch="OnAvailableSearch"
                   ShowFilterMenu="false"
                   ShowExport="false"
-                  Hint="<b>📖 Выдать</b> — двойной клик по книге или кнопка | <b>Лимит выдачи</b> — блокируется при превышении лимита книг или наличии просрочек"
+                  Hint="@L["UserProfile.AvailableHint"]"
                   SelectionMode="DataGridSelectionMode.Single"
                   OnRowDoubleClick="OpenBorrowDialog" />
     </ChildContent>
 </ModalDialog>
 
 @* ---------- Модалка истории возвратов ---------- *@
-<ModalDialog IsVisible="@historyDialogOpen" OnClose="CloseHistoryDialog" Title="История возвратов">
+<ModalDialog IsVisible="@historyDialogOpen" OnClose="CloseHistoryDialog" Title="@L["UserProfile.HistoryReturnsTitle"]">
     <ChildContent>
         <DataGrid TItem="BorrowedBookDTO"
                   Items="returnedBorrows"
                   PageSize="10"
                   Columns="historyColumns"
                   Actions="historyActions"
-                  Hint="<b>💰 Оплатить штраф</b> — только для возвратов с неоплаченным штрафом | <b>Оплата всегда полная</b> — частичные платежи не поддерживаются"
+                  Hint="@L["UserProfile.HistoryHint"]"
                   SelectionMode="DataGridSelectionMode.Multiple" />
     </ChildContent>
     <Footer>
-        <button class="btn btn-secondary" @onclick="CloseHistoryDialog">Закрыть</button>
+        <button class="btn btn-secondary" @onclick="CloseHistoryDialog">@L["Common.Close"]</button>
     </Footer>
 </ModalDialog>
 
 @* ---------- Модалка локального аудита ---------- *@
-<ModalDialog IsVisible="@auditDialogOpen" OnClose="CloseAuditDialog" Title="Журнал действий">
+<ModalDialog IsVisible="@auditDialogOpen" OnClose="CloseAuditDialog" Title="@L["UserProfile.AuditTitle"]">
     <ChildContent>
         <DataGrid TItem="AuditLogDTO"
                   Items="auditRecords"
@@ -530,12 +523,12 @@ else
                   ShowFilterMenu="false"
                   ShowExport="false"
                   IsLoading="@auditLoading"
-                  Hint="<b>Двойной клик</b> по записи — полная информация о действии"
+                  Hint="@L["AuditReport.Hint"]"
                   SelectionMode="DataGridSelectionMode.Multiple"
                   OnRowDoubleClick="OpenAuditDetails" />
     </ChildContent>
     <Footer>
-        <button class="btn btn-secondary" @onclick="CloseAuditDialog">Закрыть</button>
+        <button class="btn btn-secondary" @onclick="CloseAuditDialog">@L["Common.Close"]</button>
     </Footer>
 </ModalDialog>
 
@@ -631,19 +624,24 @@ else
         && user.ActiveBorrowedCount < MaxBooksPerUser
         && overdueCount == 0;
 
+    private string StatusText(SubscriptionStatus status) =>
+        status == SubscriptionStatus.Unconfirmed
+            ? L["MyProfile.SubscriptionUnconfirmed"]
+            : L["MyProfile.SubscriptionFrozen"];
+
     private string BorrowBlockReason
     {
         get
         {
             if (user == null) return "";
             if (user.SubscriptionStatus == SubscriptionStatus.Unconfirmed)
-                return "Профиль не подтверждён. Выдача книг запрещена.";
+                return L["UserProfile.BorrowBlockedUnconfirmed"];
             if (user.SubscriptionStatus == SubscriptionStatus.Frozen)
-                return "Профиль заморожен. Выдача книг запрещена.";
+                return L["UserProfile.BorrowBlockedFrozen"];
             if (user.ActiveBorrowedCount >= MaxBooksPerUser)
-                return $"Лимит книг на руках достигнут ({user.ActiveBorrowedCount} / {MaxBooksPerUser}). Верните одну из книг, чтобы выдать новую.";
+                return L["UserProfile.LimitReachedAlert", user.ActiveBorrowedCount, MaxBooksPerUser];
             if (overdueCount > 0)
-                return "У пользователя есть просроченные книги. Примите возврат просроченных книг, чтобы разблокировать выдачу.";
+                return L["UserProfile.BorrowBlockedOverdue"];
             return "";
         }
     }
@@ -669,10 +667,10 @@ else
         {
             if (user == null) return "";
             if (user.ActiveBorrowedCount > 0)
-                return $"Нельзя удалить: {user.ActiveBorrowedCount} активных выдач. Сначала верните все книги.";
+                return L["MyProfile.DeleteBlockedBorrowed", user.ActiveBorrowedCount];
             if (UnpaidPenaltyCount > 0)
-                return $"Нельзя удалить: {UnpaidPenaltyCount} неоплаченных штрафов. Сначала примите оплату.";
-            return "Удалить пользователя";
+                return L["UserProfile.DeleteBlockedPenalties", UnpaidPenaltyCount];
+            return L["UserProfile.DeleteUser"];
         }
     }
 
@@ -682,10 +680,10 @@ else
         {
             if (user == null) return "";
             if (user.ActiveBorrowedCount > 0)
-                return $"Нельзя анонимизировать: {user.ActiveBorrowedCount} активных выдач.";
+                return L["UserProfile.AnonymizeBlockedActive", user.ActiveBorrowedCount];
             if (UnpaidPenaltyCount > 0)
-                return $"Нельзя анонимизировать: {UnpaidPenaltyCount} неоплаченных штрафов.";
-            return "Анонимизировать пользователя";
+                return L["UserProfile.AnonymizeBlockedPenalties", UnpaidPenaltyCount];
+            return L["UserProfile.AnonymizeUser"];
         }
     }
 
@@ -726,18 +724,19 @@ else
 
     #region Колонки
 
-    private readonly List<DataGridColumn<AvailableRoomBookDTO>> availableColumns = new()
+    private List<DataGridColumn<AvailableRoomBookDTO>>? _availableColumns;
+    private List<DataGridColumn<AvailableRoomBookDTO>> availableColumns => _availableColumns ??= new()
     {
-        new() { Title = "Книга", Value = o => o.BookTitle, Width = 300, ServerSortKey = "title" },
-        new() { Title = "Автор", Value = o => o.BookAuthor, Width = 180, ServerSortKey = "author" },
-        new() { Title = "Комната", Value = o => o.RoomName, Width = 160, ServerSortKey = "room" },
+        new() { Title = L["Column.Book"], Value = o => o.BookTitle, Width = 300, ServerSortKey = "title" },
+        new() { Title = L["Column.Author"], Value = o => o.BookAuthor, Width = 180, ServerSortKey = "author" },
+        new() { Title = L["Column.Room"], Value = o => o.RoomName, Width = 160, ServerSortKey = "room" },
         new()
         {
-            Title = "Доступно",
+            Title = L["UserProfile.Available"],
             Width = 130,
             Value = o => o.Available,
             ServerSortKey = "available",
-            Template = item => b => b.AddContent(0, $"{item.Available} из {item.Total}")
+            Template = item => b => b.AddContent(0, L["UserProfile.OfTotal", item.Available, item.Total])
         }
     };
 
@@ -755,7 +754,7 @@ else
     {
         new()
         {
-            Label = "Продлить",
+            Label = L["UserProfile.Extend"],
             Icon = "↻",
             MinSelection = 1,
             ShowInContextMenu = true,
@@ -766,7 +765,7 @@ else
         },
         new()
         {
-            Label = "Вернуть",
+            Label = L["UserProfile.Return"],
             Icon = "✓",
             MinSelection = 1,
             ShowInContextMenu = true,
@@ -781,7 +780,7 @@ else
     {
         new()
         {
-            Label = "Оплатить штраф",
+            Label = L["UserProfile.PayTitle"],
             Icon = "💰",
             MinSelection = 1,
             ShowInToolbar = true,
@@ -798,7 +797,7 @@ else
     {
         new()
         {
-            Label = "Выдать",
+            Label = L["UserProfile.Issue"],
             Icon = "📖",
             MinSelection = 1,
             ShowInToolbar = true,
@@ -840,7 +839,7 @@ else
 
             if (user == null)
             {
-                errorMessage = "Пользователь не найден.";
+                errorMessage = L["UserProfile.NotFound"];
                 allBorrows = new();
                 return;
             }
@@ -915,7 +914,7 @@ else
         catch (Exception ex)
         {
             if (cts.IsCancellationRequested) return;
-            errorMessage = $"Ошибка загрузки доступных книг: {ex.Message}";
+            errorMessage = L["UserProfile.LoadAvailableError", ex.Message];
             availableBooks = new();
             availableTotal = 0;
         }
@@ -956,12 +955,12 @@ else
         try
         {
             await UserClient.ChangeStatusAsync(Id, newStatus);
-            Toast.ShowSuccess("Статус подписки изменён");
+            Toast.ShowSuccess(L["UserProfile.StatusChanged"]);
             await LoadAsync();
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка изменения статуса: {ex.Message}");
+            Toast.ShowError(L["UserProfile.StatusChangeError", ex.Message]);
         }
         finally
         {
@@ -1086,7 +1085,7 @@ else
         catch (Exception ex)
         {
             if (cts.IsCancellationRequested) return;
-            Toast.ShowError($"Ошибка загрузки журнала действий: {ex.Message}");
+            Toast.ShowError(L["UserProfile.AuditLoadError", ex.Message]);
             auditRecords = new();
             auditTotal = 0;
         }
@@ -1120,7 +1119,7 @@ else
                 MiddleName = draft.MiddleName,
                 ContactInfo = draft.ContactInfo
             });
-            Toast.ShowSuccess($"Пользователь «{draft.LastName} {draft.FirstName}» обновлён");
+            Toast.ShowSuccess(L["UserProfile.Updated", draft.LastName, draft.FirstName]);
             CloseDialog();
             await ReloadAsync();
         }
@@ -1137,17 +1136,14 @@ else
 
         if (user.ActiveBorrowedCount > 0)
         {
-            Toast.ShowError($"Нельзя удалить: у пользователя {user.ActiveBorrowedCount} активных выдач.");
+            Toast.ShowError(L["UserProfile.DeleteBlockedActive", user.ActiveBorrowedCount]);
             return;
         }
 
         var confirmed = await Confirm.AskAsync(
-            $"Удалить пользователя «{user.LastName} {user.FirstName}»?\n" +
-            $"Email: {user.Email}\n\n" +
-            "Пользователь пропадёт из списка и не сможет входить в систему, " +
-            "но история выдач и штрафов сохранится.",
-            title: "Удаление пользователя",
-            confirmText: "Удалить",
+            L["UserProfile.DeleteConfirmMessage", $"{user.LastName} {user.FirstName}", user.Email],
+            title: L["UserProfile.DeleteConfirmTitle"],
+            confirmText: L["UserProfile.Delete"],
             requireConfirmationWord: true);
 
         if (!confirmed) return;
@@ -1155,12 +1151,12 @@ else
         try
         {
             await UserClient.DeleteUserAsync(user.Id);
-            Toast.ShowSuccess($"Пользователь «{user.LastName} {user.FirstName}» деактивирован");
+            Toast.ShowSuccess(L["UserProfile.Deleted", user.LastName, user.FirstName]);
             Nav.NavigateTo("/users");
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка деактивации: {ex.Message}");
+            Toast.ShowError(L["UserProfile.DeleteError", ex.Message]);
         }
     }
 
@@ -1168,18 +1164,18 @@ else
     {
         if (user == null) return;
         var confirmed = await Confirm.AskAsync(
-            $"Восстановить пользователя «{user.LastName} {user.FirstName}»?\nОн снова получит доступ к системе.",
-            title: "Восстановление", confirmText: "Восстановить");
+            L["UserProfile.RestoreConfirmMessage", $"{user.LastName} {user.FirstName}"],
+            title: L["UserProfile.RestoreConfirmTitle"], confirmText: L["UserProfile.Restore"]);
 
         if (!confirmed) return;
 
         try
         {
             await UserClient.RestoreUserAsync(user.Id);
-            Toast.ShowSuccess("Пользователь восстановлен");
+            Toast.ShowSuccess(L["UserProfile.Restored"]);
             await ReloadAsync();
         }
-        catch (Exception ex) { Toast.ShowError($"Ошибка: {ex.Message}"); }
+        catch (Exception ex) { Toast.ShowError(L["Common.ErrorWithMessage", ex.Message]); }
     }
 
     private async Task AnonymizeUserAsync()
@@ -1187,27 +1183,23 @@ else
         if (user == null || !CanDelete) return;
 
         var confirmed = await Confirm.AskAsync(
-            $"Анонимизировать пользователя «{user.LastName} {user.FirstName}»?\n" +
-            $"Email: {user.Email}\n\n" +
-            "Персональные данные (ФИО, email, контакт, пароль) будут необратимо затёрты. " +
-            "История выдач и штрафов сохранится для отчётности.\n\n" +
-            "Действие необратимо.",
-            title: "Анонимизация пользователя",
-            confirmText: "Анонимизировать",
+            L["UserProfile.AnonymizeConfirmMessage", $"{user.LastName} {user.FirstName}", user.Email],
+            title: L["UserProfile.AnonymizeConfirmTitle"],
+            confirmText: L["UserProfile.Anonymize"],
             requireConfirmationWord: true,
-            confirmationWord: "АНОНИМИЗИРОВАТЬ");
+            confirmationWord: L["UserProfile.AnonymizeConfirmWord"]);
 
         if (!confirmed) return;
 
         try
         {
             await UserClient.AnonymizeUserAsync(user.Id);
-            Toast.ShowSuccess($"Пользователь «{user.LastName} {user.FirstName}» анонимизирован");
+            Toast.ShowSuccess(L["UserProfile.Anonymized", user.LastName, user.FirstName]);
             Nav.NavigateTo("/users");
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка анонимизации: {ex.Message}");
+            Toast.ShowError(L["UserProfile.AnonymizeError", ex.Message]);
         }
     }
 
@@ -1244,7 +1236,7 @@ else
                 RoomBookId = borrowDialogBook.RoomBookId,
                 BorrowDays = BorrowDaysComputed
             });
-            Toast.ShowSuccess("Книга выдана");
+            Toast.ShowSuccess(L["UserProfile.BookIssued"]);
             CloseBorrowDialog();
             await LoadAsync();
             await ReloadAvailableFirstPageAsync();
@@ -1267,11 +1259,9 @@ else
             return;
         }
 
-        var msg = $"Вернуть {borrows.Count} книг(и) без осмотра?\n\n" +
-                  string.Join("\n", borrows.Select(b => $"• {b.BookTitle}")) +
-                  "\n\nКниги будут приняты как «Ок». " +
-                  "Для возврата с указанием причины списания верните книги по одной.";
-        if (!await Confirm.AskAsync(msg, title: "Массовый возврат", confirmText: "Вернуть все"))
+        var msg = L["UserProfile.BulkReturnMessage", borrows.Count,
+                      string.Join("\n", borrows.Select(b => $"• {b.BookTitle}"))];
+        if (!await Confirm.AskAsync(msg, title: L["UserProfile.BulkReturnTitle"], confirmText: L["UserProfile.BulkReturnConfirm"]))
             return;
 
         var success = 0;
@@ -1291,9 +1281,9 @@ else
         }
 
         if (errors.Count > 0)
-            Toast.ShowError($"Возвращено: {success}, ошибок: {errors.Count}.\n{string.Join("\n", errors)}");
+            Toast.ShowError(L["UserProfile.BulkReturnErrors", success, errors.Count, string.Join("\n", errors)]);
         else if (success > 0)
-            Toast.ShowSuccess($"Возвращено книг: {success}");
+            Toast.ShowSuccess(L["UserProfile.BulkReturnSuccess", success]);
 
         await LoadAsync();
         await ReloadAvailableFirstPageAsync();
@@ -1355,7 +1345,7 @@ else
                 DiscardReason = returnReason,
                 CompensationAmount = returnCompensation
             });
-            Toast.ShowSuccess("Книга возвращена");
+            Toast.ShowSuccess(L["UserProfile.BookReturned"]);
             CloseReturnDialog();
             await LoadAsync();
             await ReloadAvailableFirstPageAsync();
@@ -1399,7 +1389,7 @@ else
                 UserRoomBookId = payingPenaltyBorrow.Id,
                 Notes = payPenaltyNotes
             });
-            Toast.ShowSuccess("Штраф оплачен");
+            Toast.ShowSuccess(L["UserProfile.PenaltyPaid"]);
             ClosePayPenaltyDialog();
             await LoadAsync();
         }
@@ -1436,14 +1426,14 @@ else
                 UserRoomBookId = extendingBorrow.Id,
                 ExtraDays = extendDays
             });
-            Toast.ShowSuccess("Срок продлён");
+            Toast.ShowSuccess(L["UserProfile.DeadlineExtended"]);
             CloseExtend();
 
             await LoadAsync();
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка продления: {ex.Message}");
+            Toast.ShowError(L["UserProfile.ExtendError", ex.Message]);
         }
         await InvokeAsync(StateHasChanged);
     }
