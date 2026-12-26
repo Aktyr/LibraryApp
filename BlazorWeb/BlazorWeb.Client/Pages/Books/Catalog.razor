@@ -17,70 +17,73 @@
 </div>
 
 <div class="catalog-filters">
-    <div class="search-box">
+    <div class="filter-row">
         <input type="search"
-               class="form-control"
-               placeholder="Поиск по названию, автору, издательству..."
+               class="form-control catalog-search"
+               placeholder="Поиск по книгам..."
+               title="Поиск по названию, автору, издательству, жанру"
                @bind="request.Query"
                @bind:event="onchange"
                @bind:after="() => LoadAsync(false)" />
-    </div>
 
-    <div class="filter-group filter-group-fields">
         <input class="form-control filter-field"
                placeholder="Жанр"
                @bind="request.Genre"
                @bind:event="onchange"
                @bind:after="() => LoadAsync(false)" />
 
-        <input class="form-control filter-field"
+        <input class="form-control filter-field filter-field-publisher"
                placeholder="Издательство"
                @bind="request.Publisher"
                @bind:event="onchange"
                @bind:after="() => LoadAsync(false)" />
 
-        <input class="form-control filter-year"
-               type="number"
-               min="0"
-               inputmode="numeric"
-               placeholder="Год от"
-               @bind="request.YearFrom"
-               @bind:event="onchange"
-               @bind:after="() => LoadAsync(false)" />
-
-        <input class="form-control filter-year"
-               type="number"
-               min="0"
-               inputmode="numeric"
-               placeholder="Год до"
-               @bind="request.YearTo"
-               @bind:event="onchange"
-               @bind:after="() => LoadAsync(false)" />
+        <div class="filter-years" title="Год издания">
+            <input class="form-control filter-year"
+                   type="number"
+                   min="0"
+                   inputmode="numeric"
+                   placeholder="Год от"
+                   aria-label="Год от"
+                   @bind="request.YearFrom"
+                   @bind:event="onchange"
+                   @bind:after="() => LoadAsync(false)" />
+            <span class="filter-years-sep">—</span>
+            <input class="form-control filter-year"
+                   type="number"
+                   min="0"
+                   inputmode="numeric"
+                   placeholder="Год до"
+                   aria-label="Год до"
+                   @bind="request.YearTo"
+                   @bind:event="onchange"
+                   @bind:after="() => LoadAsync(false)" />
+        </div>
     </div>
 
-    <div class="filter-group">
-        <select class="form-select" value="@request.SortBy" @onchange="OnSortByChanged">
+    <div class="filter-row filter-row-controls">
+        <select class="form-select filter-sort" value="@request.SortBy" @onchange="OnSortByChanged" aria-label="Сортировка">
             <option value="Title">По названию</option>
             <option value="Author">По автору</option>
             <option value="Year">По году</option>
             <option value="popularity">По популярности</option>
         </select>
 
-        <select class="form-select" value="@request.SortDescending.ToString().ToLower()" @onchange="OnSortDescendingChanged">
+        <select class="form-select filter-order" value="@request.SortDescending.ToString().ToLower()" @onchange="OnSortDescendingChanged" aria-label="Направление сортировки">
             <option value="false">По возрастанию</option>
             <option value="true">По убыванию</option>
         </select>
-    </div>
 
-    @if (HasFilters)
-    {
-        <button class="btn btn-outline-secondary" @onclick="ResetFiltersAsync">Сбросить</button>
-    }
+        <div class="form-check form-switch filter-switch">
+            <input class="form-check-input" type="checkbox" id="availCheck"
+                   @bind="request.AvailableOnly" @bind:after="() => LoadAsync(false)" />
+            <label class="form-check-label" for="availCheck">Только в наличии</label>
+        </div>
 
-    <div class="form-check form-switch ms-auto">
-        <input class="form-check-input" type="checkbox" id="availCheck"
-               @bind="request.AvailableOnly" @bind:after="() => LoadAsync(false)" />
-        <label class="form-check-label" for="availCheck">Только в наличии</label>
+        @if (HasFilters)
+        {
+            <button class="btn btn-outline-secondary filter-reset" @onclick="ResetFiltersAsync">Сбросить</button>
+        }
     </div>
 </div>
 

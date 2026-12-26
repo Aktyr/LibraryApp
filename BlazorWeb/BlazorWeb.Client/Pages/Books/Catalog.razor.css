@@ -10,10 +10,9 @@
 
 .catalog-filters {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    padding: 16px;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
     background: #f8f9fa;
     border: 1px solid #e5e5e5;
     border-radius: 8px;
@@ -23,32 +22,73 @@
     z-index: 10;
 }
 
-.search-box {
-    flex: 1 1 300px;
-}
-
-.filter-group {
+.filter-row {
     display: flex;
+    align-items: center;
     gap: 8px;
-}
-
-    .filter-group select {
-        min-width: 150px;
-    }
-
-.filter-group-fields {
-    flex: 1 1 420px;
     flex-wrap: wrap;
 }
 
-.filter-field {
-    flex: 1 1 160px;
+.catalog-search {
+    flex: 1 1 180px;
     min-width: 140px;
 }
 
+.filter-field {
+    flex: 1 1 100px;
+    min-width: 90px;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+.filter-field-publisher {
+    flex-grow: 1.6;
+}
+
+.filter-years {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+}
+
+.filter-years-sep {
+    color: #6c757d;
+}
+
+.filter-years .filter-year {
+    width: 72px;
+    flex: 0 0 72px;
+    padding-left: 8px;
+    padding-right: 4px;
+    font-size: 0.875rem;
+}
+
+/* Убираем спиннеры: в узком поле год вводится с клавиатуры. */
+.filter-year::-webkit-inner-spin-button,
+.filter-year::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
 .filter-year {
-    width: 110px;
-    flex: 0 0 110px;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.filter-row-controls .form-select {
+    width: auto;
+    min-width: 150px;
+}
+
+.filter-switch {
+    margin-left: auto;
+    margin-bottom: 0;
+    white-space: nowrap;
+}
+
+.filter-reset {
+    flex: 0 0 auto;
 }
 
 .catalog-grid {
@@ -66,5 +106,19 @@
 
     .catalog-filters {
         position: static;
+    }
+
+    .filter-row-controls .form-select {
+        flex: 1 1 140px;
+    }
+
+    .filter-switch {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 576px) {
+    .catalog-search {
+        flex-basis: 100%;
     }
 }
