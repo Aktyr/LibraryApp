@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace LibApp.Application.Commands.Entities.Users;
 
 public class ReturnBookCommand(
@@ -159,5 +161,6 @@ public class ReturnBookCommand(
 
     // В тексте ответа причина идёт строчными (как часть фразы «Списана (износ)»),
     // а в бейджах/select — с заглавной. Поэтому здесь явно to lower.
-    private static string ReasonName(DiscardReason r) => r.DisplayName().ToLowerInvariant();
+    // Текст аудита и ответа API не зависит от языка интерфейса: причина — в нейтральном русском.
+    private static string ReasonName(DiscardReason r) => r.DisplayName(CultureInfo.InvariantCulture).ToLowerInvariant();
 }

@@ -1,9 +1,12 @@
-﻿namespace BlazorWeb.Client.Services;
+﻿using BlazorWeb.Client.Resources;
+using Microsoft.Extensions.Localization;
+
+namespace BlazorWeb.Client.Services;
 
 internal static class ApiErrorParser
 {
     public static async Task<ApiException> ParseAsync(
-        HttpResponseMessage resp, CancellationToken ct)
+        HttpResponseMessage resp, CancellationToken ct, IStringLocalizer<SharedResources> localizer)
     {
         var status = (int)resp.StatusCode;
         var text = await resp.Content.ReadAsStringAsync(ct);
@@ -38,8 +41,8 @@ internal static class ApiErrorParser
         // Локализованные сообщения для статусов, которые ASP.NET Core возвращает без тела
         return status switch
         {
-            401 => new ApiException(401, "Необходимо войти в систему"),
-            403 => new ApiException(403, "Недостаточно прав для выполнения этого действия"),
+            401 => new ApiException(401, localizer["Error.Unauthorized"]),
+            403 => new ApiException(403, localizer["Error.Forbidden"]),
             _ => new ApiException(status, $"HTTP {status} {resp.ReasonPhrase}")
         };
     }

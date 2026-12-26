@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AuditActionType_Anonymize" xml:space="preserve">
+    <value>Anonymization</value>
+  </data>
+  <data name="AuditActionType_ApproveBorrowRequest" xml:space="preserve">
+    <value>Approve request</value>
+  </data>
+  <data name="AuditActionType_Borrow" xml:space="preserve">
+    <value>Issue</value>
+  </data>
+  <data name="AuditActionType_Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="AuditActionType_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="AuditActionType_Discard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="AuditActionType_Login" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="AuditActionType_LoginFailed" xml:space="preserve">
+    <value>Failed login</value>
+  </data>
+  <data name="AuditActionType_Logout" xml:space="preserve">
+    <value>Log out</value>
+  </data>
+  <data name="AuditActionType_PayPenalty" xml:space="preserve">
+    <value>Penalty payment</value>
+  </data>
+  <data name="AuditActionType_PenaltyAccrued" xml:space="preserve">
+    <value>Penalty accrued</value>
+  </data>
+  <data name="AuditActionType_Register" xml:space="preserve">
+    <value>Registration</value>
+  </data>
+  <data name="AuditActionType_RejectBorrowRequest" xml:space="preserve">
+    <value>Reject request</value>
+  </data>
+  <data name="AuditActionType_Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="AuditActionType_Return" xml:space="preserve">
+    <value>Return</value>
+  </data>
+  <data name="AuditActionType_UndoDiscard" xml:space="preserve">
+    <value>Undo discard</value>
+  </data>
+  <data name="AuditActionType_Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="BorrowRequestStatus_Approved" xml:space="preserve">
+    <value>Reserved</value>
+  </data>
+  <data name="BorrowRequestStatus_Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="BorrowRequestStatus_Completed" xml:space="preserve">
+    <value>Issued</value>
+  </data>
+  <data name="BorrowRequestStatus_Expired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="BorrowRequestStatus_Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="BorrowRequestStatus_Rejected" xml:space="preserve">
+    <value>Rejected</value>
+  </data>
+  <data name="DiscardReason_Damaged" xml:space="preserve">
+    <value>Damaged</value>
+  </data>
+  <data name="DiscardReason_Loss" xml:space="preserve">
+    <value>Loss</value>
+  </data>
+  <data name="DiscardReason_Obsolete" xml:space="preserve">
+    <value>Obsolete</value>
+  </data>
+  <data name="DiscardReason_Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="DiscardReason_Wear" xml:space="preserve">
+    <value>Wear</value>
+  </data>
+  <data name="SubscriptionStatus_Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="SubscriptionStatus_Frozen" xml:space="preserve">
+    <value>Frozen</value>
+  </data>
+  <data name="SubscriptionStatus_Unconfirmed" xml:space="preserve">
+    <value>Unconfirmed</value>
+  </data>
+  <data name="UserRole_Admin" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+  <data name="UserRole_Librarian" xml:space="preserve">
+    <value>Librarian</value>
+  </data>
+  <data name="UserRole_Reader" xml:space="preserve">
+    <value>Reader</value>
+  </data>
+</root>

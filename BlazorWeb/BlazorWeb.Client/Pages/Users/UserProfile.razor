@@ -26,6 +26,7 @@
 @inject AuthenticationStateProvider AuthProvider
 @inject IToastService Toast
 @inject IUserManagementPolicy Policy
+@inject IStringLocalizer<SharedResources> L
 
 <PageTitle>Профиль — @FullName</PageTitle>
 
@@ -690,6 +691,7 @@ else
 
     private List<DataGridColumn<BorrowedBookDTO>>? _activeColumns;
     private List<DataGridColumn<BorrowedBookDTO>> ActiveColumns => _activeColumns ??= UserBorrowsColumns.CreateActive(
+        L,
         showBorrowDate: true,
         showExtendedDays: true,
         penaltyDisplay: b => b.Penalty ?? 0m,
@@ -741,7 +743,8 @@ else
 
     private List<DataGridColumn<BorrowedBookDTO>> historyColumns = new();
 
-    private readonly List<DataGridColumn<AuditLogDTO>> auditColumns = AuditLogColumns.Create(includeUser: false);
+    private List<DataGridColumn<AuditLogDTO>>? _auditColumns;
+    private List<DataGridColumn<AuditLogDTO>> auditColumns => _auditColumns ??= AuditLogColumns.Create(L, includeUser: false);
 
     #endregion
 
@@ -816,7 +819,7 @@ else
 
         settings = await SettingsService.GetAsync();
 
-        historyColumns = UserBorrowsColumns.CreateHistory();
+        historyColumns = UserBorrowsColumns.CreateHistory(L);
 
         _activeActions = null;
         _availableActions = null;

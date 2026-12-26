@@ -1,9 +1,12 @@
-﻿using BlazorWeb.Client.Services.Interfaces;
+﻿using BlazorWeb.Client.Resources;
+using BlazorWeb.Client.Services.Interfaces;
+using Microsoft.Extensions.Localization;
 
 namespace BlazorWeb.Client.Services.APIs;
 
-public class BorrowingApiClient(HttpClient http) : IBorrowingApiClient
+public class BorrowingApiClient(HttpClient http, IStringLocalizer<SharedResources> localizer) : IBorrowingApiClient
 {
+    private readonly IStringLocalizer<SharedResources> localizer = localizer;
     private const string BasePath = "/api/proxy/borrowing";
 
     public async Task<BasicCreateDeleteResponse> BorrowBookAsync(BorrowBookRequest request, CancellationToken ct = default)
@@ -30,11 +33,11 @@ public class BorrowingApiClient(HttpClient http) : IBorrowingApiClient
         return await ReadAsync(resp, ct);
     }
 
-    private static async Task<BasicCreateDeleteResponse> ReadAsync(
+    private async Task<BasicCreateDeleteResponse> ReadAsync(
         HttpResponseMessage resp, CancellationToken ct)
     {
         if (!resp.IsSuccessStatusCode)
-            throw await ApiErrorParser.ParseAsync(resp, ct);
+            throw await ApiErrorParser.ParseAsync(resp, ct, localizer);
 
         return await resp.Content.ReadFromJsonAsync<BasicCreateDeleteResponse>(ct)
                ?? new BasicCreateDeleteResponse("Error", "Empty response");

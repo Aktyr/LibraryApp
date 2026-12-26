@@ -1,6 +1,7 @@
 ﻿@using BlazorWeb.Client.Services.Interfaces
 @implements IDisposable
 @inject IToastService ToastService
+@inject IStringLocalizer<SharedResources> L
 
 <div class="toast-container-custom">
     @foreach (var msg in ToastService.Messages)
@@ -10,7 +11,7 @@
                 <div class="toast-body" style="font-size: 14px;">
                     @msg.Message
                 </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" @onclick="() => ToastService.Dismiss(msg)"></button>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" @onclick="() => ToastService.Dismiss(msg)" aria-label="@L["Common.Close"]"></button>
             </div>
         </div>
     }

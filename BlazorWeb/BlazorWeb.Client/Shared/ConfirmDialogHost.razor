@@ -1,6 +1,7 @@
 ﻿@using BlazorWeb.Client.Services.Interfaces
 @implements IDisposable
 @inject IConfirmService Confirm
+@inject IStringLocalizer<SharedResources> L
 
 @if (Confirm.IsVisible)
 {
@@ -13,7 +14,7 @@
         {
             <div class="mb-3">
                 <label class="form-label">
-                    Для подтверждения введите <code>@Confirm.CurrentWord</code>:
+                    @L["Confirm.EnterWordPrefix"] <code>@Confirm.CurrentWord</code>@L["Confirm.EnterWordSuffix"]
                 </label>
                 <input type="text"
                        class="form-control"

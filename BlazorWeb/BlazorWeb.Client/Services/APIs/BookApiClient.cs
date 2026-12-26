@@ -1,7 +1,11 @@
-﻿namespace BlazorWeb.Client.Services.APIs;
+﻿using BlazorWeb.Client.Resources;
+using Microsoft.Extensions.Localization;
 
-public class BookApiClient(HttpClient http) : IBookApiClient
+namespace BlazorWeb.Client.Services.APIs;
+
+public class BookApiClient(HttpClient http, IStringLocalizer<SharedResources> localizer) : IBookApiClient
 {
+    private readonly IStringLocalizer<SharedResources> localizer = localizer;
     private const string BasePath = "/api/proxy/books";
 
     public async Task<BookResponse> GetAllBooksAsync(CancellationToken ct = default)
@@ -17,7 +21,7 @@ public class BookApiClient(HttpClient http) : IBookApiClient
         var resp = await http.PostAsJsonAsync($"{BasePath}/batch", new { Ids = ids }, ct);
 
         if (!resp.IsSuccessStatusCode)
-            throw await ApiErrorParser.ParseAsync(resp, ct);
+            throw await ApiErrorParser.ParseAsync(resp, ct, localizer);
 
         return await resp.Content.ReadFromJsonAsync<BookResponse>(ct)
                ?? new BookResponse("Error", "Empty response", []);
@@ -44,11 +48,11 @@ public class BookApiClient(HttpClient http) : IBookApiClient
         return await ReadAsync(resp, ct);
     }
 
-    private static async Task<BasicCreateDeleteResponse> ReadAsync(
+    private async Task<BasicCreateDeleteResponse> ReadAsync(
         HttpResponseMessage resp, CancellationToken ct)
     {
         if (!resp.IsSuccessStatusCode)
-            throw await ApiErrorParser.ParseAsync(resp, ct);
+            throw await ApiErrorParser.ParseAsync(resp, ct, localizer);
 
         return await resp.Content.ReadFromJsonAsync<BasicCreateDeleteResponse>(ct)
                ?? new BasicCreateDeleteResponse("Error", "Empty response");

@@ -1,12 +1,14 @@
-﻿<div class="d-flex align-items-center mb-3 gap-2 flex-wrap">
+﻿@inject IStringLocalizer<SharedResources> L
+
+<div class="d-flex align-items-center mb-3 gap-2 flex-wrap">
     @if (!string.IsNullOrEmpty(BackUrl))
     {
-        <a href="@BackUrl" class="btn btn-sm btn-outline-secondary">← @BackText</a>
+        <a href="@BackUrl" class="btn btn-sm btn-outline-secondary">← @(BackText ?? L["Common.BackToList"])</a>
     }
 
     @if (OnRefresh.HasDelegate)
     {
-        <button class="btn btn-sm btn-outline-secondary" @onclick="OnRefresh" disabled="@IsLoading">🔄 Обновить</button>
+        <button class="btn btn-sm btn-outline-secondary" @onclick="OnRefresh" disabled="@IsLoading">🔄 @L["Common.Refresh"]</button>
     }
 
     @ChildContent
@@ -14,7 +16,8 @@
 
 @code {
     [Parameter] public string? BackUrl { get; set; }
-    [Parameter] public string BackText { get; set; } = "к списку";
+    /// <summary>Текст кнопки «назад»; null — стандартный текст из ресурсов.</summary>
+    [Parameter] public string? BackText { get; set; }
     [Parameter] public EventCallback OnRefresh { get; set; }
     [Parameter] public bool IsLoading { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; } // Для кастомных кнопок (Редактировать, Удалить)

@@ -1,7 +1,11 @@
-﻿namespace BlazorWeb.Client.Services.APIs;
+﻿using BlazorWeb.Client.Resources;
+using Microsoft.Extensions.Localization;
 
-public class UserApiClient(HttpClient http) : IUserApiClient
+namespace BlazorWeb.Client.Services.APIs;
+
+public class UserApiClient(HttpClient http, IStringLocalizer<SharedResources> localizer) : IUserApiClient
 {
+    private readonly IStringLocalizer<SharedResources> localizer = localizer;
     private const string BasePath = "/api/proxy/users";
 
     public async Task<UserResponse> GetUsersPageAsync(GetUsersRequest request, CancellationToken ct = default)
@@ -64,11 +68,11 @@ public class UserApiClient(HttpClient http) : IUserApiClient
         return await ReadAsync(resp, ct);
     }
 
-    private static async Task<BasicCreateDeleteResponse> ReadAsync(
+    private async Task<BasicCreateDeleteResponse> ReadAsync(
         HttpResponseMessage resp, CancellationToken ct)
     {
         if (!resp.IsSuccessStatusCode)
-            throw await ApiErrorParser.ParseAsync(resp, ct);
+            throw await ApiErrorParser.ParseAsync(resp, ct, localizer);
 
         return await resp.Content.ReadFromJsonAsync<BasicCreateDeleteResponse>(ct)
                ?? new BasicCreateDeleteResponse("Error", "Empty response");

@@ -1,37 +1,40 @@
-﻿namespace BlazorWeb.Client.Services;
+﻿using BlazorWeb.Client.Resources;
+using Microsoft.Extensions.Localization;
 
-public class ConfirmService : IConfirmService
+namespace BlazorWeb.Client.Services;
+
+public class ConfirmService(IStringLocalizer<SharedResources> localizer) : IConfirmService
 {
     private TaskCompletionSource<bool>? _tcs;
 
     public event Action? OnChange;
 
     public bool IsVisible => _tcs is not null && !_tcs.Task.IsCompleted;
-    public string CurrentTitle { get; private set; } = "Подтверждение";
+    public string CurrentTitle { get; private set; } = "";
     public string CurrentMessage { get; private set; } = "";
-    public string CurrentConfirmText { get; private set; } = "OK";
-    public string CurrentCancelText { get; private set; } = "Отмена";
+    public string CurrentConfirmText { get; private set; } = "";
+    public string CurrentCancelText { get; private set; } = "";
     public bool CurrentRequiresWord { get; private set; }
-    public string CurrentWord { get; private set; } = "подтвердить";
+    public string CurrentWord { get; private set; } = "";
     public string CurrentButtonClass => CurrentRequiresWord ? "danger" : "primary";
 
     public Task<bool> AskAsync(
         string message,
         string? title = null,
-        string confirmText = "OK",
-        string cancelText = "Отмена",
+        string? confirmText = null,
+        string? cancelText = null,
         bool requireConfirmationWord = false,
-        string confirmationWord = "подтвердить")
+        string? confirmationWord = null)
     {
         // Если предыдущий диалог ещё не закрыт — считаем, что пользователь отменил его.
         _tcs?.TrySetResult(false);
 
-        CurrentTitle = title ?? "Подтверждение";
+        CurrentTitle = title ?? localizer["Confirm.Title"];
         CurrentMessage = message;
-        CurrentConfirmText = confirmText;
-        CurrentCancelText = cancelText;
+        CurrentConfirmText = confirmText ?? localizer["Common.OK"];
+        CurrentCancelText = cancelText ?? localizer["Common.Cancel"];
         CurrentRequiresWord = requireConfirmationWord;
-        CurrentWord = string.IsNullOrWhiteSpace(confirmationWord) ? "подтвердить" : confirmationWord.Trim();
+        CurrentWord = string.IsNullOrWhiteSpace(confirmationWord) ? localizer["Confirm.Word"] : confirmationWord.Trim();
 
         _tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         OnChange?.Invoke();

@@ -11,7 +11,7 @@
     {
         <div class="dg-filter-wrap">
             <input class="dg-filter" type="search"
-                   placeholder="@FilterPlaceholder"
+                   placeholder="@(FilterPlaceholder ?? L["DataGrid.SearchPlaceholder"])"
                    value="@filter" @oninput="OnFilterChanged" />
 
             @if (IsLoading)
@@ -23,7 +23,7 @@
 
             @if (!string.IsNullOrEmpty(filter))
             {
-                <button class="dg-filter-clear" @onclick="ClearFilter" title="Очистить поиск">✖</button>
+                <button class="dg-filter-clear" @onclick="ClearFilter" title="@L["DataGrid.ClearSearch"]">✖</button>
             }
         </div>
     }
@@ -53,25 +53,19 @@
         @if (ShowExport)
         {
             <div class="dg-settings-wrap">
-                <button class="dg-btn dg-btn-export" @onclick="ToggleExportMenu" title="Экспорт данных">
-                    📤 Экспорт ▾
+                <button class="dg-btn dg-btn-export" @onclick="ToggleExportMenu" title="@L["DataGrid.ExportTitle"]">
+                    📤 @L["DataGrid.Export"] ▾
                 </button>
                 @if (exportMenuOpen)
                 {
                     <div class="dg-settings-popover dg-export-popover">
                         <button class="dg-btn" @onclick="ExportCsvFromMenu"
-                                title="CSV для Excel.
-                            Выгружает выделенные строки.
-                            Если ничего не выделено — выгружает все данные.
-                            Выгрузка идёт с применением фильтров и сортировки.">
-                            📤 CSV — таблица
+                                title="@L["DataGrid.ExportCsvHint"]">
+                            📤 @L["DataGrid.ExportCsv"]
                         </button>
                         <button class="dg-btn" @onclick="ExportJsonFromMenu"
-                                title="JSON для программной обработки.
-                            Выгружает выделенные строки.
-                            Если ничего не выделено — выгружает все данные.
-                            Выгрузка идёт с применением фильтров и сортировки.">
-                            📄 JSON — данные
+                                title="@L["DataGrid.ExportJsonHint"]">
+                            📄 @L["DataGrid.ExportJson"]
                         </button>
                     </div>
                 }
@@ -81,17 +75,17 @@
         @if (HasUtilityActions)
         {
             <div class="dg-settings-wrap">
-                <button class="dg-btn dg-settings-btn" @onclick="ToggleSettingsMenu" title="Настройки таблицы">
+                <button class="dg-btn dg-settings-btn" @onclick="ToggleSettingsMenu" title="@L["DataGrid.Settings"]">
                     ⚙️
                 </button>
                 @if (settingsMenuOpen)
                 {
                     <div class="dg-settings-popover">
                         <button class="dg-btn" @onclick="ResetSort" disabled="@(sortCriteria.Count == 0)">
-                            ↔️ Сбросить сортировку
+                            ↔️ @L["DataGrid.ResetSort"]
                         </button>
-                        <button class="dg-btn" @onclick="ResetColumnWidths" title="Вернуть исходные ширины колонок">
-                            ⇔ Сбросить ширины
+                        <button class="dg-btn" @onclick="ResetColumnWidths" title="@L["DataGrid.ResetColumnWidthsTitle"]">
+                            ⇔ @L["DataGrid.ResetColumnWidths"]
                         </button>
                     </div>
                 }
@@ -102,29 +96,29 @@
         @if (ShowSelectionInfo && SelectionMode != DataGridSelectionMode.None)
         {
             <span class="dg-info">
-                Выбрано: <b>@SelectedItems.Count</b> из @TotalRows
+                @L["DataGrid.Selected"]: <b>@SelectedItems.Count</b> @L["DataGrid.Of"] @TotalRows
                 <button class="dg-clear-inline"
                         @onclick="ClearSelection"
                         disabled="@(SelectedItems.Count == 0)"
-                        title="@(SelectedItems.Count == 0 ? "Нечего сбрасывать" : "Снять выделение")">
+                        title="@(SelectedItems.Count == 0 ? L["DataGrid.NothingToReset"] : L["DataGrid.ClearSelection"])">
                     ✖
                 </button>
             </span>
         }
 
         @* --- Кнопка-справка ℹ --- *@
-        @if (!string.IsNullOrEmpty(Hint))
+        @if (HasHint)
         {
             <div class="dg-help-wrap">
                 <button class="dg-help-btn" type="button"
-                        title="Подсказка по работе с таблицей"
+                        title="@L["DataGrid.HintButtonTitle"]"
                         @onclick="ToggleHint">
                     ℹ
                 </button>
                 @if (hintOpen)
                 {
                     <div class="dg-help-popover">
-                        <div class="dg-help-title">Управление таблицей</div>
+                        <div class="dg-help-title">@L["DataGrid.HintTitle"]</div>
                         <ul class="dg-help-list">
                             @foreach (var line in HintLines())
                             {
@@ -147,16 +141,16 @@
 @if (ShowFilterMenu)
 {
     <div class="dg-filter-bar">
-        <button class="dg-btn dg-add-filter" @onclick="OpenNewFilter" title="Добавить фильтр по колонке">
-            ➕ Фильтр
+        <button class="dg-btn dg-add-filter" @onclick="OpenNewFilter" title="@L["DataGrid.AddFilterTitle"]">
+            ➕ @L["DataGrid.Filter"]
         </button>
 
         @foreach (var c in filterClauses)
         {
             var chip = c;
-            <span class="dg-chip" @onclick="() => EditFilter(filterClauses.IndexOf(chip))" title="Изменить">
+            <span class="dg-chip" @onclick="() => EditFilter(filterClauses.IndexOf(chip))" title="@L["DataGrid.Edit"]">
                 @FormatChip(chip)
-                <button class="dg-chip-remove" @onclick:stopPropagation="true" @onclick="() => RemoveFilter(chip)" title="Удалить">
+                <button class="dg-chip-remove" @onclick:stopPropagation="true" @onclick="() => RemoveFilter(chip)" title="@L["DataGrid.Delete"]">
                     ✕
                 </button>
             </span>
@@ -165,7 +159,7 @@
         @if (filterClauses.Count > 0)
         {
             <button class="dg-btn dg-clear-filters" @onclick="ClearFilters">
-                Очистить всё
+                @L["DataGrid.ClearAll"]
             </button>
         }
     </div>
@@ -203,7 +197,7 @@
                     <input type="checkbox"
                            checked="@IsAllSelected"
                            @onclick="OnHeaderCheckboxClick"
-                           title="Обычный клик - текущая страница, Shift+клик - все"
+                           title="@L["DataGrid.HeaderCheckboxTitle"]"
                            disabled="@(SelectionMode == DataGridSelectionMode.None || pageItems.Count == 0)"
                            @ref="_headerCheckbox" />
                 </th>
@@ -238,7 +232,7 @@
             {
                 <tr>
                     <td colspan="@(Columns.Count + 2)" class="text-center text-muted py-4">
-                        Нет данных для отображения
+                        @L["DataGrid.NoData"]
                     </td>
                 </tr>
             }
@@ -292,8 +286,8 @@
 @if (ShowPagination)
 {
     <div class="dg-pagination">
-        <button class="dg-btn" @onclick="FirstPage" disabled="@(currentPage == 1)" title="Первая страница">«</button>
-        <button class="dg-btn" @onclick="PrevPage" disabled="@(currentPage == 1)" title="Назад">‹</button>
+        <button class="dg-btn" @onclick="FirstPage" disabled="@(currentPage == 1)" title="@L["DataGrid.FirstPage"]">«</button>
+        <button class="dg-btn" @onclick="PrevPage" disabled="@(currentPage == 1)" title="@L["DataGrid.PrevPage"]">‹</button>
 
         @foreach (var pageNum in VisiblePages())
         {
@@ -304,17 +298,17 @@
             </button>
         }
 
-        <button class="dg-btn" @onclick="NextPage" disabled="@(currentPage >= TotalPages)" title="Вперёд">›</button>
-        <button class="dg-btn" @onclick="LastPage" disabled="@(currentPage >= TotalPages)" title="Последняя страница">»</button>
+        <button class="dg-btn" @onclick="NextPage" disabled="@(currentPage >= TotalPages)" title="@L["DataGrid.NextPage"]">›</button>
+        <button class="dg-btn" @onclick="LastPage" disabled="@(currentPage >= TotalPages)" title="@L["DataGrid.LastPage"]">»</button>
 
         <span class="dg-page-info">
             @if (TotalRows == 0)
             {
-                <text>0 из 0</text>
+                <text>0 @L["DataGrid.Of"] 0</text>
             }
             else
             {
-                <text>@(((currentPage - 1) * _pageSize) + 1)–@(Math.Min(currentPage * _pageSize, TotalRows)) из @TotalRows</text>
+                <text>@(((currentPage - 1) * _pageSize) + 1)–@(Math.Min(currentPage * _pageSize, TotalRows)) @L["DataGrid.Of"] @TotalRows</text>
             }
         </span>
 
@@ -323,7 +317,7 @@
             <select class="dg-page-size" @onchange="OnPageSizeChanged">
                 @foreach (var size in PageSizeOptions)
                 {
-                    <option value="@size" selected="@(size == _pageSize)">@size / стр.</option>
+                    <option value="@size" selected="@(size == _pageSize)">@size @L["DataGrid.PerPage"]</option>
                 }
             </select>
         }
@@ -340,10 +334,10 @@
 
     <div class="dg-filter-popover">
         <div class="dg-filter-popover-title">
-            @(editingIndex >= 0 ? "Изменить фильтр" : "Новый фильтр")
+            @(editingIndex >= 0 ? L["DataGrid.EditFilter"] : L["DataGrid.NewFilter"])
         </div>
         <label class="dg-filter-row">
-            <span>Колонка</span>
+            <span>@L["DataGrid.Column"]</span>
             <select value="@editingClause.ColumnId" @onchange="OnColumnChanged">
                 @foreach (var col in FilterableColumns())
                 {
@@ -352,7 +346,7 @@
             </select>
         </label>
         <div class="dg-filter-row">
-            <span>Условие</span>
+            <span>@L["DataGrid.Condition"]</span>
             <div class="dg-operator-dropdown">
                 <button type="button" class="dg-operator-trigger" @onclick="ToggleOperatorMenu">
                     <span>@OperatorMenuLabel(editingClause.Operator)</span>
@@ -378,41 +372,40 @@
             </div>
         </div>
         @if (!IsValueless(editingClause.Operator))
-            @if (!IsValueless(editingClause.Operator))
-            {
-                <label class="dg-filter-row">
-                    <span>@(editingClause.Operator == FilterOperator.Between ? "С" : "Значение")</span>
-                    @{
-                        var enumCol = CurrentEditingColumn();
-                    }
-                    @if (enumCol is not null && enumCol.FilterKind == FilterKind.Enum && enumCol.EnumType is not null)
-                    {
-                        <select value="@editingClause.Value" @onchange="e => editingClause.Value = e.Value?.ToString()">
-                            <option value="">— Любое —</option>
-                            @foreach (var val in Enum.GetValues(enumCol.EnumType))
-                            {
-                                var enumVal = (Enum)val;
-                                <option value="@enumVal">@(enumCol.EnumLabel?.Invoke(enumVal) ?? enumVal.ToString())</option>
-                            }
-                        </select>
-                    }
-                    else
-                    {
-                        <input type="@InputType()" value="@editingClause.Value" placeholder="@InputPlaceholder()" @oninput="e => editingClause.Value = e.Value?.ToString()" />
-                    }
-                </label>
-            }
+        {
+            <label class="dg-filter-row">
+                <span>@(editingClause.Operator == FilterOperator.Between ? L["DataGrid.ValueFrom"] : L["DataGrid.Value"])</span>
+                @{
+                    var enumCol = CurrentEditingColumn();
+                }
+                @if (enumCol is not null && enumCol.FilterKind == FilterKind.Enum && enumCol.EnumType is not null)
+                {
+                    <select value="@editingClause.Value" @onchange="e => editingClause.Value = e.Value?.ToString()">
+                        <option value="">@L["DataGrid.AnyOption"]</option>
+                        @foreach (var val in Enum.GetValues(enumCol.EnumType))
+                        {
+                            var enumVal = (Enum)val;
+                            <option value="@enumVal">@(enumCol.EnumLabel?.Invoke(enumVal) ?? enumVal.ToString())</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <input type="@InputType()" value="@editingClause.Value" placeholder="@InputPlaceholder()" @oninput="e => editingClause.Value = e.Value?.ToString()" />
+                }
+            </label>
+        }
         @if (editingClause.Operator == FilterOperator.Between)
         {
             <label class="dg-filter-row">
-                <span>По</span>
+                <span>@L["DataGrid.ValueTo"]</span>
                 <input type="@InputType()" value="@editingClause.Value2" @oninput="e => editingClause.Value2 = e.Value?.ToString()" />
             </label>
         }
         <div class="dg-filter-popover-actions">
-            <button class="dg-btn" @onclick="CloseFilterMenu">Отмена</button>
+            <button class="dg-btn" @onclick="CloseFilterMenu">@L["DataGrid.Cancel"]</button>
             <button class="dg-btn dg-btn-primary" @onclick="ApplyFilter">
-                @(editingIndex >= 0 ? "Сохранить" : "Добавить")
+                @(editingIndex >= 0 ? L["DataGrid.Save"] : L["DataGrid.Add"])
             </button>
         </div>
     </div>
@@ -443,7 +436,7 @@
         @if (ShowClearSelection && SelectionMode != DataGridSelectionMode.None)
         {
             <div class="dg-menu-sep"></div>
-            <button @onclick="ClearSelection">✖ Снять выделение</button>
+            <button @onclick="ClearSelection">✖ @L["DataGrid.ClearSelection"]</button>
         }
     </div>
 }

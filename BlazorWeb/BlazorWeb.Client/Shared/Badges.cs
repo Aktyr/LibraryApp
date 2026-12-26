@@ -12,19 +12,9 @@ public static class Badges
     public static RenderFragment Role(UserRole role) => b => RenderBadge(b, RoleStyle(role));
     public static RenderFragment Status(SubscriptionStatus status) => b => RenderBadge(b, StatusStyle(status));
 
-    public static string RoleName(UserRole role) => role switch
-    {
-        UserRole.Admin => "Администратор",
-        UserRole.Librarian => "Библиотекарь",
-        _ => "Читатель"
-    };
+    public static string RoleName(UserRole role) => EnumLabels.For(role);
 
-    public static string StatusName(SubscriptionStatus status) => status switch
-    {
-        SubscriptionStatus.Active => "Активен",
-        SubscriptionStatus.Frozen => "Заморожен",
-        _ => "Не подтверждён"
-    };
+    public static string StatusName(SubscriptionStatus status) => EnumLabels.For(status);
 
     private static (string Bg, string Fg, string Text) RoleStyle(UserRole role) => role switch
     {

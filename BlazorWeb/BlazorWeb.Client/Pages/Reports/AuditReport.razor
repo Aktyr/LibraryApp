@@ -10,6 +10,7 @@
 @inject IAuditApiClient AuditClient
 @inject IToastService Toast
 @inject NavigationManager Nav
+@inject IStringLocalizer<SharedResources> L
 
 <PageTitle>Журнал аудита</PageTitle>
 
@@ -81,7 +82,8 @@ else
     private AuditActionType? actionFilter;
     private CancellationTokenSource? loadCts;
 
-    private readonly List<DataGridColumn<AuditLogDTO>> columns = AuditLogColumns.Create();
+    private List<DataGridColumn<AuditLogDTO>>? _columns;
+    private List<DataGridColumn<AuditLogDTO>> columns => _columns ??= AuditLogColumns.Create(L);
 
     // Единственный серверный фильтр периода: остальные колонки фильтруются
     // на клиенте и здесь не имеют смысла — страница отдаёт только одну страницу.

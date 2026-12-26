@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.Localization;
 using Microsoft.JSInterop;
 using System.Globalization;
 using System.Text;
@@ -12,6 +13,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
 {
     #region Параметры
     [Inject] public NavigationManager NavManager { get; set; } = default!;
+    [Inject] public IStringLocalizer<BlazorWeb.Client.Resources.SharedResources> L { get; set; } = default!;
     [Parameter, EditorRequired] public IReadOnlyList<TItem> Items { get; set; } = Array.Empty<TItem>();
     [Parameter, EditorRequired] public IReadOnlyList<DataGridColumn<TItem>> Columns { get; set; } = Array.Empty<DataGridColumn<TItem>>();
     [Parameter] public IReadOnlyList<DataGridAction<TItem>> Actions { get; set; } = Array.Empty<DataGridAction<TItem>>();
@@ -20,7 +22,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
 
     [Parameter] public bool ShowFilter { get; set; } = true;
     [Parameter] public bool NoWrap { get; set; } = true;
-    [Parameter] public string FilterPlaceholder { get; set; } = "🔍 Поиск...";
+    [Parameter] public string? FilterPlaceholder { get; set; }
     [Parameter] public Func<TItem, string, bool>? FilterPredicate { get; set; }
     [Parameter] public bool IsLoading { get; set; } = false;
 
@@ -67,16 +69,9 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     [Parameter] public bool ShowExport { get; set; } = true;
     [Parameter] public string ExportFileName { get; set; } = "export";
 
+    /// <summary>Подсказка по работе с таблицей; null — стандартный текст из ресурсов.</summary>
     [Parameter]
-    public string? Hint { get; set; } =
-        "<b>Ctrl+клик</b> по строке — добавить/убрать выделение | " +
-        "<b>Shift+клик</b> по строке — выделить диапазон | " +
-        "<b>Shift+клик</b> по чекбоксу в шапке — выделить все | " +
-        "<b>Клик по заголовку</b> — сортировка | " +
-        "<b>Двойной клик</b> по записи — открыть (если доступно) | " +
-        "<b>Правый клик</b> по записи — контекстное меню | " +
-        "<b>📤 Экспорт</b> — выпадающее меню CSV / JSON (выделенные или все) | " +
-        "<b>⚙️ Настройки</b> — сброс сортировки и ширины колонок";
+    public string? Hint { get; set; }
     [Parameter] public EventCallback<TItem> OnRowDoubleClick { get; set; }
     [Parameter] public EventCallback<TItem> OnRowClick { get; set; }
 
@@ -975,25 +970,13 @@ public partial class DataGrid<TItem> : IAsyncDisposable
 
     private string OperatorMenuLabel(FilterOperator op) => op switch
     {
-        FilterOperator.Equals => "= равно",
-        FilterOperator.NotEquals => "≠ не равно",
-        FilterOperator.Greater => "> больше",
-        FilterOperator.GreaterOrEqual => "≥ больше или равно",
-        FilterOperator.Less => "< меньше",
-        FilterOperator.LessOrEqual => "≤ меньше или равно",
-        FilterOperator.Between => "↔ между",
-        FilterOperator.IsTrue => "✓ да",
-        FilterOperator.IsFalse => "✗ нет",
-        FilterOperator.Contains => "содержит",
-        FilterOperator.NotContains => "не содержит",
-        FilterOperator.StartsWith => "начинается с",
-        FilterOperator.NotStartsWith => "не начинается с",
-        FilterOperator.EndsWith => "заканчивается на",
-        FilterOperator.NotEndsWith => "не заканчивается на",
-        FilterOperator.In => "в списке",
-        FilterOperator.NotIn => "не в списке",
-        FilterOperator.IsEmpty => "пусто",
-        FilterOperator.IsNotEmpty => "не пусто",
+        FilterOperator.Equals or FilterOperator.NotEquals or FilterOperator.Greater or
+        FilterOperator.GreaterOrEqual or FilterOperator.Less or FilterOperator.LessOrEqual or
+        FilterOperator.Between or FilterOperator.IsTrue or FilterOperator.IsFalse or
+        FilterOperator.Contains or FilterOperator.NotContains or FilterOperator.StartsWith or
+        FilterOperator.NotStartsWith or FilterOperator.EndsWith or FilterOperator.NotEndsWith or
+        FilterOperator.In or FilterOperator.NotIn or FilterOperator.IsEmpty or FilterOperator.IsNotEmpty
+            => L[$"DataGrid.Operator.{op}"],
         _ => op.ToString()
     };
 
@@ -1002,8 +985,11 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         var col = FilterableColumns().FirstOrDefault(x => x.Id == c.ColumnId);
         var title = col?.Title ?? "?";
         if (IsValueless(c.Operator)) return $"{title} {OperatorMenuLabel(c.Operator)}";
-        if (c.Operator == FilterOperator.Between) return $"{title} {OperatorMenuLabel(c.Operator)} {c.Value} и {c.Value2}";
-        var val = col?.FilterKind == FilterKind.Bool ? (c.Value == "true" ? "да" : "нет") : $"«{c.Value}»";
+        if (c.Operator == FilterOperator.Between)
+            return $"{title} {OperatorMenuLabel(c.Operator)} {c.Value} {L["DataGrid.BetweenAnd"]} {c.Value2}";
+        var val = col?.FilterKind == FilterKind.Bool
+            ? (c.Value == "true" ? L["DataGrid.Yes"] : L["DataGrid.No"])
+            : $"«{c.Value}»";
         if (col?.FilterKind is FilterKind.Number or FilterKind.Date) val = c.Value ?? "";
         return $"{title} {OperatorMenuLabel(c.Operator)} {val}";
     }
@@ -1012,10 +998,11 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     {
         var col = CurrentEditingColumn(); if (col is null) return null;
         if (col.FilterKind == FilterKind.Date) return null;
-        if (editingClause.Operator is FilterOperator.In or FilterOperator.NotIn) return "значения через запятую";
+        if (editingClause.Operator is FilterOperator.In or FilterOperator.NotIn)
+            return L["DataGrid.Placeholder.InList"];
         var sample = Items.Select(i => col.FilterText?.Invoke(i) ?? col.Value?.Invoke(i)?.ToString()).FirstOrDefault(s => !string.IsNullOrWhiteSpace(s));
-        if (!string.IsNullOrWhiteSpace(sample)) { if (sample.Length > 40) sample = sample[..40] + "…"; return $"например: {sample}"; }
-        return $"значение для «{col.Title}»";
+        if (!string.IsNullOrWhiteSpace(sample)) { if (sample.Length > 40) sample = sample[..40] + "…"; return L["DataGrid.Placeholder.Example", sample]; }
+        return L["DataGrid.Placeholder.ForColumn", col.Title];
     }
 
     private string InputType() => CurrentEditingColumn()?.FilterKind switch { FilterKind.Number => "number", FilterKind.Date => "date", _ => "text" };
@@ -1024,10 +1011,15 @@ public partial class DataGrid<TItem> : IAsyncDisposable
 
     #region Подсказка
 
+    /// <summary>Текст подсказки: переданный или стандартный из ресурсов; пустая строка скрывает кнопку.</summary>
+    private string EffectiveHint => Hint ?? L["DataGrid.DefaultHint"];
+
+    private bool HasHint => !string.IsNullOrEmpty(EffectiveHint);
+
     private string[] HintLines()
     {
-        if (string.IsNullOrWhiteSpace(Hint)) return Array.Empty<string>();
-        return Hint.Split('|', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).Where(s => s.Length > 0).ToArray();
+        if (string.IsNullOrWhiteSpace(EffectiveHint)) return Array.Empty<string>();
+        return EffectiveHint.Split('|', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).Where(s => s.Length > 0).ToArray();
     }
     #endregion
 }

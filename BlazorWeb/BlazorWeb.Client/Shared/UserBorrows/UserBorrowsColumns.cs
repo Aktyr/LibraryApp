@@ -1,5 +1,7 @@
-﻿using BlazorWeb.Components.Shared.DataGrid;
+﻿using BlazorWeb.Client.Resources;
+using BlazorWeb.Components.Shared.DataGrid;
 using LibApp.Core.DTO.Borrowing;
+using Microsoft.Extensions.Localization;
 
 namespace BlazorWeb.Client.Shared.UserBorrows;
 
@@ -12,11 +14,13 @@ namespace BlazorWeb.Client.Shared.UserBorrows;
 /// </summary>
 public static class UserBorrowsColumns
 {
+    /// <param name="localizer">Локализатор общих ресурсов UI.</param>
     /// <param name="showBorrowDate">Добавить колонку «Выдана».</param>
     /// <param name="showExtendedDays">Добавить колонку «Продлено» (только библиотекарю).</param>
     /// <param name="penaltyDisplay">Функция расчёта штрафа для отображения. null — без колонки «Штраф».</param>
     /// <param name="maxExtendDeadlineDays">Лимит продления для цветовой индикации колонки «Продлено».</param>
     public static List<DataGridColumn<BorrowedBookDTO>> CreateActive(
+        IStringLocalizer<SharedResources> localizer,
         bool showBorrowDate = false,
         bool showExtendedDays = false,
         Func<BorrowedBookDTO, decimal>? penaltyDisplay = null,
@@ -24,16 +28,16 @@ public static class UserBorrowsColumns
     {
         var columns = new List<DataGridColumn<BorrowedBookDTO>>
         {
-            new() { Title = "Книга",   Value = b => b.BookTitle, Width = showExtendedDays ? 240 : 250 },
-            new() { Title = "Автор",   Value = b => b.BookAuthor, Width = 180 },
-            new() { Title = "Комната", Value = b => b.RoomName,  Width = showBorrowDate ? 120 : 130 }
+            new() { Title = localizer["UserBorrows.Column.Book"],   Value = b => b.BookTitle, Width = showExtendedDays ? 240 : 250 },
+            new() { Title = localizer["UserBorrows.Column.Author"],   Value = b => b.BookAuthor, Width = 180 },
+            new() { Title = localizer["UserBorrows.Column.Room"], Value = b => b.RoomName,  Width = showBorrowDate ? 120 : 130 }
         };
 
         if (showBorrowDate)
         {
             columns.Add(new()
             {
-                Title = "Выдана",
+                Title = localizer["UserBorrows.Column.Borrowed"],
                 Width = 100,
                 FilterKind = FilterKind.Date,
                 Value = b => b.Borrow,
@@ -44,7 +48,7 @@ public static class UserBorrowsColumns
 
         columns.Add(new()
         {
-            Title = "Срок",
+            Title = localizer["UserBorrows.Column.Deadline"],
             Width = 150,
             FilterKind = FilterKind.Date,
             Value = b => b.Deadline,
@@ -57,7 +61,7 @@ public static class UserBorrowsColumns
                     var daysOverdue = (int)Math.Ceiling((DateTime.UtcNow - item.Deadline.Value).TotalDays);
                     b.OpenElement(0, "span");
                     b.AddAttribute(1, "style", "color:#a30000;font-weight:600;");
-                    b.AddAttribute(2, "title", $"Просрочено на {daysOverdue} дн.");
+                    b.AddAttribute(2, "title", localizer["UserBorrows.OverdueDays", daysOverdue]);
                     b.AddContent(3, $"{item.Deadline.Value.ToLocalTime():dd.MM.yyyy} ⚠");
                     b.CloseElement();
                 }
@@ -72,7 +76,7 @@ public static class UserBorrowsColumns
         {
             columns.Add(new()
             {
-                Title = "Штраф",
+                Title = localizer["UserBorrows.Column.Penalty"],
                 Width = 120,
                 FilterKind = FilterKind.Number,
                 Value = b => penaltyDisplay(b),
@@ -93,7 +97,7 @@ public static class UserBorrowsColumns
         {
             columns.Add(new()
             {
-                Title = "Продлено",
+                Title = localizer["UserBorrows.Column.Extended"],
                 Width = 130,
                 FilterKind = FilterKind.Number,
                 Value = b => b.TotalExtendedDays,
@@ -106,7 +110,7 @@ public static class UserBorrowsColumns
                               : "#555";
                     b.OpenElement(0, "span");
                     b.AddAttribute(1, "style", $"color:{color};");
-                    b.AddContent(2, $"{ext} / {maxExtendDeadlineDays} дн.");
+                    b.AddContent(2, localizer["UserBorrows.ExtendedDays", ext, maxExtendDeadlineDays]);
                     b.CloseElement();
                 }
             });
@@ -116,13 +120,14 @@ public static class UserBorrowsColumns
     }
 
     /// <summary>Колонки для истории возвратов — одинаковый набор в обоих профилях.</summary>
-    public static List<DataGridColumn<BorrowedBookDTO>> CreateHistory() => new()
+    public static List<DataGridColumn<BorrowedBookDTO>> CreateHistory(
+        IStringLocalizer<SharedResources> localizer) => new()
     {
-        new() { Title = "Книга",   Value = b => b.BookTitle, Width = 240 },
-        new() { Title = "Комната", Value = b => b.RoomName,  Width = 130 },
+        new() { Title = localizer["UserBorrows.Column.Book"],   Value = b => b.BookTitle, Width = 240 },
+        new() { Title = localizer["UserBorrows.Column.Room"], Value = b => b.RoomName,  Width = 130 },
                 new()
         {
-            Title = "Выдана",
+            Title = localizer["UserBorrows.Column.Borrowed"],
             Width = 100,
             FilterKind = FilterKind.Date,
             Value = b => b.Borrow,
@@ -131,7 +136,7 @@ public static class UserBorrowsColumns
         },
         new()
         {
-            Title = "Срок",
+            Title = localizer["UserBorrows.Column.Deadline"],
             Width = 110,
             FilterKind = FilterKind.Date,
             Value = b => b.Deadline,
@@ -140,7 +145,7 @@ public static class UserBorrowsColumns
         },
         new()
         {
-            Title = "Возвращена",
+            Title = localizer["UserBorrows.Column.Returned"],
             Width = 120,
             FilterKind = FilterKind.Date,
             Value = b => b.ReturnDate,
@@ -149,7 +154,7 @@ public static class UserBorrowsColumns
         },
         new()
         {
-            Title = "Штраф",
+            Title = localizer["UserBorrows.Column.Penalty"],
             Width = 180,
             FilterKind = FilterKind.Number,
             Value = b => b.Penalty,
@@ -164,8 +169,8 @@ public static class UserBorrowsColumns
                     b.CloseElement();
 
                     var (bg, fg, label) = item.IsPenaltyPaid
-                        ? ("#e6f7eb", "#0a7f2e", "оплачен")
-                        : ("#fde7e9", "#a30000", "не оплачен");
+                        ? ("#e6f7eb", "#0a7f2e", localizer["UserBorrows.PenaltyPaid"])
+                        : ("#fde7e9", "#a30000", localizer["UserBorrows.PenaltyUnpaid"]);
 
                     b.OpenElement(3, "span");
                     b.AddAttribute(4, "style",

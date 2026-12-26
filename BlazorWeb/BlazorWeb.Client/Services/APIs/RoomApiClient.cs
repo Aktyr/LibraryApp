@@ -1,9 +1,12 @@
-﻿using BlazorWeb.Client.Services.Interfaces;
+﻿using BlazorWeb.Client.Resources;
+using BlazorWeb.Client.Services.Interfaces;
+using Microsoft.Extensions.Localization;
 
 namespace BlazorWeb.Client.Services.APIs;
 
-public class RoomApiClient(HttpClient http) : IRoomApiClient
+public class RoomApiClient(HttpClient http, IStringLocalizer<SharedResources> localizer) : IRoomApiClient
 {
+    private readonly IStringLocalizer<SharedResources> localizer = localizer;
     private const string BasePath = "/api/proxy/rooms";
 
     public async Task<RoomResponse> GetAllRoomsAsync(CancellationToken ct = default)
@@ -48,11 +51,11 @@ public class RoomApiClient(HttpClient http) : IRoomApiClient
         return await ReadAsync(resp, ct);
     }
 
-    private static async Task<BasicCreateDeleteResponse> ReadAsync(
+    private async Task<BasicCreateDeleteResponse> ReadAsync(
         HttpResponseMessage resp, CancellationToken ct)
     {
         if (!resp.IsSuccessStatusCode)
-            throw await ApiErrorParser.ParseAsync(resp, ct);
+            throw await ApiErrorParser.ParseAsync(resp, ct, localizer);
 
         return await resp.Content.ReadFromJsonAsync<BasicCreateDeleteResponse>(ct)
                ?? new BasicCreateDeleteResponse("Error", "Empty response");

@@ -1,11 +1,12 @@
 ﻿@* Универсальная обёртка для модальных окон с заголовком и кнопкой закрытия *@
+@inject IStringLocalizer<SharedResources> L
 @if (IsVisible)
 {
     <div class="modal-backdrop" @onclick="OnClose"></div>
     <div class="modal-dialog @Class" @onclick:stopPropagation="true">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h3 class="mb-0">@Title</h3>
-            <button type="button" class="btn-close" @onclick="OnClose" aria-label="Закрыть"></button>
+            <button type="button" class="btn-close" @onclick="OnClose" aria-label="@L["Common.Close"]"></button>
         </div>
 
         @ChildContent

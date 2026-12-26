@@ -7,10 +7,10 @@ public interface IConfirmService
     Task<bool> AskAsync(
         string message,
         string? title = null,
-        string confirmText = "OK",
-        string cancelText = "Отмена",
+        string? confirmText = null,
+        string? cancelText = null,
         bool requireConfirmationWord = false,
-        string confirmationWord = "ПОДТВЕРДИТЬ");
+        string? confirmationWord = null);
 
     void Confirm();
     void Cancel();

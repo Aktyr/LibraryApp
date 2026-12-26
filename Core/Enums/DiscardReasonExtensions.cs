@@ -1,17 +1,15 @@
-﻿namespace LibApp.Core.Enums;
+﻿using System.Globalization;
+
+namespace LibApp.Core.Enums;
 
 public static class DiscardReasonExtensions
 {
     /// <summary>
     /// Человекочитаемое название причины списания — для бейджей, пунктов select
-    /// и текстов ответов API. Единственное место, где формулировки задаются.
+    /// и текстов ответов API. Культура по умолчанию — текущая UI-культура;
+    /// для аудита и API передавайте <see cref="CultureInfo.InvariantCulture"/>
+    /// (нейтральный русский), чтобы записи не зависели от языка интерфейса.
     /// </summary>
-    public static string DisplayName(this DiscardReason reason) => reason switch
-    {
-        DiscardReason.Wear => "Износ",
-        DiscardReason.Damaged => "Повреждение",
-        DiscardReason.Loss => "Утрата",
-        DiscardReason.Obsolete => "Устарела",
-        _ => "Другое"
-    };
+    public static string DisplayName(this DiscardReason reason, CultureInfo? culture = null)
+        => EnumLabels.For(reason, culture);
 }

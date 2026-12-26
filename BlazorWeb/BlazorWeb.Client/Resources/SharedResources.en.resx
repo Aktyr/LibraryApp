@@ -111,4 +111,358 @@
   <data name="Home.MyBooksLink" xml:space="preserve">
     <value>My books and penalties →</value>
   </data>
+  <data name="Common.BackToList" xml:space="preserve">
+    <value>back to list</value>
+  </data>
+  <data name="Common.Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common.OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Confirm.Title" xml:space="preserve">
+    <value>Confirmation</value>
+  </data>
+  <data name="Confirm.Word" xml:space="preserve">
+    <value>confirm</value>
+  </data>
+  <data name="Confirm.EnterWordPrefix" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Confirm.EnterWordSuffix" xml:space="preserve">
+    <value>to confirm:</value>
+  </data>
+  <data name="PasswordHint.AriaLabel" xml:space="preserve">
+    <value>Password requirements</value>
+  </data>
+  <data name="PasswordHint.Title" xml:space="preserve">
+    <value>Password requirements:</value>
+  </data>
+  <data name="PasswordHint.MinLength" xml:space="preserve">
+    <value>At least {0} characters</value>
+  </data>
+  <data name="PasswordHint.Uppercase" xml:space="preserve">
+    <value>At least one uppercase letter</value>
+  </data>
+  <data name="PasswordHint.Lowercase" xml:space="preserve">
+    <value>At least one lowercase letter</value>
+  </data>
+  <data name="PasswordHint.Digit" xml:space="preserve">
+    <value>At least one digit</value>
+  </data>
+  <data name="PasswordHint.Special" xml:space="preserve">
+    <value>At least one special character</value>
+  </data>
+  <data name="Audit.Column.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Audit.Column.User" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="Audit.Column.Action" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="Audit.Column.Entity" xml:space="preserve">
+    <value>Entity</value>
+  </data>
+  <data name="Audit.Column.EntityId" xml:space="preserve">
+    <value>Entity ID</value>
+  </data>
+  <data name="Audit.Column.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Audit.Details.Title" xml:space="preserve">
+    <value>Audit entry</value>
+  </data>
+  <data name="Audit.Details.Who" xml:space="preserve">
+    <value>Who</value>
+  </data>
+  <data name="Audit.Details.Time" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="Audit.Details.What" xml:space="preserve">
+    <value>What</value>
+  </data>
+  <data name="Audit.Details.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="UserBorrows.Column.Book" xml:space="preserve">
+    <value>Book</value>
+  </data>
+  <data name="UserBorrows.Column.Author" xml:space="preserve">
+    <value>Author</value>
+  </data>
+  <data name="UserBorrows.Column.Room" xml:space="preserve">
+    <value>Room</value>
+  </data>
+  <data name="UserBorrows.Column.Borrowed" xml:space="preserve">
+    <value>Issued</value>
+  </data>
+  <data name="UserBorrows.Column.Deadline" xml:space="preserve">
+    <value>Due date</value>
+  </data>
+  <data name="UserBorrows.Column.Penalty" xml:space="preserve">
+    <value>Penalty</value>
+  </data>
+  <data name="UserBorrows.Column.Extended" xml:space="preserve">
+    <value>Extended</value>
+  </data>
+  <data name="UserBorrows.Column.Returned" xml:space="preserve">
+    <value>Returned</value>
+  </data>
+  <data name="UserBorrows.OverdueDays" xml:space="preserve">
+    <value>Overdue by {0} days</value>
+  </data>
+  <data name="UserBorrows.ExtendedDays" xml:space="preserve">
+    <value>{0} / {1} days</value>
+  </data>
+  <data name="UserBorrows.PenaltyPaid" xml:space="preserve">
+    <value>paid</value>
+  </data>
+  <data name="UserBorrows.PenaltyUnpaid" xml:space="preserve">
+    <value>unpaid</value>
+  </data>
+  <data name="DataGrid.SearchPlaceholder" xml:space="preserve">
+    <value>🔍 Search...</value>
+  </data>
+  <data name="DataGrid.ClearSearch" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
+  <data name="DataGrid.Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="DataGrid.ExportTitle" xml:space="preserve">
+    <value>Export data</value>
+  </data>
+  <data name="DataGrid.ExportCsv" xml:space="preserve">
+    <value>CSV — table</value>
+  </data>
+  <data name="DataGrid.ExportJson" xml:space="preserve">
+    <value>JSON — data</value>
+  </data>
+  <data name="DataGrid.ExportCsvHint" xml:space="preserve">
+    <value>CSV for Excel.
+Exports selected rows.
+If nothing is selected — exports all data.
+Filters and sorting are applied.</value>
+  </data>
+  <data name="DataGrid.ExportJsonHint" xml:space="preserve">
+    <value>JSON for programmatic processing.
+Exports selected rows.
+If nothing is selected — exports all data.
+Filters and sorting are applied.</value>
+  </data>
+  <data name="DataGrid.Settings" xml:space="preserve">
+    <value>Table settings</value>
+  </data>
+  <data name="DataGrid.ResetSort" xml:space="preserve">
+    <value>Reset sorting</value>
+  </data>
+  <data name="DataGrid.ResetColumnWidths" xml:space="preserve">
+    <value>Reset widths</value>
+  </data>
+  <data name="DataGrid.ResetColumnWidthsTitle" xml:space="preserve">
+    <value>Restore default column widths</value>
+  </data>
+  <data name="DataGrid.Selected" xml:space="preserve">
+    <value>Selected</value>
+  </data>
+  <data name="DataGrid.Of" xml:space="preserve">
+    <value>of</value>
+  </data>
+  <data name="DataGrid.PerPage" xml:space="preserve">
+    <value>/ page</value>
+  </data>
+  <data name="DataGrid.NothingToReset" xml:space="preserve">
+    <value>Nothing to reset</value>
+  </data>
+  <data name="DataGrid.ClearSelection" xml:space="preserve">
+    <value>Clear selection</value>
+  </data>
+  <data name="DataGrid.HintButtonTitle" xml:space="preserve">
+    <value>Table help</value>
+  </data>
+  <data name="DataGrid.HintTitle" xml:space="preserve">
+    <value>Table controls</value>
+  </data>
+  <data name="DataGrid.DefaultHint" xml:space="preserve">
+    <value>&lt;b&gt;Ctrl+click&lt;/b&gt; a row — add/remove selection | &lt;b&gt;Shift+click&lt;/b&gt; a row — select a range | &lt;b&gt;Shift+click&lt;/b&gt; the header checkbox — select all | &lt;b&gt;Click a header&lt;/b&gt; — sort | &lt;b&gt;Double-click&lt;/b&gt; a row — open (if available) | &lt;b&gt;Right-click&lt;/b&gt; a row — context menu | &lt;b&gt;📤 Export&lt;/b&gt; — CSV / JSON menu (selected or all) | &lt;b&gt;⚙️ Settings&lt;/b&gt; — reset sorting and column widths</value>
+  </data>
+  <data name="DataGrid.AddFilterTitle" xml:space="preserve">
+    <value>Add column filter</value>
+  </data>
+  <data name="DataGrid.Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="DataGrid.Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="DataGrid.Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DataGrid.ClearAll" xml:space="preserve">
+    <value>Clear all</value>
+  </data>
+  <data name="DataGrid.NoData" xml:space="preserve">
+    <value>No data to display</value>
+  </data>
+  <data name="DataGrid.HeaderCheckboxTitle" xml:space="preserve">
+    <value>Click — current page, Shift+click — all</value>
+  </data>
+  <data name="DataGrid.FirstPage" xml:space="preserve">
+    <value>First page</value>
+  </data>
+  <data name="DataGrid.PrevPage" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="DataGrid.NextPage" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="DataGrid.LastPage" xml:space="preserve">
+    <value>Last page</value>
+  </data>
+  <data name="DataGrid.EditFilter" xml:space="preserve">
+    <value>Edit filter</value>
+  </data>
+  <data name="DataGrid.NewFilter" xml:space="preserve">
+    <value>New filter</value>
+  </data>
+  <data name="DataGrid.Column" xml:space="preserve">
+    <value>Column</value>
+  </data>
+  <data name="DataGrid.Condition" xml:space="preserve">
+    <value>Condition</value>
+  </data>
+  <data name="DataGrid.ValueFrom" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="DataGrid.Value" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="DataGrid.AnyOption" xml:space="preserve">
+    <value>— Any —</value>
+  </data>
+  <data name="DataGrid.ValueTo" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="DataGrid.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="DataGrid.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="DataGrid.Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="DataGrid.BetweenAnd" xml:space="preserve">
+    <value>and</value>
+  </data>
+  <data name="DataGrid.Yes" xml:space="preserve">
+    <value>yes</value>
+  </data>
+  <data name="DataGrid.No" xml:space="preserve">
+    <value>no</value>
+  </data>
+  <data name="DataGrid.Placeholder.InList" xml:space="preserve">
+    <value>comma-separated values</value>
+  </data>
+  <data name="DataGrid.Placeholder.Example" xml:space="preserve">
+    <value>e.g. {0}</value>
+  </data>
+  <data name="DataGrid.Placeholder.ForColumn" xml:space="preserve">
+    <value>value for “{0}”</value>
+  </data>
+  <data name="DataGrid.Operator.Equals" xml:space="preserve">
+    <value>= equals</value>
+  </data>
+  <data name="DataGrid.Operator.NotEquals" xml:space="preserve">
+    <value>≠ not equal</value>
+  </data>
+  <data name="DataGrid.Operator.Greater" xml:space="preserve">
+    <value>&gt; greater</value>
+  </data>
+  <data name="DataGrid.Operator.GreaterOrEqual" xml:space="preserve">
+    <value>≥ greater or equal</value>
+  </data>
+  <data name="DataGrid.Operator.Less" xml:space="preserve">
+    <value>&lt; less</value>
+  </data>
+  <data name="DataGrid.Operator.LessOrEqual" xml:space="preserve">
+    <value>≤ less or equal</value>
+  </data>
+  <data name="DataGrid.Operator.Between" xml:space="preserve">
+    <value>↔ between</value>
+  </data>
+  <data name="DataGrid.Operator.IsTrue" xml:space="preserve">
+    <value>✓ yes</value>
+  </data>
+  <data name="DataGrid.Operator.IsFalse" xml:space="preserve">
+    <value>✗ no</value>
+  </data>
+  <data name="DataGrid.Operator.Contains" xml:space="preserve">
+    <value>contains</value>
+  </data>
+  <data name="DataGrid.Operator.NotContains" xml:space="preserve">
+    <value>does not contain</value>
+  </data>
+  <data name="DataGrid.Operator.StartsWith" xml:space="preserve">
+    <value>starts with</value>
+  </data>
+  <data name="DataGrid.Operator.NotStartsWith" xml:space="preserve">
+    <value>does not start with</value>
+  </data>
+  <data name="DataGrid.Operator.EndsWith" xml:space="preserve">
+    <value>ends with</value>
+  </data>
+  <data name="DataGrid.Operator.NotEndsWith" xml:space="preserve">
+    <value>does not end with</value>
+  </data>
+  <data name="DataGrid.Operator.In" xml:space="preserve">
+    <value>in list</value>
+  </data>
+  <data name="DataGrid.Operator.NotIn" xml:space="preserve">
+    <value>not in list</value>
+  </data>
+  <data name="DataGrid.Operator.IsEmpty" xml:space="preserve">
+    <value>is empty</value>
+  </data>
+  <data name="DataGrid.Operator.IsNotEmpty" xml:space="preserve">
+    <value>is not empty</value>
+  </data>
+  <data name="BookCard.CoverLoadFailed" xml:space="preserve">
+    <value>Failed to load cover</value>
+  </data>
+  <data name="BookCard.NoCover" xml:space="preserve">
+    <value>No cover</value>
+  </data>
+  <data name="BookCard.OutOfStock" xml:space="preserve">
+    <value>Out of stock</value>
+  </data>
+  <data name="BookCard.Available" xml:space="preserve">
+    <value>Available: {0}</value>
+  </data>
+  <data name="BookCard.AllIssued" xml:space="preserve">
+    <value>None available</value>
+  </data>
+  <data name="BookCard.ReturnBy" xml:space="preserve">
+    <value>Return by:</value>
+  </data>
+  <data name="BookCard.Penalty" xml:space="preserve">
+    <value>Penalty: {0} ₽</value>
+  </data>
+  <data name="BookCard.DeadlineNotSet" xml:space="preserve">
+    <value>not set</value>
+  </data>
+  <data name="Error.Unauthorized" xml:space="preserve">
+    <value>Please sign in</value>
+  </data>
+  <data name="Error.Forbidden" xml:space="preserve">
+    <value>You don't have permission to perform this action</value>
+  </data>
 </root>

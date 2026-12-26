@@ -111,4 +111,358 @@
   <data name="Home.MyBooksLink" xml:space="preserve">
     <value>Мои книги и задолженности →</value>
   </data>
+  <data name="Common.BackToList" xml:space="preserve">
+    <value>к списку</value>
+  </data>
+  <data name="Common.Refresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="Common.OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Confirm.Title" xml:space="preserve">
+    <value>Подтверждение</value>
+  </data>
+  <data name="Confirm.Word" xml:space="preserve">
+    <value>подтвердить</value>
+  </data>
+  <data name="Confirm.EnterWordPrefix" xml:space="preserve">
+    <value>Для подтверждения введите</value>
+  </data>
+  <data name="Confirm.EnterWordSuffix" xml:space="preserve">
+    <value>:</value>
+  </data>
+  <data name="PasswordHint.AriaLabel" xml:space="preserve">
+    <value>Требования к паролю</value>
+  </data>
+  <data name="PasswordHint.Title" xml:space="preserve">
+    <value>Требования к паролю:</value>
+  </data>
+  <data name="PasswordHint.MinLength" xml:space="preserve">
+    <value>Не менее {0} символов</value>
+  </data>
+  <data name="PasswordHint.Uppercase" xml:space="preserve">
+    <value>Хотя бы одна заглавная буква</value>
+  </data>
+  <data name="PasswordHint.Lowercase" xml:space="preserve">
+    <value>Хотя бы одна строчная буква</value>
+  </data>
+  <data name="PasswordHint.Digit" xml:space="preserve">
+    <value>Хотя бы одна цифра</value>
+  </data>
+  <data name="PasswordHint.Special" xml:space="preserve">
+    <value>Хотя бы один спецсимвол</value>
+  </data>
+  <data name="Audit.Column.Date" xml:space="preserve">
+    <value>Дата</value>
+  </data>
+  <data name="Audit.Column.User" xml:space="preserve">
+    <value>Пользователь</value>
+  </data>
+  <data name="Audit.Column.Action" xml:space="preserve">
+    <value>Действие</value>
+  </data>
+  <data name="Audit.Column.Entity" xml:space="preserve">
+    <value>Сущность</value>
+  </data>
+  <data name="Audit.Column.EntityId" xml:space="preserve">
+    <value>ID сущности</value>
+  </data>
+  <data name="Audit.Column.Details" xml:space="preserve">
+    <value>Детали</value>
+  </data>
+  <data name="Audit.Details.Title" xml:space="preserve">
+    <value>Запись аудита</value>
+  </data>
+  <data name="Audit.Details.Who" xml:space="preserve">
+    <value>Кто</value>
+  </data>
+  <data name="Audit.Details.Time" xml:space="preserve">
+    <value>Время</value>
+  </data>
+  <data name="Audit.Details.What" xml:space="preserve">
+    <value>Что</value>
+  </data>
+  <data name="Audit.Details.Open" xml:space="preserve">
+    <value>Открыть</value>
+  </data>
+  <data name="UserBorrows.Column.Book" xml:space="preserve">
+    <value>Книга</value>
+  </data>
+  <data name="UserBorrows.Column.Author" xml:space="preserve">
+    <value>Автор</value>
+  </data>
+  <data name="UserBorrows.Column.Room" xml:space="preserve">
+    <value>Комната</value>
+  </data>
+  <data name="UserBorrows.Column.Borrowed" xml:space="preserve">
+    <value>Выдана</value>
+  </data>
+  <data name="UserBorrows.Column.Deadline" xml:space="preserve">
+    <value>Срок</value>
+  </data>
+  <data name="UserBorrows.Column.Penalty" xml:space="preserve">
+    <value>Штраф</value>
+  </data>
+  <data name="UserBorrows.Column.Extended" xml:space="preserve">
+    <value>Продлено</value>
+  </data>
+  <data name="UserBorrows.Column.Returned" xml:space="preserve">
+    <value>Возвращена</value>
+  </data>
+  <data name="UserBorrows.OverdueDays" xml:space="preserve">
+    <value>Просрочено на {0} дн.</value>
+  </data>
+  <data name="UserBorrows.ExtendedDays" xml:space="preserve">
+    <value>{0} / {1} дн.</value>
+  </data>
+  <data name="UserBorrows.PenaltyPaid" xml:space="preserve">
+    <value>оплачен</value>
+  </data>
+  <data name="UserBorrows.PenaltyUnpaid" xml:space="preserve">
+    <value>не оплачен</value>
+  </data>
+  <data name="DataGrid.SearchPlaceholder" xml:space="preserve">
+    <value>🔍 Поиск...</value>
+  </data>
+  <data name="DataGrid.ClearSearch" xml:space="preserve">
+    <value>Очистить поиск</value>
+  </data>
+  <data name="DataGrid.Export" xml:space="preserve">
+    <value>Экспорт</value>
+  </data>
+  <data name="DataGrid.ExportTitle" xml:space="preserve">
+    <value>Экспорт данных</value>
+  </data>
+  <data name="DataGrid.ExportCsv" xml:space="preserve">
+    <value>CSV — таблица</value>
+  </data>
+  <data name="DataGrid.ExportJson" xml:space="preserve">
+    <value>JSON — данные</value>
+  </data>
+  <data name="DataGrid.ExportCsvHint" xml:space="preserve">
+    <value>CSV для Excel.
+Выгружает выделенные строки.
+Если ничего не выделено — выгружает все данные.
+Выгрузка идёт с применением фильтров и сортировки.</value>
+  </data>
+  <data name="DataGrid.ExportJsonHint" xml:space="preserve">
+    <value>JSON для программной обработки.
+Выгружает выделенные строки.
+Если ничего не выделено — выгружает все данные.
+Выгрузка идёт с применением фильтров и сортировки.</value>
+  </data>
+  <data name="DataGrid.Settings" xml:space="preserve">
+    <value>Настройки таблицы</value>
+  </data>
+  <data name="DataGrid.ResetSort" xml:space="preserve">
+    <value>Сбросить сортировку</value>
+  </data>
+  <data name="DataGrid.ResetColumnWidths" xml:space="preserve">
+    <value>Сбросить ширины</value>
+  </data>
+  <data name="DataGrid.ResetColumnWidthsTitle" xml:space="preserve">
+    <value>Вернуть исходные ширины колонок</value>
+  </data>
+  <data name="DataGrid.Selected" xml:space="preserve">
+    <value>Выбрано</value>
+  </data>
+  <data name="DataGrid.Of" xml:space="preserve">
+    <value>из</value>
+  </data>
+  <data name="DataGrid.PerPage" xml:space="preserve">
+    <value>/ стр.</value>
+  </data>
+  <data name="DataGrid.NothingToReset" xml:space="preserve">
+    <value>Нечего сбрасывать</value>
+  </data>
+  <data name="DataGrid.ClearSelection" xml:space="preserve">
+    <value>Снять выделение</value>
+  </data>
+  <data name="DataGrid.HintButtonTitle" xml:space="preserve">
+    <value>Подсказка по работе с таблицей</value>
+  </data>
+  <data name="DataGrid.HintTitle" xml:space="preserve">
+    <value>Управление таблицей</value>
+  </data>
+  <data name="DataGrid.DefaultHint" xml:space="preserve">
+    <value>&lt;b&gt;Ctrl+клик&lt;/b&gt; по строке — добавить/убрать выделение | &lt;b&gt;Shift+клик&lt;/b&gt; по строке — выделить диапазон | &lt;b&gt;Shift+клик&lt;/b&gt; по чекбоксу в шапке — выделить все | &lt;b&gt;Клик по заголовку&lt;/b&gt; — сортировка | &lt;b&gt;Двойной клик&lt;/b&gt; по записи — открыть (если доступно) | &lt;b&gt;Правый клик&lt;/b&gt; по записи — контекстное меню | &lt;b&gt;📤 Экспорт&lt;/b&gt; — выпадающее меню CSV / JSON (выделенные или все) | &lt;b&gt;⚙️ Настройки&lt;/b&gt; — сброс сортировки и ширины колонок</value>
+  </data>
+  <data name="DataGrid.AddFilterTitle" xml:space="preserve">
+    <value>Добавить фильтр по колонке</value>
+  </data>
+  <data name="DataGrid.Filter" xml:space="preserve">
+    <value>Фильтр</value>
+  </data>
+  <data name="DataGrid.Edit" xml:space="preserve">
+    <value>Изменить</value>
+  </data>
+  <data name="DataGrid.Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="DataGrid.ClearAll" xml:space="preserve">
+    <value>Очистить всё</value>
+  </data>
+  <data name="DataGrid.NoData" xml:space="preserve">
+    <value>Нет данных для отображения</value>
+  </data>
+  <data name="DataGrid.HeaderCheckboxTitle" xml:space="preserve">
+    <value>Обычный клик - текущая страница, Shift+клик - все</value>
+  </data>
+  <data name="DataGrid.FirstPage" xml:space="preserve">
+    <value>Первая страница</value>
+  </data>
+  <data name="DataGrid.PrevPage" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="DataGrid.NextPage" xml:space="preserve">
+    <value>Вперёд</value>
+  </data>
+  <data name="DataGrid.LastPage" xml:space="preserve">
+    <value>Последняя страница</value>
+  </data>
+  <data name="DataGrid.EditFilter" xml:space="preserve">
+    <value>Изменить фильтр</value>
+  </data>
+  <data name="DataGrid.NewFilter" xml:space="preserve">
+    <value>Новый фильтр</value>
+  </data>
+  <data name="DataGrid.Column" xml:space="preserve">
+    <value>Колонка</value>
+  </data>
+  <data name="DataGrid.Condition" xml:space="preserve">
+    <value>Условие</value>
+  </data>
+  <data name="DataGrid.ValueFrom" xml:space="preserve">
+    <value>С</value>
+  </data>
+  <data name="DataGrid.Value" xml:space="preserve">
+    <value>Значение</value>
+  </data>
+  <data name="DataGrid.AnyOption" xml:space="preserve">
+    <value>— Любое —</value>
+  </data>
+  <data name="DataGrid.ValueTo" xml:space="preserve">
+    <value>По</value>
+  </data>
+  <data name="DataGrid.Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="DataGrid.Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="DataGrid.Add" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="DataGrid.BetweenAnd" xml:space="preserve">
+    <value>и</value>
+  </data>
+  <data name="DataGrid.Yes" xml:space="preserve">
+    <value>да</value>
+  </data>
+  <data name="DataGrid.No" xml:space="preserve">
+    <value>нет</value>
+  </data>
+  <data name="DataGrid.Placeholder.InList" xml:space="preserve">
+    <value>значения через запятую</value>
+  </data>
+  <data name="DataGrid.Placeholder.Example" xml:space="preserve">
+    <value>например: {0}</value>
+  </data>
+  <data name="DataGrid.Placeholder.ForColumn" xml:space="preserve">
+    <value>значение для «{0}»</value>
+  </data>
+  <data name="DataGrid.Operator.Equals" xml:space="preserve">
+    <value>= равно</value>
+  </data>
+  <data name="DataGrid.Operator.NotEquals" xml:space="preserve">
+    <value>≠ не равно</value>
+  </data>
+  <data name="DataGrid.Operator.Greater" xml:space="preserve">
+    <value>&gt; больше</value>
+  </data>
+  <data name="DataGrid.Operator.GreaterOrEqual" xml:space="preserve">
+    <value>≥ больше или равно</value>
+  </data>
+  <data name="DataGrid.Operator.Less" xml:space="preserve">
+    <value>&lt; меньше</value>
+  </data>
+  <data name="DataGrid.Operator.LessOrEqual" xml:space="preserve">
+    <value>≤ меньше или равно</value>
+  </data>
+  <data name="DataGrid.Operator.Between" xml:space="preserve">
+    <value>↔ между</value>
+  </data>
+  <data name="DataGrid.Operator.IsTrue" xml:space="preserve">
+    <value>✓ да</value>
+  </data>
+  <data name="DataGrid.Operator.IsFalse" xml:space="preserve">
+    <value>✗ нет</value>
+  </data>
+  <data name="DataGrid.Operator.Contains" xml:space="preserve">
+    <value>содержит</value>
+  </data>
+  <data name="DataGrid.Operator.NotContains" xml:space="preserve">
+    <value>не содержит</value>
+  </data>
+  <data name="DataGrid.Operator.StartsWith" xml:space="preserve">
+    <value>начинается с</value>
+  </data>
+  <data name="DataGrid.Operator.NotStartsWith" xml:space="preserve">
+    <value>не начинается с</value>
+  </data>
+  <data name="DataGrid.Operator.EndsWith" xml:space="preserve">
+    <value>заканчивается на</value>
+  </data>
+  <data name="DataGrid.Operator.NotEndsWith" xml:space="preserve">
+    <value>не заканчивается на</value>
+  </data>
+  <data name="DataGrid.Operator.In" xml:space="preserve">
+    <value>в списке</value>
+  </data>
+  <data name="DataGrid.Operator.NotIn" xml:space="preserve">
+    <value>не в списке</value>
+  </data>
+  <data name="DataGrid.Operator.IsEmpty" xml:space="preserve">
+    <value>пусто</value>
+  </data>
+  <data name="DataGrid.Operator.IsNotEmpty" xml:space="preserve">
+    <value>не пусто</value>
+  </data>
+  <data name="BookCard.CoverLoadFailed" xml:space="preserve">
+    <value>Не удалось загрузить обложку</value>
+  </data>
+  <data name="BookCard.NoCover" xml:space="preserve">
+    <value>Нет обложки</value>
+  </data>
+  <data name="BookCard.OutOfStock" xml:space="preserve">
+    <value>Нет в наличии</value>
+  </data>
+  <data name="BookCard.Available" xml:space="preserve">
+    <value>В наличии: {0}</value>
+  </data>
+  <data name="BookCard.AllIssued" xml:space="preserve">
+    <value>Все выданы</value>
+  </data>
+  <data name="BookCard.ReturnBy" xml:space="preserve">
+    <value>Вернуть до:</value>
+  </data>
+  <data name="BookCard.Penalty" xml:space="preserve">
+    <value>Штраф: {0} ₽</value>
+  </data>
+  <data name="BookCard.DeadlineNotSet" xml:space="preserve">
+    <value>не задан</value>
+  </data>
+  <data name="Error.Unauthorized" xml:space="preserve">
+    <value>Необходимо войти в систему</value>
+  </data>
+  <data name="Error.Forbidden" xml:space="preserve">
+    <value>Недостаточно прав для выполнения этого действия</value>
+  </data>
 </root>

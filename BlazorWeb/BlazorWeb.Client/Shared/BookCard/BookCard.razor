@@ -1,5 +1,6 @@
 ﻿@using LibApp.Core.DTO.Borrowing
 @using LibApp.Core.DTO.Entities
+@inject IStringLocalizer<SharedResources> L
 
 @* Карточка книги для витрины каталога (Ozon-style). Только отображение, действия — в модалке. *@
 <div class="book-card" @onclick="() => OnClick.InvokeAsync(Book)">
@@ -7,16 +8,16 @@
         @if (!string.IsNullOrWhiteSpace(Book.MainCoverUrl))
         {
             @* Заглушка под картинкой: если обложка не загрузится, img удалится по onerror и покажется текст. *@
-            <div class="cover-fallback">Не удалось загрузить обложку</div>
+            <div class="cover-fallback">@L["BookCard.CoverLoadFailed"]</div>
             <img src="@Book.MainCoverUrl" alt="@Book.Title" loading="lazy" onerror="this.remove()" />
         }
         else
         {
-            <div class="cover-placeholder">Нет обложки</div>
+            <div class="cover-placeholder">@L["BookCard.NoCover"]</div>
         }
         @if (Borrow is null && !IsAvailable)
         {
-            <div class="cover-overlay">Нет в наличии</div>
+            <div class="cover-overlay">@L["BookCard.OutOfStock"]</div>
         }
     </div>
     <div class="book-info">
@@ -32,11 +33,11 @@
             <div class="book-stock">
                 @if (IsAvailable)
                 {
-                    <span class="stock-badge stock-available">В наличии: @TotalAvailable</span>
+                    <span class="stock-badge stock-available">@L["BookCard.Available", TotalAvailable]</span>
                 }
                 else
                 {
-                    <span class="stock-badge stock-empty">Все выданы</span>
+                    <span class="stock-badge stock-empty">@L["BookCard.AllIssued"]</span>
                 }
             </div>
         }
@@ -44,11 +45,11 @@
         {
             <div class="book-borrow">
                 <div class="borrow-deadline @(IsOverdue ? "is-overdue" : "")">
-                    Вернуть до: <strong>@DeadlineText</strong>
+                    @L["BookCard.ReturnBy"] <strong>@DeadlineText</strong>
                 </div>
                 @if (Borrow.Penalty is > 0)
                 {
-                    <div class="borrow-penalty">Штраф: @Borrow.Penalty.Value.ToString("0.##") ₽</div>
+                    <div class="borrow-penalty">@L["BookCard.Penalty", Borrow.Penalty.Value.ToString("0.##")]</div>
                 }
             </div>
         }
@@ -72,7 +73,7 @@
     private bool IsAvailable => TotalAvailable > 0;
 
     private string DeadlineText =>
-        Borrow?.Deadline?.ToLocalTime().ToString("dd.MM.yyyy") ?? "не задан";
+        Borrow?.Deadline?.ToLocalTime().ToString("dd.MM.yyyy") ?? L["BookCard.DeadlineNotSet"];
 
     private bool IsOverdue =>
         Borrow is { ReturnDate: null, Deadline: { } deadline }

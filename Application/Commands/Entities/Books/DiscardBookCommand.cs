@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace LibApp.Application.Commands.Entities.Books;
 
 /// <summary>
@@ -85,7 +87,7 @@ public class DiscardBookCommand(
 
         var details = new StringBuilder();
         details.Append($"Списано {request.Amount} экз. «{book.Title}». ");
-        details.Append($"Причина: {request.DiscardReason.DisplayName()}");
+        details.Append($"Причина: {request.DiscardReason.DisplayName(CultureInfo.InvariantCulture)}");
 
         var approvedBy = request.ApprovedBy ?? currentUser.FullName;
         if (!string.IsNullOrWhiteSpace(approvedBy))
@@ -101,7 +103,7 @@ public class DiscardBookCommand(
             details.ToString());
 
         var response = ResponseFactory.Success(
-            $"Списано {request.Amount} экз. книги '{book.Title}'. Причина: {request.DiscardReason.DisplayName()}");
+            $"Списано {request.Amount} экз. книги '{book.Title}'. Причина: {request.DiscardReason.DisplayName(CultureInfo.InvariantCulture)}");
 
         return (response, audit);
     }

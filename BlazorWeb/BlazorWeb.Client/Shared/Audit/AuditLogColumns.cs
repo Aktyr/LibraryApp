@@ -1,7 +1,9 @@
+using BlazorWeb.Client.Resources;
 using BlazorWeb.Components.Shared.DataGrid;
 using LibApp.Core.DTO.Entities;
 using LibApp.Core.Enums;
 using LibApp.Core.Policies;
+using Microsoft.Extensions.Localization;
 
 namespace BlazorWeb.Client.Shared.Audit;
 
@@ -11,17 +13,20 @@ namespace BlazorWeb.Client.Shared.Audit;
 /// </summary>
 public static class AuditLogColumns
 {
+    /// <param name="localizer">Локализатор общих ресурсов UI.</param>
     /// <param name="includeUser">
     /// Показывать колонку «Пользователь». В локальном аудите все записи принадлежат
     /// одному пользователю, поэтому колонка не нужна.
     /// </param>
-    public static List<DataGridColumn<AuditLogDTO>> Create(bool includeUser = true)
+    public static List<DataGridColumn<AuditLogDTO>> Create(
+        IStringLocalizer<SharedResources> localizer,
+        bool includeUser = true)
     {
         var columns = new List<DataGridColumn<AuditLogDTO>>
         {
             new()
             {
-                Title = "Дата",
+                Title = localizer["Audit.Column.Date"],
                 Width = 170,
                 FilterKind = FilterKind.Date,
                 CanFilter = false,
@@ -37,7 +42,7 @@ public static class AuditLogColumns
         {
             columns.Add(new DataGridColumn<AuditLogDTO>
             {
-                Title = "Пользователь",
+                Title = localizer["Audit.Column.User"],
                 Width = 220,
                 CanFilter = false,
                 Value = l => l.UserName,
@@ -50,12 +55,13 @@ public static class AuditLogColumns
         {
             new DataGridColumn<AuditLogDTO>
             {
-                Title = "Действие",
+                Title = localizer["Audit.Column.Action"],
                 Width = 140,
                 CanFilter = false,
                 Value = l => l.ActionType,
                 FilterKind = FilterKind.Enum,
                 EnumType = typeof(AuditActionType),
+                EnumLabel = v => ((AuditActionType)v).DisplayName(),
                 FilterText = l => l.ActionType.DisplayName(),
                 ServerSortKey = "action",
                 Template = item => b =>
@@ -70,7 +76,7 @@ public static class AuditLogColumns
             },
             new DataGridColumn<AuditLogDTO>
             {
-                Title = "Сущность",
+                Title = localizer["Audit.Column.Entity"],
                 Width = 130,
                 CanFilter = false,
                 Value = l => l.EntityType,
@@ -78,7 +84,7 @@ public static class AuditLogColumns
             },
             new DataGridColumn<AuditLogDTO>
             {
-                Title = "ID сущности",
+                Title = localizer["Audit.Column.EntityId"],
                 Width = 130,
                 Sortable = false,
                 CanFilter = false,
@@ -90,7 +96,7 @@ public static class AuditLogColumns
             },
             new DataGridColumn<AuditLogDTO>
             {
-                Title = "Детали",
+                Title = localizer["Audit.Column.Details"],
                 Width = 500,
                 Sortable = false,
                 CanFilter = false,

@@ -2,20 +2,21 @@
 @using LibApp.Core.Enums
 @using LibApp.Core.Policies
 @inject NavigationManager Nav
+@inject IStringLocalizer<SharedResources> L
 
 @* Полная информация о записи журнала аудита. Общая для журнала и локального аудита профиля. *@
-<ModalDialog IsVisible="@(Record != null)" OnClose="OnClose" Title="Запись аудита">
+<ModalDialog IsVisible="@(Record != null)" OnClose="OnClose" Title="@L["Audit.Details.Title"]">
     <ChildContent>
         @if (Record is { } record)
         {
             <div class="mb-3 pb-3 border-bottom">
-                <h5 class="text-muted mb-2">Кто</h5>
+                <h5 class="text-muted mb-2">@L["Audit.Details.Who"]</h5>
                 <p class="mb-1">
-                    <strong>Время:</strong>
+                    <strong>@L["Audit.Details.Time"]:</strong>
                     @record.Timestamp.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")
                 </p>
                 <p class="mb-1">
-                    <strong>Пользователь:</strong>
+                    <strong>@L["Audit.Column.User"]:</strong>
                     @record.UserName
                 </p>
                 @if (record.UserId.HasValue)
@@ -25,9 +26,9 @@
             </div>
 
             <div class="mb-3 pb-3 border-bottom">
-                <h5 class="text-muted mb-2">Что</h5>
+                <h5 class="text-muted mb-2">@L["Audit.Details.What"]</h5>
                 <p class="mb-1">
-                    <strong>Действие:</strong>
+                    <strong>@L["Audit.Column.Action"]:</strong>
                     @{
                         var (bg, fg) = AuditActionStyle.Get(record.ActionType);
                     }
@@ -36,13 +37,13 @@
                     </span>
                 </p>
                 <p class="mb-0">
-                    <strong>Сущность:</strong>
+                    <strong>@L["Audit.Column.Entity"]:</strong>
                     @record.EntityType
                     @if (record.EntityId.HasValue)
                     {
                         @if (GetEntityLink(record) is string link)
                         {
-                            <a href="@link" class="ms-2 small" title="Открыть">
+                            <a href="@link" class="ms-2 small" title="@L["Audit.Details.Open"]">
                                 @record.EntityId.Value.ToString("N")[..8] →
                             </a>
                         }
@@ -57,7 +58,7 @@
             </div>
 
             <div>
-                <h5 class="text-muted mb-2">Детали</h5>
+                <h5 class="text-muted mb-2">@L["Audit.Column.Details"]</h5>
                 @if (string.IsNullOrWhiteSpace(record.Details))
                 {
                     <p class="text-muted mb-0">—</p>
@@ -75,7 +76,7 @@
         }
     </ChildContent>
     <Footer>
-        <button class="btn btn-secondary" @onclick="OnClose">Закрыть</button>
+        <button class="btn btn-secondary" @onclick="OnClose">@L["Common.Close"]</button>
     </Footer>
 </ModalDialog>
 
