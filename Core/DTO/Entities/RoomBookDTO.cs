@@ -9,5 +9,12 @@ public record RoomBookDTO(Guid Id,
 {
     public RoomBookDTO() : this(default, default, default, default, default, default) { }
 
+    /// <summary>
+    /// Название комнаты. Заполняется только там, где комната загружена вместе
+    /// с экземпляром (профиль книги); в списках может оставаться пустым.
+    /// Нужно, чтобы профиль книги не запрашивал все комнаты отдельно.
+    /// </summary>
+    public string RoomName { get; init; } = "";
+
     public int AvailableCount => BookCount - BorrowedCount - ReservedCount;
 }

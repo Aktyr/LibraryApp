@@ -3,8 +3,6 @@
 [TestFixture]
 public class GetBookQueryTests
 {
-    private static IConverter<Book, BookDTO> Converter => new BookDTOConverter();
-
     [Test]
     public async Task Execute_GetExistingBook_ReturnsBookResponse()
     {
@@ -23,7 +21,7 @@ public class GetBookQueryTests
         await bookRepo.AddRangeAsync(books.AsEnumerable(), CancellationToken.None);
 
         var targetBook = books[3];
-        var getBookQuery = new GetBookCommand(unitOfWork, Converter);
+        var getBookQuery = new GetBookCommand(unitOfWork);
         var getBookRequest = new GetBookRequest { Id = targetBook.Id };
 
         // Act
@@ -58,7 +56,7 @@ public class GetBookQueryTests
                                    .AsEnumerable());
 
         var nonExistingId = new Id(Guid.NewGuid());
-        var getBookQuery = new GetBookCommand(unitOfWork, Converter);
+        var getBookQuery = new GetBookCommand(unitOfWork);
         var getBookRequest = new GetBookRequest { Id = nonExistingId };
 
         // Act & Assert
@@ -72,11 +70,58 @@ public class GetBookQueryTests
         // Arrange
         var unitOfWork = new FakeUnitOfWork();
         var bookRepo = (FakeRepository<Book>)unitOfWork.GetRepository<Book>();
-        var getBookQuery = new GetBookCommand(unitOfWork, Converter);
+        var getBookQuery = new GetBookCommand(unitOfWork);
         var getBookRequest = new GetBookRequest { Id = new Id(Guid.NewGuid()) };
 
         // Act & Assert
         await Assert.ThrowsAsync<BookNotFoundException>(async () =>
             await getBookQuery.Execute(getBookRequest, CancellationToken.None));
+    }
+
+    [Test]
+    public async Task Execute_ReturnsRoomNameAndAvailabilityWithTheBook()
+    {
+        // Arrange
+        var unitOfWork = new FakeUnitOfWork();
+        var bookRepo = (FakeRepository<Book>)unitOfWork.GetRepository<Book>();
+
+        var book = new Book
+        {
+            Id = new Id(Guid.NewGuid()),
+            Title = "Книга",
+            Author = "Автор",
+            Year = 2020,
+            Publisher = "Издательство",
+            Genre = "Жанр",
+            RoomBook = [],
+            Images = []
+        };
+        var room = new Room { Id = new Id(Guid.NewGuid()), Name = "Читальный зал", RoomBooks = [] };
+        book.RoomBook.Add(new RoomBook
+        {
+            Id = new Id(Guid.NewGuid()),
+            RoomId = room.Id,
+            Room = room,
+            BookId = book.Id,
+            Book = book,
+            BookCount = 3,
+            BorrowedCount = 1,
+            ReservedCount = 1
+        });
+
+        await bookRepo.AddRangeAsync([book], CancellationToken.None);
+        var getBookQuery = new GetBookCommand(unitOfWork);
+
+        // Act
+        var result = await getBookQuery.Execute(
+            new GetBookRequest { Id = book.Id }, CancellationToken.None);
+
+        // Assert
+        var copy = result!.Book[0].RoomBook.Single();
+        Assert.Multiple(() =>
+        {
+            Assert.That(copy.RoomName, Is.EqualTo("Читальный зал"));
+            Assert.That(copy.AvailableCount, Is.EqualTo(1));
+        });
     }
 }

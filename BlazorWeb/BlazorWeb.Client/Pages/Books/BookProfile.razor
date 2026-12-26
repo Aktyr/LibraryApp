@@ -7,7 +7,6 @@
 @using Microsoft.AspNetCore.Authorization
 @inject IBookApiClient BookClient
 @inject IUserApiClient UserClient
-@inject IRoomApiClient RoomClient
 @inject IBorrowRequestApiClient BorrowRequestClient
 @inject AuthenticationStateProvider AuthProvider
 @inject NavigationManager Nav
@@ -232,7 +231,7 @@ else
             }
 
             await LoadUserContextAsync();
-            await BuildAvailableOptionsAsync();
+            BuildAvailableOptions();
         }
         catch (Exception ex)
         {
@@ -264,27 +263,21 @@ else
         hasPendingRequest = pendingResp.Data.Length > 0;
     }
 
-    private async Task BuildAvailableOptionsAsync()
+    private void BuildAvailableOptions()
     {
+        // Название комнаты приходит вместе с книгой (GetBookCommand), отдельный
+        // запрос всех комнат профилю книги больше не нужен.
         availableOptions = (book!.RoomBook ?? [])
             .Where(rb => rb.AvailableCount > 0)
             .Select(rb => new RoomBookOption(
                 RoomBookId: rb.Id,
                 RoomId: rb.RoomId,
-                RoomName: "—", // заполним ниже именами комнат
+                RoomName: string.IsNullOrWhiteSpace(rb.RoomName) ? "—" : rb.RoomName,
                 Available: rb.AvailableCount,
                 Total: rb.BookCount))
             .ToList();
 
         if (availableOptions.Count == 0) return;
-
-        // Один запрос за именами комнат. Ключ — RoomId, чтобы подставить в options.
-        var roomsResp = await RoomClient.GetAllRoomsAsync();
-        var roomNames = roomsResp.Room.ToDictionary(r => r.Id, r => r.Name);
-
-        availableOptions = availableOptions
-            .Select(o => o with { RoomName = roomNames.TryGetValue(o.RoomId, out var n) ? n : "—" })
-            .ToList();
 
         // Если комната одна — предвыбираем её; если несколько — пользователь выберет.
         if (availableOptions.Count == 1)
