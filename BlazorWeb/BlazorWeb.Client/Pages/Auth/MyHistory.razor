@@ -30,16 +30,54 @@ else if (readBooks.Count == 0)
 }
 else
 {
-    <div class="catalog-grid">
-        @foreach (var book in readBooks)
-        {
-            <BookCard Book="book" OnClick="OpenBookDetails" />
-        }
+    <div class="history-search">
+        <input type="search"
+               class="form-control"
+               placeholder="Поиск по названию, автору, издательству, жанру..."
+               aria-label="Поиск по истории прочитанного"
+               @bind="query"
+               @bind:event="oninput" />
     </div>
+    @if (FilteredBooks.Count == 0)
+    {
+        <div class="alert alert-info mt-4">
+            <p class="mb-0">Книги по запросу «@query» не найдены.</p>
+        </div>
+    }
+    else
+    {
+        <div class="catalog-grid">
+            @foreach (var book in FilteredBooks)
+            {
+                <BookCard Book="book" OnClick="OpenBookDetails" />
+            }
+        </div>
+    }
 }
 @code {
     private bool isLoading = true;
     private List<BookDTO> readBooks = new();
+    private string query = "";
+
+    // История читается целиком (это один пользователь), поэтому поиск идёт по загруженным книгам.
+    private List<BookDTO> FilteredBooks
+    {
+        get
+        {
+            var term = query.Trim();
+            if (term.Length == 0) return readBooks;
+
+            return readBooks.Where(b =>
+                Contains(b.Title, term)
+                || Contains(b.Author, term)
+                || Contains(b.Publisher, term)
+                || Contains(b.Genre, term)).ToList();
+        }
+    }
+
+    private static bool Contains(string? value, string term) =>
+        value?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
+
     protected override async Task OnInitializedAsync()
     {
         await LoadAsync();
@@ -77,6 +115,11 @@ else
     }
 }
 <style>
+    .history-search {
+        max-width: 520px;
+        margin-top: 16px;
+    }
+
     .catalog-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
