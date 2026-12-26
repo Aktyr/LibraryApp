@@ -1,3 +1,5 @@
+using LibApp.Core.Policies;
+
 namespace LibApp.Application.Validation.Borrowing;
 
 public class BorrowingValidatorAsync : IValidator
@@ -10,35 +12,44 @@ public class BorrowingValidatorAsync : IValidator
     /// </summary>
     public async Task<ValidationResponse> ValidateBorrowAsync(User user, RoomBook roomBook, int borrowDays, CancellationToken cancellationToken = default)
     {
-        var errors = new List<string>();
+        var policyErrors = new List<PolicyError>();
 
         if (user == null)
-            errors.Add("Пользователь не найден");
+        {
+            policyErrors.Add(new PolicyError(PolicyErrorCode.UserNotFound));
+        }
         else
         {
             if (user.SubscriptionStatus != SubscriptionStatus.Active)
             {
-                var statusName = user.SubscriptionStatus == SubscriptionStatus.Unconfirmed
-                    ? "не подтверждён" : "заморожен";
-                errors.Add($"Профиль пользователя {statusName}. Выдача книг запрещена.");
+                policyErrors.Add(new PolicyError(PolicyErrorCode.UserSubscriptionNotActive));
             }
 
             var activeBooksCount = user.RoomBooks?.Count(urb => !urb.IsReturned) ?? 0;
             if (activeBooksCount >= _settings.MaxBooksPerUser)
-                errors.Add($"Пользователь уже взял максимальное количество книг ({_settings.MaxBooksPerUser})");
+            {
+                policyErrors.Add(new PolicyError(PolicyErrorCode.MaxBooksPerUserReached, _settings.MaxBooksPerUser));
+            }
 
             var overdueBooks = user.RoomBooks?.Where(urb => !urb.IsReturned && urb.Deadline < DateTime.UtcNow) ?? Enumerable.Empty<UserRoomBook>();
             if (overdueBooks.Any())
-                errors.Add("У пользователя есть просроченные книги");
+            {
+                policyErrors.Add(new PolicyError(PolicyErrorCode.UserHasOverdueBooks));
+            }
         }
 
         if (roomBook == null)
-            errors.Add("Книга не найдена");
+        {
+            policyErrors.Add(new PolicyError(PolicyErrorCode.RoomBookNotFound));
+        }
         else if (roomBook.AvailableCount <= 0)
-            errors.Add("Нет доступных экземпляров книги");
+        {
+            policyErrors.Add(new PolicyError(PolicyErrorCode.NoAvailableCopies));
+        }
 
-        var policyErrors = BorrowingPolicy.ValidateBorrow(borrowDays, _settings.MinBorrowDays, _settings.MaxBorrowDays);
-        errors.AddRange(PolicyErrorFormatter.FormatAll(policyErrors));
+        policyErrors.AddRange(BorrowingPolicy.ValidateBorrow(borrowDays, _settings.MinBorrowDays, _settings.MaxBorrowDays));
+
+        var errors = PolicyErrorFormatter.FormatAll(policyErrors);
 
         await Task.CompletedTask;
         return new ValidationResponse(!errors.Any(), errors) { PolicyErrors = policyErrors };
@@ -46,19 +57,23 @@ public class BorrowingValidatorAsync : IValidator
 
     public async Task<ValidationResponse> ValidateExtendAsync(UserRoomBook userRoomBook, int extraDays, CancellationToken cancellationToken = default)
     {
-        var errors = new List<string>();
         var policyErrors = new List<PolicyError>();
 
         if (userRoomBook == null)
-            errors.Add("Запись о выдаче не найдена");
+        {
+            policyErrors.Add(new PolicyError(PolicyErrorCode.UserRoomBookNotFound));
+        }
         else if (userRoomBook.IsReturned)
-            errors.Add("Нельзя продлить уже возвращенную книгу");
+        {
+            policyErrors.Add(new PolicyError(PolicyErrorCode.UserRoomBookAlreadyReturned));
+        }
         else
         {
             policyErrors.AddRange(BorrowingPolicy.ValidateExtend(
                 userRoomBook.TotalExtendedDays, extraDays, _settings.MaxExtendDeadlineDays));
-            errors.AddRange(PolicyErrorFormatter.FormatAll(policyErrors));
         }
+
+        var errors = PolicyErrorFormatter.FormatAll(policyErrors);
 
         await Task.CompletedTask;
         return new ValidationResponse(!errors.Any(), errors) { PolicyErrors = policyErrors };
@@ -66,14 +81,20 @@ public class BorrowingValidatorAsync : IValidator
 
     public async Task<ValidationResponse> ValidateReturnAsync(UserRoomBook userRoomBook, CancellationToken cancellationToken = default)
     {
-        var errors = new List<string>();
+        var policyErrors = new List<PolicyError>();
 
         if (userRoomBook == null)
-            errors.Add("Запись о выдаче не найдена");
+        {
+            policyErrors.Add(new PolicyError(PolicyErrorCode.UserRoomBookNotFound));
+        }
         else if (userRoomBook.IsReturned)
-            errors.Add("Книга уже возвращена");
+        {
+            policyErrors.Add(new PolicyError(PolicyErrorCode.UserRoomBookAlreadyReturned));
+        }
+
+        var errors = PolicyErrorFormatter.FormatAll(policyErrors);
 
         await Task.CompletedTask;
-        return new ValidationResponse(!errors.Any(), errors);
+        return new ValidationResponse(!errors.Any(), errors) { PolicyErrors = policyErrors };
     }
 }

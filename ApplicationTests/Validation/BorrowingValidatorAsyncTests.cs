@@ -1,8 +1,12 @@
+using LibApp.Core.Policies;
+
 namespace LibApp.ApplicationTests.Validation;
 
 [TestFixture]
 public class BorrowingValidatorAsyncTests
 {
+    private static IEnumerable<PolicyErrorCode> ErrorCodes(ValidationResponse response)
+        => response.PolicyErrors.Select(e => e.Code);
     private static BorrowingValidatorAsync CreateValidator(BorrowingSettings? settings = null)
     {
         var optionsMock = new Mock<IOptionsSnapshot<BorrowingSettings>>();
@@ -20,11 +24,7 @@ public class BorrowingValidatorAsyncTests
         var result = await validator.ValidateExtendAsync(null!, 7);
 
         // Assert
-        Assert.Multiple(() =>
-        {
-            Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Запись о выдаче не найдена"));
-        });
+        Assert.Multiple(() => { Assert.That(result.IsValid, Is.False); Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.UserRoomBookNotFound)); });
     }
 
     [Test]
@@ -37,11 +37,7 @@ public class BorrowingValidatorAsyncTests
         var result = await validator.ValidateReturnAsync(null!);
 
         // Assert
-        Assert.Multiple(() =>
-        {
-            Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Запись о выдаче не найдена"));
-        });
+        Assert.Multiple(() => { Assert.That(result.IsValid, Is.False); Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.UserRoomBookNotFound)); });
     }
 
     [Test]
@@ -62,11 +58,7 @@ public class BorrowingValidatorAsyncTests
         var result = await validator.ValidateBorrowAsync(null!, roomBook, 14);
 
         // Assert
-        Assert.Multiple(() =>
-        {
-            Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Пользователь не найден"));
-        });
+        Assert.Multiple(() => { Assert.That(result.IsValid, Is.False); Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.UserNotFound)); });
     }
 
     [Test]
@@ -85,11 +77,7 @@ public class BorrowingValidatorAsyncTests
         var result = await validator.ValidateExtendAsync(userRoomBook, 7);
 
         // Assert
-        Assert.Multiple(() =>
-        {
-            Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Нельзя продлить уже возвращенную книгу"));
-        });
+        Assert.Multiple(() => { Assert.That(result.IsValid, Is.False); Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.UserRoomBookAlreadyReturned)); });
     }
 
     [Test]
@@ -220,11 +208,7 @@ public class BorrowingValidatorAsyncTests
         var result = await validator.ValidateBorrowAsync(user, null!, 14);
 
         // Assert
-        Assert.Multiple(() =>
-        {
-            Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Книга не найдена"));
-        });
+        Assert.Multiple(() => { Assert.That(result.IsValid, Is.False); Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.RoomBookNotFound)); });
     }
 
     [Test]
@@ -257,7 +241,7 @@ public class BorrowingValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Нет доступных экземпляров книги"));
+            Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.NoAvailableCopies));
         });
     }
 
@@ -294,11 +278,7 @@ public class BorrowingValidatorAsyncTests
         var result = await validator.ValidateBorrowAsync(user, roomBook, 14);
 
         // Assert
-        Assert.Multiple(() =>
-        {
-            Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item($"Пользователь уже взял максимальное количество книг ({settings.MaxBooksPerUser})"));
-        });
+        Assert.Multiple(() => { Assert.That(result.IsValid, Is.False); Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.MaxBooksPerUserReached)); });
     }
 
     [Test]
@@ -341,11 +321,7 @@ public class BorrowingValidatorAsyncTests
         var result = await validator.ValidateBorrowAsync(user, roomBook, 14);
 
         // Assert
-        Assert.Multiple(() =>
-        {
-            Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("У пользователя есть просроченные книги"));
-        });
+        Assert.Multiple(() => { Assert.That(result.IsValid, Is.False); Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.UserHasOverdueBooks)); });
     }
 
     [Test]
