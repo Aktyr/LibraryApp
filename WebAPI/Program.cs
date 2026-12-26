@@ -32,16 +32,19 @@ public class Program
 
         builder.Services.AddTransient<GlobalExceptionHandlingMiddleware>();
 
+        // Источники (origin) фронтенда задаются конфигурацией (Cors:AllowedOrigins /
+        // env Cors__AllowedOrigins__0). В production пустой список — кросс-доменные
+        // запросы запрещены; локальные адреса прописаны в appsettings.Development.json.
+        var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+
         builder.Services.AddCors(options =>
         {
             options.AddPolicy("BlazorClient", policy =>
             {
-                policy.WithOrigins(
-                    "https://localhost:7198",
-                    "http://localhost:5271"
-                )
-                .AllowAnyHeader()
-                .AllowAnyMethod();
+                if (allowedOrigins.Length > 0)
+                    policy.WithOrigins(allowedOrigins);
+
+                policy.AllowAnyHeader().AllowAnyMethod();
             });
         });
 
@@ -62,6 +65,13 @@ public class Program
         {
             app.UseSwagger();
             app.UseSwaggerUI();
+        }
+
+        if (!app.Environment.IsDevelopment())
+        {
+            // HSTS только в production-контуре: локальный HTTPS использует
+            // dev-сертификат, и браузер не должен запоминать его навсегда.
+            app.UseHsts();
         }
 
         app.UseHttpsRedirection();
