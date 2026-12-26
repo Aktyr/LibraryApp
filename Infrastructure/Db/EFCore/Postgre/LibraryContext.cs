@@ -6,6 +6,7 @@ public class LibraryContext : DbContext
 
     public DbSet<T> GetDbSet<T>() where T : class, IEntity => Set<T>();
     public DbSet<DiscardedBook> DiscardedBooks => Set<DiscardedBook>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
