@@ -8,31 +8,32 @@
 @inject IBookApiClient BookClient
 @inject IToastService Toast
 @inject NavigationManager Nav
+@inject IStringLocalizer<SharedResources> L
 
-<PageTitle>Отчёт по списаниям</PageTitle>
+<PageTitle>@L["DiscardsReport.PageTitle"]</PageTitle>
 
 <PageHeader BackUrl="@(BackLink.Resolve(Nav, "/reports"))" OnRefresh="LoadAsync" IsLoading="@isLoading" />
 
-<h2>Списания</h2>
+<h2>@L["DiscardsReport.Title"]</h2>
 
 @if (isLoading && records == null)
 {
-    <p>Загрузка...</p>
+    <p>@L["Common.Loading"]</p>
 }
 @* ---------- Счётчики (по всем загруженным записям, не по фильтру DataGrid) ---------- *@
 else if (records != null)
 {
     <div class="d-flex gap-4 mb-3">
         <div>
-            <small class="text-muted d-block">Всего списаний</small>
+            <small class="text-muted d-block">@L["DiscardsReport.TotalDiscards"]</small>
             <span class="fs-5 fw-semibold">@records.Count</span>
         </div>
         <div>
-            <small class="text-muted d-block">Всего экземпляров</small>
+            <small class="text-muted d-block">@L["DiscardsReport.TotalCopies"]</small>
             <span class="fs-5 fw-semibold">@records.Sum(r => r.Amount)</span>
         </div>
         <div>
-            <small class="text-muted d-block">Сумма компенсаций</small>
+            <small class="text-muted d-block">@L["DiscardsReport.TotalCompensation"]</small>
             <span class="fs-5 fw-semibold @(totalCompensation > 0 ? "text-danger" : "")">
                 @totalCompensation.ToString("0.##") ₽
             </span>
@@ -41,7 +42,7 @@ else if (records != null)
 
     @if (records.Count == 0)
     {
-        <p class="text-muted">Списаний нет.</p>
+        <p class="text-muted">@L["DiscardsReport.Empty"]</p>
     }
     else
     {
@@ -61,23 +62,24 @@ else if (records != null)
     private decimal totalCompensation =>
         records?.Where(r => r.CompensationAmount.HasValue).Sum(r => r.CompensationAmount!.Value) ?? 0;
 
-    private readonly List<DataGridColumn<DiscardedBookDTO>> columns = new()
+    private List<DataGridColumn<DiscardedBookDTO>>? _columns;
+    private List<DataGridColumn<DiscardedBookDTO>> columns => _columns ??= new()
     {
         new()
         {
-            Title = "Дата",
+            Title = L["Column.Date"],
             Width = 120,
             FilterKind = FilterKind.Date,
             Value = r => r.DiscardedDate,
             FilterText = r => r.DiscardedDate.ToString("yyyy-MM-dd"),
             Template = item => b => b.AddContent(0, item.DiscardedDate.ToLocalTime().ToString("dd.MM.yyyy"))
         },
-        new() { Title = "Книга", Width = 240, Value = r => r.BookTitle },
-        new() { Title = "Комната", Width = 160, Value = r => r.RoomName },
-        new() { Title = "Кол-во", Width = 80, FilterKind = FilterKind.Number, Value = r => r.Amount },
+        new() { Title = L["Column.Book"], Width = 240, Value = r => r.BookTitle },
+        new() { Title = L["Column.Room"], Width = 160, Value = r => r.RoomName },
+        new() { Title = L["Column.Amount"], Width = 80, FilterKind = FilterKind.Number, Value = r => r.Amount },
         new()
         {
-            Title = "Причина",
+            Title = L["Column.Reason"],
             Width = 140,
             Value = r => r.DiscardReason,
             FilterKind = FilterKind.Enum,
@@ -92,11 +94,11 @@ else if (records != null)
                 b.CloseElement();
             }
         },
-        new() { Title = "Читатель", Width = 200, Value = r => r.ReaderName ?? "—", FilterText = r => r.ReaderName ?? "" },
-        new() { Title = "Списал", Width = 200, Value = r => r.ApprovedBy, FilterText = r => r.ApprovedBy ?? "" },
+        new() { Title = L["Column.Reader"], Width = 200, Value = r => r.ReaderName ?? "—", FilterText = r => r.ReaderName ?? "" },
+        new() { Title = L["DiscardsReport.ApprovedBy"], Width = 200, Value = r => r.ApprovedBy, FilterText = r => r.ApprovedBy ?? "" },
         new()
         {
-            Title = "Компенсация, ₽",
+            Title = L["DiscardsReport.Compensation"],
             Width = 140,
             FilterKind = FilterKind.Number,
             Value = r => r.CompensationAmount,
@@ -131,7 +133,7 @@ else if (records != null)
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка загрузки: {ex.Message}");
+            Toast.ShowError(L["Common.LoadError", ex.Message]);
         }
         finally
         {

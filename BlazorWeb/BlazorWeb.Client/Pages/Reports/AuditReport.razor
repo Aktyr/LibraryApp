@@ -12,21 +12,21 @@
 @inject NavigationManager Nav
 @inject IStringLocalizer<SharedResources> L
 
-<PageTitle>Журнал аудита</PageTitle>
+<PageTitle>@L["AuditReport.Title"]</PageTitle>
 
 <PageHeader BackUrl="@(BackLink.Resolve(Nav, "/reports"))" OnRefresh="RefreshAsync" IsLoading="@isLoading" />
 
-<h2>Журнал аудита</h2>
+<h2>@L["AuditReport.Title"]</h2>
 
 @if (records == null)
 {
-    <p>Загрузка...</p>
+    <p>@L["Common.Loading"]</p>
 }
 else
 {
     <div class="d-flex gap-4 mb-3">
         <div>
-            <small class="text-muted d-block">Всего записей</small>
+            <small class="text-muted d-block">@L["AuditReport.TotalRecords"]</small>
             <span class="fs-5 fw-semibold">@totalCount</span>
         </div>
     </div>
@@ -35,9 +35,9 @@ else
        постранично, поэтому фильтр уходит в запрос, а не применяется локально. *@
     <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
         <div>
-            <label class="form-label small mb-1">Действие</label>
+            <label class="form-label small mb-1">@L["AuditReport.Action"]</label>
             <select class="form-select form-select-sm" @bind="actionFilter" @bind:after="ReloadFromFirstPageAsync">
-                <option value="">Все действия</option>
+                <option value="">@L["AuditReport.AllActions"]</option>
                 @foreach (var type in Enum.GetValues<AuditActionType>())
                 {
                     <option value="@type">@type.DisplayName()</option>
@@ -58,7 +58,7 @@ else
               ShowExport="false"
               IsLoading="isLoading"
               Columns="columns"
-              Hint="<b>Двойной клик</b> по записи — полная информация о действии"
+              Hint="@L["AuditReport.Hint"]"
               SelectionMode="DataGridSelectionMode.Multiple"
               OnRowDoubleClick="OpenDetails" />
 }
@@ -87,12 +87,13 @@ else
 
     // Единственный серверный фильтр периода: остальные колонки фильтруются
     // на клиенте и здесь не имеют смысла — страница отдаёт только одну страницу.
-    private readonly List<DataGridColumn<AuditLogDTO>> filterColumns = new()
+    private List<DataGridColumn<AuditLogDTO>>? _filterColumns;
+    private List<DataGridColumn<AuditLogDTO>> filterColumns => _filterColumns ??= new()
     {
         new()
         {
             Id = "period",
-            Title = "Период",
+            Title = L["Column.Period"],
             FilterKind = FilterKind.Date,
             Sortable = false,
             DefaultFilterOperator = FilterOperator.Between
@@ -146,7 +147,7 @@ else
         catch (Exception ex)
         {
             if (!cts.IsCancellationRequested)
-                Toast.ShowError($"Ошибка загрузки: {ex.Message}");
+                Toast.ShowError(L["Common.LoadError", ex.Message]);
         }
         finally
         {

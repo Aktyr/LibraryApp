@@ -465,4 +465,214 @@ Filters and sorting are applied.</value>
   <data name="Error.Forbidden" xml:space="preserve">
     <value>You don't have permission to perform this action</value>
   </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>Loading...</value>
+  </data>
+  <data name="Common.LoadError" xml:space="preserve">
+    <value>Failed to load: {0}</value>
+  </data>
+  <data name="Column.FullName" xml:space="preserve">
+    <value>Full name</value>
+  </data>
+  <data name="Column.Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Column.Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Column.Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Column.Author" xml:space="preserve">
+    <value>Author</value>
+  </data>
+  <data name="Column.Period" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="Column.User" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="Column.Book" xml:space="preserve">
+    <value>Book</value>
+  </data>
+  <data name="Column.Room" xml:space="preserve">
+    <value>Room</value>
+  </data>
+  <data name="Column.Reader" xml:space="preserve">
+    <value>Reader</value>
+  </data>
+  <data name="Column.Issued" xml:space="preserve">
+    <value>Issued</value>
+  </data>
+  <data name="Column.Deadline" xml:space="preserve">
+    <value>Due date</value>
+  </data>
+  <data name="Column.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Column.Amount" xml:space="preserve">
+    <value>Qty</value>
+  </data>
+  <data name="Column.Reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="Report.TotalBorrowed" xml:space="preserve">
+    <value>Total issues</value>
+  </data>
+  <data name="Report.CurrentBorrowed" xml:space="preserve">
+    <value>Currently on loan</value>
+  </data>
+  <data name="Report.Penalties" xml:space="preserve">
+    <value>Penalties</value>
+  </data>
+  <data name="Report.HasOverdue" xml:space="preserve">
+    <value>Has overdue</value>
+  </data>
+  <data name="ReportsHub.PageTitle" xml:space="preserve">
+    <value>Reports</value>
+  </data>
+  <data name="ReportsHub.Title" xml:space="preserve">
+    <value>Reports and analytics</value>
+  </data>
+  <data name="ReportsHub.GoToReport" xml:space="preserve">
+    <value>Go to report</value>
+  </data>
+  <data name="ReportsHub.PopularBooks.Title" xml:space="preserve">
+    <value>Popular books</value>
+  </data>
+  <data name="ReportsHub.PopularBooks.Description" xml:space="preserve">
+    <value>Book ranking by number of issues. Highlights the most requested titles.</value>
+  </data>
+  <data name="ReportsHub.UserActivity.Title" xml:space="preserve">
+    <value>User activity</value>
+  </data>
+  <data name="ReportsHub.UserActivity.Description" xml:space="preserve">
+    <value>Books currently on loan, total penalties and overdue items per reader.</value>
+  </data>
+  <data name="ReportsHub.CurrentIssues.Title" xml:space="preserve">
+    <value>Current issues</value>
+  </data>
+  <data name="ReportsHub.CurrentIssues.Description" xml:space="preserve">
+    <value>Books currently on loan: due date, overdue status and accrued penalty.</value>
+  </data>
+  <data name="ReportsHub.Discards.Title" xml:space="preserve">
+    <value>Discards</value>
+  </data>
+  <data name="ReportsHub.Discards.Description" xml:space="preserve">
+    <value>History of discarded copies: reason, responsible person, compensation amount.</value>
+  </data>
+  <data name="ReportsHub.DeletedUsers.Title" xml:space="preserve">
+    <value>Deleted users</value>
+  </data>
+  <data name="ReportsHub.DeletedUsers.Description" xml:space="preserve">
+    <value>Archive of deactivated accounts with view and restore options.</value>
+  </data>
+  <data name="ReportsHub.DeletedUsers.Link" xml:space="preserve">
+    <value>Open archive</value>
+  </data>
+  <data name="ReportsHub.Audit.Title" xml:space="preserve">
+    <value>Audit log</value>
+  </data>
+  <data name="ReportsHub.Audit.Description" xml:space="preserve">
+    <value>History of user actions: create, update, delete, issues and returns.</value>
+  </data>
+  <data name="ReportsHub.Audit.Link" xml:space="preserve">
+    <value>Open log</value>
+  </data>
+  <data name="DeletedUsersReport.PageTitle" xml:space="preserve">
+    <value>Deleted users</value>
+  </data>
+  <data name="DeletedUsersReport.Title" xml:space="preserve">
+    <value>User archive</value>
+  </data>
+  <data name="DeletedUsersReport.Empty" xml:space="preserve">
+    <value>No deleted users.</value>
+  </data>
+  <data name="PopularBooksReport.Title" xml:space="preserve">
+    <value>Popular books</value>
+  </data>
+  <data name="UserActivityReport.Title" xml:space="preserve">
+    <value>User activity</value>
+  </data>
+  <data name="UserActivityReport.OnlyOverdue" xml:space="preserve">
+    <value>Only debtors</value>
+  </data>
+  <data name="UserActivityReport.OnlyActive" xml:space="preserve">
+    <value>Only with active loans</value>
+  </data>
+  <data name="UserActivityReport.Hint" xml:space="preserve">
+    <value>&lt;b&gt;Double-click&lt;/b&gt; a row — open profile | &lt;b&gt;Only debtors&lt;/b&gt; / &lt;b&gt;only with active loans&lt;/b&gt; — toggles in the header | &lt;b&gt;Period&lt;/b&gt; — chip filter: only readers with issues in the period | &lt;b&gt;📤 Export&lt;/b&gt; — export the report to CSV or JSON</value>
+  </data>
+  <data name="CurrentIssuesReport.Title" xml:space="preserve">
+    <value>Current issues</value>
+  </data>
+  <data name="CurrentIssuesReport.SummaryHint" xml:space="preserve">
+    <value>For all loaded records, ignoring table filters</value>
+  </data>
+  <data name="CurrentIssuesReport.BooksOnLoan" xml:space="preserve">
+    <value>Books on loan</value>
+  </data>
+  <data name="CurrentIssuesReport.Overdue" xml:space="preserve">
+    <value>Overdue</value>
+  </data>
+  <data name="CurrentIssuesReport.PenaltiesAccrued" xml:space="preserve">
+    <value>Penalties accrued</value>
+  </data>
+  <data name="CurrentIssuesReport.Empty" xml:space="preserve">
+    <value>No books on loan.</value>
+  </data>
+  <data name="CurrentIssuesReport.Hint" xml:space="preserve">
+    <value>&lt;b&gt;Double-click&lt;/b&gt; a row: reader profile | &lt;b&gt;Filter&lt;/b&gt;: period by issue or due date, room, book | &lt;b&gt;Export&lt;/b&gt;: report export</value>
+  </data>
+  <data name="CurrentIssuesReport.UserDeactivatedTitle" xml:space="preserve">
+    <value>Reader is deactivated, sign-in is disabled</value>
+  </data>
+  <data name="CurrentIssuesReport.UserDeactivated" xml:space="preserve">
+    <value>deactivated</value>
+  </data>
+  <data name="CurrentIssuesReport.DaysOverdue" xml:space="preserve">
+    <value>Overdue, days</value>
+  </data>
+  <data name="CurrentIssuesReport.Penalty" xml:space="preserve">
+    <value>Penalty, ₽</value>
+  </data>
+  <data name="DiscardsReport.PageTitle" xml:space="preserve">
+    <value>Discard report</value>
+  </data>
+  <data name="DiscardsReport.Title" xml:space="preserve">
+    <value>Discards</value>
+  </data>
+  <data name="DiscardsReport.TotalDiscards" xml:space="preserve">
+    <value>Total discards</value>
+  </data>
+  <data name="DiscardsReport.TotalCopies" xml:space="preserve">
+    <value>Total copies</value>
+  </data>
+  <data name="DiscardsReport.TotalCompensation" xml:space="preserve">
+    <value>Total compensation</value>
+  </data>
+  <data name="DiscardsReport.Empty" xml:space="preserve">
+    <value>No discards.</value>
+  </data>
+  <data name="DiscardsReport.ApprovedBy" xml:space="preserve">
+    <value>Approved by</value>
+  </data>
+  <data name="DiscardsReport.Compensation" xml:space="preserve">
+    <value>Compensation, ₽</value>
+  </data>
+  <data name="AuditReport.Title" xml:space="preserve">
+    <value>Audit log</value>
+  </data>
+  <data name="AuditReport.TotalRecords" xml:space="preserve">
+    <value>Total records</value>
+  </data>
+  <data name="AuditReport.Action" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="AuditReport.AllActions" xml:space="preserve">
+    <value>All actions</value>
+  </data>
+  <data name="AuditReport.Hint" xml:space="preserve">
+    <value>&lt;b&gt;Double-click&lt;/b&gt; a record — full action details</value>
+  </data>
 </root>

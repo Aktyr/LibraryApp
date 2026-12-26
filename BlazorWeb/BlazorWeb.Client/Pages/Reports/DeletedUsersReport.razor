@@ -8,22 +8,23 @@
 @inject IUserApiClient UserClient
 @inject NavigationManager Nav
 @inject IToastService Toast
+@inject IStringLocalizer<SharedResources> L
 
-<PageTitle>Удалённые пользователи</PageTitle>
+<PageTitle>@L["DeletedUsersReport.PageTitle"]</PageTitle>
 
 <PageHeader BackUrl="@(BackLink.Resolve(Nav, "/reports"))" OnRefresh="LoadAsync" IsLoading="@isLoading" />
 
-<h2>Архив пользователей</h2>
+<h2>@L["DeletedUsersReport.Title"]</h2>
 
 @if (isLoading && users == null)
 {
-    <p>Загрузка...</p>
+    <p>@L["Common.Loading"]</p>
 }
 else if (users != null)
 {
     @if (users.Count == 0)
     {
-        <p class="text-muted">Удалённых пользователей нет.</p>
+        <p class="text-muted">@L["DeletedUsersReport.Empty"]</p>
     }
     else
     {
@@ -41,13 +42,14 @@ else if (users != null)
     private bool isLoading = true;
     private List<UserDTO>? users;
 
-    private readonly List<DataGridColumn<UserDTO>> columns = new()
+    private List<DataGridColumn<UserDTO>>? _columns;
+    private List<DataGridColumn<UserDTO>> columns => _columns ??= new()
     {
-        new() { Title = "ФИО", Value = u => $"{u.LastName} {u.FirstName} {u.MiddleName}".Trim(), Width = 250 },
-        new() { Title = "Email", Value = u => u.Email, Width = 200 },
+        new() { Title = L["Column.FullName"], Value = u => $"{u.LastName} {u.FirstName} {u.MiddleName}".Trim(), Width = 250 },
+        new() { Title = L["Column.Email"], Value = u => u.Email, Width = 200 },
         new()
         {
-            Title = "Роль",
+            Title = L["Column.Role"],
             Width = 120,
             Value = u => u.Role,
             FilterKind = FilterKind.Enum,
@@ -67,7 +69,7 @@ else if (users != null)
             var resp = await UserClient.GetDeletedUsersAsync();
             users = resp.Users.ToList();
         }
-        catch (Exception ex) { Toast.ShowError($"Ошибка загрузки: {ex.Message}"); }
+        catch (Exception ex) { Toast.ShowError(L["Common.LoadError", ex.Message]); }
         finally { isLoading = false; }
         await InvokeAsync(StateHasChanged);
     }

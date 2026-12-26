@@ -8,16 +8,17 @@
 @inject IReportsApiClient ReportsClient
 @inject IToastService Toast
 @inject NavigationManager Nav
+@inject IStringLocalizer<SharedResources> L
 
-<PageTitle>Популярные книги</PageTitle>
+<PageTitle>@L["PopularBooksReport.Title"]</PageTitle>
 
 <PageHeader BackUrl="@(BackLink.Resolve(Nav, "/reports"))" OnRefresh="LoadAsync" IsLoading="@isLoading" />
 
-<h2>Популярные книги</h2>
+<h2>@L["PopularBooksReport.Title"]</h2>
 
 @if (isLoading && popularBooks == null)
 {
-    <p>Загрузка...</p>
+    <p>@L["Common.Loading"]</p>
 }
 else if (popularBooks != null)
 {
@@ -38,22 +39,24 @@ else if (popularBooks != null)
     private DateTime? fromDate;
     private DateTime? toDate;
 
-    private readonly List<DataGridColumn<BookPopularityReportDTO>> columns = new()
+    private List<DataGridColumn<BookPopularityReportDTO>>? _columns;
+    private List<DataGridColumn<BookPopularityReportDTO>> columns => _columns ??= new()
     {
-        new() { Title = "Название", Value = b => b.Title, Width = 300 },
-        new() { Title = "Автор", Value = b => b.Author, Width = 220 },
-        new() { Title = "Всего выдач", Value = b => b.TotalBorrowedCount, Width = 120, FilterKind = FilterKind.Number },
-        new() { Title = "Сейчас на руках", Value = b => b.CurrentBorrowedCount, Width = 150, FilterKind = FilterKind.Number }
+        new() { Title = L["Column.Title"], Value = b => b.Title, Width = 300 },
+        new() { Title = L["Column.Author"], Value = b => b.Author, Width = 220 },
+        new() { Title = L["Report.TotalBorrowed"], Value = b => b.TotalBorrowedCount, Width = 120, FilterKind = FilterKind.Number },
+        new() { Title = L["Report.CurrentBorrowed"], Value = b => b.CurrentBorrowedCount, Width = 150, FilterKind = FilterKind.Number }
     };
 
     // Период живёт в чип-фильтре и уходит на сервер: строки отчёта — агрегаты,
     // клиентская фильтрация по дате их не пересчитает.
-    private readonly List<DataGridColumn<BookPopularityReportDTO>> filterColumns = new()
+    private List<DataGridColumn<BookPopularityReportDTO>>? _filterColumns;
+    private List<DataGridColumn<BookPopularityReportDTO>> filterColumns => _filterColumns ??= new()
     {
         new()
         {
             Id = "period",
-            Title = "Период",
+            Title = L["Column.Period"],
             FilterKind = FilterKind.Date,
             Sortable = false,
             DefaultFilterOperator = FilterOperator.Between
@@ -72,7 +75,7 @@ else if (popularBooks != null)
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка загрузки: {ex.Message}");
+            Toast.ShowError(L["Common.LoadError", ex.Message]);
         }
         finally
         {

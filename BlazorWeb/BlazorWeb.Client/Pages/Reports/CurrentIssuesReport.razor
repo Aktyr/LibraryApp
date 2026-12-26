@@ -8,37 +8,38 @@
 @inject IReportsApiClient ReportsClient
 @inject NavigationManager Nav
 @inject IToastService Toast
+@inject IStringLocalizer<SharedResources> L
 
-<PageTitle>Текущие выдачи</PageTitle>
+<PageTitle>@L["CurrentIssuesReport.Title"]</PageTitle>
 
 <PageHeader BackUrl="@(BackLink.Resolve(Nav, "/reports"))" OnRefresh="LoadAsync" IsLoading="@isLoading" />
 
-<h2>Текущие выдачи</h2>
+<h2>@L["CurrentIssuesReport.Title"]</h2>
 
 @if (isLoading && issues == null)
 {
-    <p>Загрузка...</p>
+    <p>@L["Common.Loading"]</p>
 }
 else if (issues != null)
 {
-    <div class="d-flex gap-4 mb-3" title="По всем загруженным записям, без учёта фильтров таблицы">
+    <div class="d-flex gap-4 mb-3" title="@L["CurrentIssuesReport.SummaryHint"]">
         <div>
-            <small class="text-muted d-block">Книг на руках</small>
+            <small class="text-muted d-block">@L["CurrentIssuesReport.BooksOnLoan"]</small>
             <span class="fs-5 fw-semibold">@issues.Count</span>
         </div>
         <div>
-            <small class="text-muted d-block">Просрочено</small>
+            <small class="text-muted d-block">@L["CurrentIssuesReport.Overdue"]</small>
             <span class="fs-5 fw-semibold @(overdueCount > 0 ? "text-danger" : "")">@overdueCount</span>
         </div>
         <div>
-            <small class="text-muted d-block">Начислено штрафов</small>
+            <small class="text-muted d-block">@L["CurrentIssuesReport.PenaltiesAccrued"]</small>
             <span class="fs-5 fw-semibold @(totalPenalty > 0 ? "text-danger" : "")">@totalPenalty.ToString("0.##") ₽</span>
         </div>
     </div>
 
     @if (issues.Count == 0)
     {
-        <p class="text-muted">Книг на руках нет.</p>
+        <p class="text-muted">@L["CurrentIssuesReport.Empty"]</p>
     }
     else
     {
@@ -47,7 +48,7 @@ else if (issues != null)
                   PageSize="20"
                   Columns="columns"
                   IsLoading="isLoading"
-                  Hint="<b>Двойной клик</b> по строке: профиль читателя | <b>Фильтр</b>: период по дате выдачи или срока, комната, книга | <b>Экспорт</b>: выгрузка отчёта"
+                  Hint="@L["CurrentIssuesReport.Hint"]"
                   SelectionMode="DataGridSelectionMode.Multiple"
                   OnRowDoubleClick="OnRowDoubleClick" />
     }
@@ -60,14 +61,15 @@ else if (issues != null)
     private int overdueCount => issues?.Count(r => r.DaysOverdue > 0) ?? 0;
     private decimal totalPenalty => issues?.Where(r => r.Penalty.HasValue).Sum(r => r.Penalty!.Value) ?? 0m;
 
-    private readonly List<DataGridColumn<CurrentIssueReportDTO>> columns = new()
+    private List<DataGridColumn<CurrentIssueReportDTO>>? _columns;
+    private List<DataGridColumn<CurrentIssueReportDTO>> columns => _columns ??= new()
     {
-        new() { Title = "Книга", Width = 260, Value = r => r.BookTitle },
-        new() { Title = "Автор", Width = 180, Value = r => r.BookAuthor },
-        new() { Title = "Комната", Width = 140, Value = r => r.RoomName },
+        new() { Title = L["Column.Book"], Width = 260, Value = r => r.BookTitle },
+        new() { Title = L["Column.Author"], Width = 180, Value = r => r.BookAuthor },
+        new() { Title = L["Column.Room"], Width = 140, Value = r => r.RoomName },
         new()
         {
-            Title = "Читатель",
+            Title = L["Column.Reader"],
             Width = 240,
             Value = r => r.UserFullName,
             FilterText = r => r.UserFullName,
@@ -77,17 +79,17 @@ else if (issues != null)
                 if (item.IsUserDeleted)
                 {
                     b.OpenElement(1, "span");
-                    b.AddAttribute(2, "title", "Читатель деактивирован, вход в систему закрыт");
+                    b.AddAttribute(2, "title", L["CurrentIssuesReport.UserDeactivatedTitle"]);
                     b.AddAttribute(3, "style",
                         "background:#f3f3f3;color:#555;padding:2px 8px;border-radius:10px;font-size:11px;margin-left:6px;");
-                    b.AddContent(4, "деактивирован");
+                    b.AddContent(4, L["CurrentIssuesReport.UserDeactivated"]);
                     b.CloseElement();
                 }
             }
         },
         new()
         {
-            Title = "Выдана",
+            Title = L["Column.Issued"],
             Width = 110,
             FilterKind = FilterKind.Date,
             Value = r => r.BorrowDate,
@@ -96,7 +98,7 @@ else if (issues != null)
         },
         new()
         {
-            Title = "Срок",
+            Title = L["Column.Deadline"],
             Width = 120,
             FilterKind = FilterKind.Date,
             Value = r => r.Deadline,
@@ -105,7 +107,7 @@ else if (issues != null)
         },
         new()
         {
-            Title = "Просрочка, дн.",
+            Title = L["CurrentIssuesReport.DaysOverdue"],
             Width = 130,
             FilterKind = FilterKind.Number,
             Value = r => r.DaysOverdue,
@@ -120,7 +122,7 @@ else if (issues != null)
         },
         new()
         {
-            Title = "Штраф, ₽",
+            Title = L["CurrentIssuesReport.Penalty"],
             Width = 120,
             FilterKind = FilterKind.Number,
             Value = r => r.Penalty,
@@ -153,7 +155,7 @@ else if (issues != null)
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка загрузки: {ex.Message}");
+            Toast.ShowError(L["Common.LoadError", ex.Message]);
             issues = new();
         }
         finally

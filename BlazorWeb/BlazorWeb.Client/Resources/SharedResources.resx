@@ -465,4 +465,214 @@
   <data name="Error.Forbidden" xml:space="preserve">
     <value>Недостаточно прав для выполнения этого действия</value>
   </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>Загрузка...</value>
+  </data>
+  <data name="Common.LoadError" xml:space="preserve">
+    <value>Ошибка загрузки: {0}</value>
+  </data>
+  <data name="Column.FullName" xml:space="preserve">
+    <value>ФИО</value>
+  </data>
+  <data name="Column.Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Column.Role" xml:space="preserve">
+    <value>Роль</value>
+  </data>
+  <data name="Column.Title" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="Column.Author" xml:space="preserve">
+    <value>Автор</value>
+  </data>
+  <data name="Column.Period" xml:space="preserve">
+    <value>Период</value>
+  </data>
+  <data name="Column.User" xml:space="preserve">
+    <value>Пользователь</value>
+  </data>
+  <data name="Column.Book" xml:space="preserve">
+    <value>Книга</value>
+  </data>
+  <data name="Column.Room" xml:space="preserve">
+    <value>Комната</value>
+  </data>
+  <data name="Column.Reader" xml:space="preserve">
+    <value>Читатель</value>
+  </data>
+  <data name="Column.Issued" xml:space="preserve">
+    <value>Выдана</value>
+  </data>
+  <data name="Column.Deadline" xml:space="preserve">
+    <value>Срок</value>
+  </data>
+  <data name="Column.Date" xml:space="preserve">
+    <value>Дата</value>
+  </data>
+  <data name="Column.Amount" xml:space="preserve">
+    <value>Кол-во</value>
+  </data>
+  <data name="Column.Reason" xml:space="preserve">
+    <value>Причина</value>
+  </data>
+  <data name="Report.TotalBorrowed" xml:space="preserve">
+    <value>Всего выдач</value>
+  </data>
+  <data name="Report.CurrentBorrowed" xml:space="preserve">
+    <value>Сейчас на руках</value>
+  </data>
+  <data name="Report.Penalties" xml:space="preserve">
+    <value>Штрафы</value>
+  </data>
+  <data name="Report.HasOverdue" xml:space="preserve">
+    <value>Есть просрочки</value>
+  </data>
+  <data name="ReportsHub.PageTitle" xml:space="preserve">
+    <value>Отчёты</value>
+  </data>
+  <data name="ReportsHub.Title" xml:space="preserve">
+    <value>Отчёты и аналитика</value>
+  </data>
+  <data name="ReportsHub.GoToReport" xml:space="preserve">
+    <value>Перейти к отчёту</value>
+  </data>
+  <data name="ReportsHub.PopularBooks.Title" xml:space="preserve">
+    <value>Популярные книги</value>
+  </data>
+  <data name="ReportsHub.PopularBooks.Description" xml:space="preserve">
+    <value>Рейтинг книг по количеству выдач. Позволяет выявить самые востребованные издания.</value>
+  </data>
+  <data name="ReportsHub.UserActivity.Title" xml:space="preserve">
+    <value>Активность пользователей</value>
+  </data>
+  <data name="ReportsHub.UserActivity.Description" xml:space="preserve">
+    <value>Текущие книги на руках, сумма штрафов и наличие просрочек у читателей.</value>
+  </data>
+  <data name="ReportsHub.CurrentIssues.Title" xml:space="preserve">
+    <value>Текущие выдачи</value>
+  </data>
+  <data name="ReportsHub.CurrentIssues.Description" xml:space="preserve">
+    <value>Книги, которые сейчас на руках: срок возврата, просрочка и начисленный штраф.</value>
+  </data>
+  <data name="ReportsHub.Discards.Title" xml:space="preserve">
+    <value>Списания</value>
+  </data>
+  <data name="ReportsHub.Discards.Description" xml:space="preserve">
+    <value>История списанных экземпляров: причина, ответственный, сумма компенсации.</value>
+  </data>
+  <data name="ReportsHub.DeletedUsers.Title" xml:space="preserve">
+    <value>Удалённые пользователи</value>
+  </data>
+  <data name="ReportsHub.DeletedUsers.Description" xml:space="preserve">
+    <value>Архив деактивированных аккаунтов с возможностью просмотра и восстановления.</value>
+  </data>
+  <data name="ReportsHub.DeletedUsers.Link" xml:space="preserve">
+    <value>Перейти в архив</value>
+  </data>
+  <data name="ReportsHub.Audit.Title" xml:space="preserve">
+    <value>Журнал аудита</value>
+  </data>
+  <data name="ReportsHub.Audit.Description" xml:space="preserve">
+    <value>История действий пользователей: создание, обновление, удаление, выдачи и возвраты.</value>
+  </data>
+  <data name="ReportsHub.Audit.Link" xml:space="preserve">
+    <value>Перейти к журналу</value>
+  </data>
+  <data name="DeletedUsersReport.PageTitle" xml:space="preserve">
+    <value>Удалённые пользователи</value>
+  </data>
+  <data name="DeletedUsersReport.Title" xml:space="preserve">
+    <value>Архив пользователей</value>
+  </data>
+  <data name="DeletedUsersReport.Empty" xml:space="preserve">
+    <value>Удалённых пользователей нет.</value>
+  </data>
+  <data name="PopularBooksReport.Title" xml:space="preserve">
+    <value>Популярные книги</value>
+  </data>
+  <data name="UserActivityReport.Title" xml:space="preserve">
+    <value>Активность пользователей</value>
+  </data>
+  <data name="UserActivityReport.OnlyOverdue" xml:space="preserve">
+    <value>Только должники</value>
+  </data>
+  <data name="UserActivityReport.OnlyActive" xml:space="preserve">
+    <value>Только с активными книгами</value>
+  </data>
+  <data name="UserActivityReport.Hint" xml:space="preserve">
+    <value>&lt;b&gt;Двойной клик&lt;/b&gt; по строке — открыть профиль | &lt;b&gt;Только должники&lt;/b&gt; / &lt;b&gt;только с активными&lt;/b&gt; — переключатели в шапке | &lt;b&gt;Период&lt;/b&gt; — чип-фильтр: только читатели с выдачами за период | &lt;b&gt;📤 Экспорт&lt;/b&gt; — выгрузить отчёт в CSV или JSON</value>
+  </data>
+  <data name="CurrentIssuesReport.Title" xml:space="preserve">
+    <value>Текущие выдачи</value>
+  </data>
+  <data name="CurrentIssuesReport.SummaryHint" xml:space="preserve">
+    <value>По всем загруженным записям, без учёта фильтров таблицы</value>
+  </data>
+  <data name="CurrentIssuesReport.BooksOnLoan" xml:space="preserve">
+    <value>Книг на руках</value>
+  </data>
+  <data name="CurrentIssuesReport.Overdue" xml:space="preserve">
+    <value>Просрочено</value>
+  </data>
+  <data name="CurrentIssuesReport.PenaltiesAccrued" xml:space="preserve">
+    <value>Начислено штрафов</value>
+  </data>
+  <data name="CurrentIssuesReport.Empty" xml:space="preserve">
+    <value>Книг на руках нет.</value>
+  </data>
+  <data name="CurrentIssuesReport.Hint" xml:space="preserve">
+    <value>&lt;b&gt;Двойной клик&lt;/b&gt; по строке: профиль читателя | &lt;b&gt;Фильтр&lt;/b&gt;: период по дате выдачи или срока, комната, книга | &lt;b&gt;Экспорт&lt;/b&gt;: выгрузка отчёта</value>
+  </data>
+  <data name="CurrentIssuesReport.UserDeactivatedTitle" xml:space="preserve">
+    <value>Читатель деактивирован, вход в систему закрыт</value>
+  </data>
+  <data name="CurrentIssuesReport.UserDeactivated" xml:space="preserve">
+    <value>деактивирован</value>
+  </data>
+  <data name="CurrentIssuesReport.DaysOverdue" xml:space="preserve">
+    <value>Просрочка, дн.</value>
+  </data>
+  <data name="CurrentIssuesReport.Penalty" xml:space="preserve">
+    <value>Штраф, ₽</value>
+  </data>
+  <data name="DiscardsReport.PageTitle" xml:space="preserve">
+    <value>Отчёт по списаниям</value>
+  </data>
+  <data name="DiscardsReport.Title" xml:space="preserve">
+    <value>Списания</value>
+  </data>
+  <data name="DiscardsReport.TotalDiscards" xml:space="preserve">
+    <value>Всего списаний</value>
+  </data>
+  <data name="DiscardsReport.TotalCopies" xml:space="preserve">
+    <value>Всего экземпляров</value>
+  </data>
+  <data name="DiscardsReport.TotalCompensation" xml:space="preserve">
+    <value>Сумма компенсаций</value>
+  </data>
+  <data name="DiscardsReport.Empty" xml:space="preserve">
+    <value>Списаний нет.</value>
+  </data>
+  <data name="DiscardsReport.ApprovedBy" xml:space="preserve">
+    <value>Списал</value>
+  </data>
+  <data name="DiscardsReport.Compensation" xml:space="preserve">
+    <value>Компенсация, ₽</value>
+  </data>
+  <data name="AuditReport.Title" xml:space="preserve">
+    <value>Журнал аудита</value>
+  </data>
+  <data name="AuditReport.TotalRecords" xml:space="preserve">
+    <value>Всего записей</value>
+  </data>
+  <data name="AuditReport.Action" xml:space="preserve">
+    <value>Действие</value>
+  </data>
+  <data name="AuditReport.AllActions" xml:space="preserve">
+    <value>Все действия</value>
+  </data>
+  <data name="AuditReport.Hint" xml:space="preserve">
+    <value>&lt;b&gt;Двойной клик&lt;/b&gt; по записи — полная информация о действии</value>
+  </data>
 </root>
