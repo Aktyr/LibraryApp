@@ -27,6 +27,9 @@ public static partial class DI
                 .AddUnitOfWork()
                 .AddSmtpClient()
                 .AddUserManagementPolicy();
+
+        // Локализация ресурсов серверной части (email-шаблоны и прочее).
+        services.AddLocalization();
         return services;
     }
 

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Email 'Book issued' -->
+  <data name="BorrowConfirmation_Subject" xml:space="preserve">
+    <value>Book issued</value>
+  </data>
+  <data name="BorrowConfirmation_Body" xml:space="preserve">
+    <value>&lt;html&gt;&lt;body&gt;
+&lt;p&gt;Hello, {0}!&lt;/p&gt;
+&lt;p&gt;You have been issued the book: &lt;strong&gt;{1}&lt;/strong&gt;&lt;br/&gt;
+Author: {2}&lt;br/&gt;
+Return date: {3}&lt;/p&gt;
+&lt;p&gt;Best regards, Library.&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</value>
+  </data>
+
+  <!-- Email 'Return reminder' -->
+  <data name="ReturnReminder_Subject" xml:space="preserve">
+    <value>Reminder to return book ({0} days left)</value>
+  </data>
+  <data name="ReturnReminder_Body" xml:space="preserve">
+    <value>&lt;html&gt;&lt;body&gt;
+&lt;p&gt;Hello, {0}!&lt;/p&gt;
+&lt;p&gt;We remind you that the return deadline for the book &lt;strong&gt;{1}&lt;/strong&gt; expires in {2} days.&lt;br/&gt;
+Return date: {3}&lt;/p&gt;
+&lt;p&gt;Please return the book on time.&lt;/p&gt;
+&lt;p&gt;Best regards, Library.&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</value>
+  </data>
+
+  <!-- Email 'Overdue return' -->
+  <data name="OverdueNotification_Subject" xml:space="preserve">
+    <value>Overdue return of book</value>
+  </data>
+  <data name="OverdueNotification_Body" xml:space="preserve">
+    <value>&lt;html&gt;&lt;body&gt;
+&lt;p&gt;Hello, {0}!&lt;/p&gt;
+&lt;p&gt;The return deadline for the book &lt;strong&gt;{1}&lt;/strong&gt; expired {2} days ago.&lt;br/&gt;
+Fine amount: {3} rub.&lt;/p&gt;
+&lt;p&gt;Please return the book as soon as possible.&lt;/p&gt;
+&lt;p&gt;Best regards, Library.&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</value>
+  </data>
+
+  <!-- Email 'Borrow request approved' -->
+  <data name="BorrowRequestApproved_Subject" xml:space="preserve">
+    <value>Borrow request approved</value>
+  </data>
+  <data name="BorrowRequestApproved_Body" xml:space="preserve">
+    <value>&lt;html&gt;&lt;body&gt;
+&lt;p&gt;Hello, {0}!&lt;/p&gt;
+&lt;p&gt;Your request for the book "&lt;strong&gt;{1}&lt;/strong&gt;" has been approved.&lt;br/&gt;
+Pick up the book by {2}.&lt;/p&gt;
+{3}
+&lt;p&gt;Best regards, Library.&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</value>
+  </data>
+
+  <!-- Email 'Borrow request rejected' -->
+  <data name="BorrowRequestRejected_Subject" xml:space="preserve">
+    <value>Borrow request rejected</value>
+  </data>
+  <data name="BorrowRequestRejected_Body" xml:space="preserve">
+    <value>&lt;html&gt;&lt;body&gt;
+&lt;p&gt;Hello, {0}!&lt;/p&gt;
+&lt;p&gt;Unfortunately, your request for the book "&lt;strong&gt;{1}&lt;/strong&gt;" has been rejected.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Reason:&lt;/strong&gt; {2}&lt;/p&gt;
+&lt;p&gt;You may submit a new request for this or another book.&lt;/p&gt;
+&lt;p&gt;Best regards, Library.&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</value>
+  </data>
+
+  <!-- Email 'Reservation expired' -->
+  <data name="BorrowRequestExpired_Subject" xml:space="preserve">
+    <value>Reservation expired</value>
+  </data>
+  <data name="BorrowRequestExpired_Body" xml:space="preserve">
+    <value>&lt;html&gt;&lt;body&gt;
+&lt;p&gt;Hello, {0}!&lt;/p&gt;
+&lt;p&gt;The reservation period for the book "&lt;strong&gt;{1}&lt;/strong&gt;" has expired.&lt;br/&gt;
+The book is no longer reserved for you.&lt;/p&gt;
+&lt;p&gt;You may submit a new request for this or another book.&lt;/p&gt;
+&lt;p&gt;Best regards, Library.&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</value>
+  </data>
+
+  <!-- Warnings in approval email -->
+  <data name="BorrowRequestApproved_WarningsHeader" xml:space="preserve">
+    <value>&lt;p&gt;&lt;strong&gt;Please note:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;{0}&lt;/ul&gt;</value>
+  </data>
+  <data name="BorrowRequestApproved_WarningItem" xml:space="preserve">
+    <value>&lt;li&gt;{0}&lt;/li&gt;</value>
+  </data>
+</root>

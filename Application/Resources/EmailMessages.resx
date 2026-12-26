@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Письмо «Книга выдана» -->
+  <data name="BorrowConfirmation_Subject" xml:space="preserve">
+    <value>Книга выдана</value>
+  </data>
+  <data name="BorrowConfirmation_Body" xml:space="preserve">
+    <value>&lt;html&gt;&lt;body&gt;
+&lt;p&gt;Здравствуйте, {0}!&lt;/p&gt;
+&lt;p&gt;Вам выдана книга: &lt;strong&gt;{1}&lt;/strong&gt;&lt;br/&gt;
+Автор: {2}&lt;br/&gt;
+Дата возврата: {3}&lt;/p&gt;
+&lt;p&gt;С уважением, Библиотека.&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</value>
+  </data>
+
+  <!-- Письмо «Напоминание о возврате» -->
+  <data name="ReturnReminder_Subject" xml:space="preserve">
+    <value>Напоминание о возврате книги (осталось {0} дн.)</value>
+  </data>
+  <data name="ReturnReminder_Body" xml:space="preserve">
+    <value>&lt;html&gt;&lt;body&gt;
+&lt;p&gt;Здравствуйте, {0}!&lt;/p&gt;
+&lt;p&gt;Напоминаем, что срок возврата книги &lt;strong&gt;{1}&lt;/strong&gt; истекает через {2} дней.&lt;br/&gt;
+Дата возврата: {3}&lt;/p&gt;
+&lt;p&gt;Пожалуйста, верните книгу вовремя.&lt;/p&gt;
+&lt;p&gt;С уважением, Библиотека.&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</value>
+  </data>
+
+  <!-- Письмо «Просрочка возврата» -->
+  <data name="OverdueNotification_Subject" xml:space="preserve">
+    <value>Просрочка возврата книги</value>
+  </data>
+  <data name="OverdueNotification_Body" xml:space="preserve">
+    <value>&lt;html&gt;&lt;body&gt;
+&lt;p&gt;Здравствуйте, {0}!&lt;/p&gt;
+&lt;p&gt;Срок возврата книги &lt;strong&gt;{1}&lt;/strong&gt; истек {2} дней назад.&lt;br/&gt;
+Сумма штрафа: {3} руб.&lt;/p&gt;
+&lt;p&gt;Пожалуйста, верните книгу как можно скорее.&lt;/p&gt;
+&lt;p&gt;С уважением, Библиотека.&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</value>
+  </data>
+
+  <!-- Письмо «Заявка одобрена» -->
+  <data name="BorrowRequestApproved_Subject" xml:space="preserve">
+    <value>Заявка на книгу одобрена</value>
+  </data>
+  <data name="BorrowRequestApproved_Body" xml:space="preserve">
+    <value>&lt;html&gt;&lt;body&gt;
+&lt;p&gt;Здравствуйте, {0}!&lt;/p&gt;
+&lt;p&gt;Ваша заявка на книгу "&lt;strong&gt;{1}&lt;/strong&gt;" одобрена.&lt;br/&gt;
+Заберите книгу до {2}.&lt;/p&gt;
+{3}
+&lt;p&gt;С уважением, Библиотека.&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</value>
+  </data>
+
+  <!-- Письмо «Заявка отклонена» -->
+  <data name="BorrowRequestRejected_Subject" xml:space="preserve">
+    <value>Заявка на книгу отклонена</value>
+  </data>
+  <data name="BorrowRequestRejected_Body" xml:space="preserve">
+    <value>&lt;html&gt;&lt;body&gt;
+&lt;p&gt;Здравствуйте, {0}!&lt;/p&gt;
+&lt;p&gt;К сожалению, ваша заявка на книгу "&lt;strong&gt;{1}&lt;/strong&gt;" отклонена.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Причина:&lt;/strong&gt; {2}&lt;/p&gt;
+&lt;p&gt;Вы можете оформить новую заявку на эту или другую книгу.&lt;/p&gt;
+&lt;p&gt;С уважением, Библиотека.&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</value>
+  </data>
+
+  <!-- Письмо «Бронь истекла» -->
+  <data name="BorrowRequestExpired_Subject" xml:space="preserve">
+    <value>Срок действия брони истек</value>
+  </data>
+  <data name="BorrowRequestExpired_Body" xml:space="preserve">
+    <value>&lt;html&gt;&lt;body&gt;
+&lt;p&gt;Здравствуйте, {0}!&lt;/p&gt;
+&lt;p&gt;Срок действия вашей брони на книгу "&lt;strong&gt;{1}&lt;/strong&gt;" истек.&lt;br/&gt;
+Книга больше не зарезервирована за вами.&lt;/p&gt;
+&lt;p&gt;Вы можете оформить новую заявку на эту или другую книгу.&lt;/p&gt;
+&lt;p&gt;С уважением, Библиотека.&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</value>
+  </data>
+
+  <!-- Предупреждения в письме об одобрении -->
+  <data name="BorrowRequestApproved_WarningsHeader" xml:space="preserve">
+    <value>&lt;p&gt;&lt;strong&gt;Обратите внимание:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;{0}&lt;/ul&gt;</value>
+  </data>
+  <data name="BorrowRequestApproved_WarningItem" xml:space="preserve">
+    <value>&lt;li&gt;{0}&lt;/li&gt;</value>
+  </data>
+</root>
