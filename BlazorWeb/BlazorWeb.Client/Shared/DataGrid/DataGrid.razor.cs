@@ -107,6 +107,11 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     private bool contextMenuVisible;
     private double contextMenuX;
     private double contextMenuY;
+
+    // Текущий размер страницы. Параметр PageSize задаёт значение по умолчанию,
+    // а выбор пользователя (селектор или localStorage) хранится здесь, чтобы
+    // перерисовка родителя не сбрасывала его обратно к параметру.
+    private int _pageSize;
     private int _lastPageSize;
 
     private readonly List<FilterClause> filterClauses = new();
@@ -133,8 +138,9 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         toolbarActions = Actions.Where(a => a.ShowInToolbar).ToList();
         contextMenuActions = Actions.Where(a => a.ShowInContextMenu).ToList();
 
-        if (PageSize != _lastPageSize)
+        if (_pageSize == 0 || PageSize != _lastPageSize)
         {
+            _pageSize = PageSize;
             currentPage = 1;
             _lastPageSize = PageSize;
         }
@@ -157,10 +163,10 @@ public partial class DataGrid<TItem> : IAsyncDisposable
                 var savedRaw = await JS.InvokeAsync<string?>("localStorage.getItem", "dataGrid_pageSize");
                 if (int.TryParse(savedRaw, out var savedSize)
                     && PageSizeOptions.Contains(savedSize)
-                    && savedSize != PageSize)
+                    && savedSize != _pageSize)
                 {
-                    PageSize = savedSize;
-                    _lastPageSize = PageSize;
+                    _pageSize = savedSize;
+                    currentPage = 1;
 
                     if (IsServerSidePaging)
                     {
@@ -752,7 +758,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
 
     private int currentPage = 1;
     private readonly List<TItem> pageItems = new();
-    private int TotalPages => Math.Max(1, (TotalRows + PageSize - 1) / PageSize);
+    private int TotalPages => Math.Max(1, (TotalRows + _pageSize - 1) / _pageSize);
     private int TotalRows => IsServerSidePaging ? TotalCount : filteredItems.Count;
 
     private void RebuildPage()
@@ -765,9 +771,9 @@ public partial class DataGrid<TItem> : IAsyncDisposable
             return;
         }
 
-        var skip = (currentPage - 1) * PageSize;
+        var skip = (currentPage - 1) * _pageSize;
         pageItems.Clear();
-        pageItems.AddRange(filteredItems.Skip(skip).Take(PageSize));
+        pageItems.AddRange(filteredItems.Skip(skip).Take(_pageSize));
     }
 
     private IEnumerable<int> VisiblePages()
@@ -818,15 +824,14 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         }
 
         return OnPageRequest.InvokeAsync(
-            new DataGridPageRequest(currentPage, PageSize, sortColumn, sortDescending));
+            new DataGridPageRequest(currentPage, _pageSize, sortColumn, sortDescending));
     }
 
     private async Task OnPageSizeChanged(ChangeEventArgs e)
     {
         if (int.TryParse(e.Value?.ToString(), out var size) && size > 0)
         {
-            PageSize = size;
-            _lastPageSize = size;
+            _pageSize = size;
             currentPage = 1;
 
             if (IsServerSidePaging) await RequestPageAsync();

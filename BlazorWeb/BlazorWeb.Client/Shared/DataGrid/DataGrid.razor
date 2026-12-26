@@ -246,7 +246,7 @@
             {
                 var pageIndex = i;
                 var item = pageItems[pageIndex];
-                var absIndex = (currentPage - 1) * PageSize + pageIndex;
+                var absIndex = (currentPage - 1) * _pageSize + pageIndex;
                 var isSelected = IsSelected(item);
 
                 <tr @key="item"
@@ -314,7 +314,7 @@
             }
             else
             {
-                <text>@(((currentPage - 1) * PageSize) + 1)–@(Math.Min(currentPage * PageSize, TotalRows)) из @TotalRows</text>
+                <text>@(((currentPage - 1) * _pageSize) + 1)–@(Math.Min(currentPage * _pageSize, TotalRows)) из @TotalRows</text>
             }
         </span>
 
@@ -323,7 +323,7 @@
             <select class="dg-page-size" @onchange="OnPageSizeChanged">
                 @foreach (var size in PageSizeOptions)
                 {
-                    <option value="@size" selected="@(size == PageSize)">@size / стр.</option>
+                    <option value="@size" selected="@(size == _pageSize)">@size / стр.</option>
                 }
             </select>
         }
