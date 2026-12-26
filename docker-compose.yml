@@ -117,6 +117,27 @@ services:
       - caddy-data:/data
       - caddy-config:/config
 
+  # Автобэкапы PostgreSQL: pg_dump + проверка восстановления + ротация.
+  backup:
+    image: postgres:16-alpine
+    container_name: libapp-backup
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGPORT: 5432
+      PGDATABASE: ${POSTGRES_DB:-libapp}
+      PGUSER: ${POSTGRES_USER:-postgres}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+    volumes:
+      - ./tools/db-backup/pg-backup.sh:/usr/local/bin/pg-backup.sh:ro
+      - libapp-pgbackups:/backups
+    entrypoint: ["/bin/sh", "/usr/local/bin/pg-backup.sh"]
+
 volumes:
   libapp-pgdata:
     name: libapp-pgdata
@@ -126,3 +147,5 @@ volumes:
     name: libapp-caddy-data
   caddy-config:
     name: libapp-caddy-config
+  libapp-pgbackups:
+    name: libapp-pgbackups
