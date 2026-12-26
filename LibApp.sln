@@ -28,6 +28,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlazorWeb", "BlazorWeb\Blaz
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlazorWeb.Client", "BlazorWeb\BlazorWeb.Client\BlazorWeb.Client.csproj", "{58D45021-F8AB-4BAD-AA0A-89DB8BFED1DB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IntegrationTests", "IntegrationTests\IntegrationTests.csproj", "{15E73B77-15AA-4A1A-AF05-AD265FE925D6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -62,6 +64,10 @@ Global
 		{58D45021-F8AB-4BAD-AA0A-89DB8BFED1DB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{58D45021-F8AB-4BAD-AA0A-89DB8BFED1DB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{58D45021-F8AB-4BAD-AA0A-89DB8BFED1DB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{15E73B77-15AA-4A1A-AF05-AD265FE925D6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{15E73B77-15AA-4A1A-AF05-AD265FE925D6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{15E73B77-15AA-4A1A-AF05-AD265FE925D6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{15E73B77-15AA-4A1A-AF05-AD265FE925D6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -74,6 +80,7 @@ Global
 		{E1FF9A96-A9D7-4CB7-8FDB-7653EBE6974D} = {96BD67B8-3DC4-4EC0-A594-886F21805C5B}
 		{97D77943-521D-47A8-9D90-9914577A7DBE} = {96BD67B8-3DC4-4EC0-A594-886F21805C5B}
 		{58D45021-F8AB-4BAD-AA0A-89DB8BFED1DB} = {96BD67B8-3DC4-4EC0-A594-886F21805C5B}
+		{15E73B77-15AA-4A1A-AF05-AD265FE925D6} = {5B0E7C16-F40C-48CE-ADA6-2D2A1E977B5F}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {F0F32826-4466-403B-8981-D90D9E6CA45A}
