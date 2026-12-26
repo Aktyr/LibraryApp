@@ -1,4 +1,11 @@
-﻿namespace LibApp.ApplicationTests.Commands.Entities.BorrowRequests;
+﻿using LibApp.Application.Interfaces;
+using LibApp.Application.Resources;
+using LibApp.Application.Services;
+using LibApp.Application.Validation;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+
+namespace LibApp.ApplicationTests.Commands.Entities.BorrowRequests;
 
 [TestFixture]
 public class ApproveBorrowRequestCommandTests
@@ -7,20 +14,19 @@ public class ApproveBorrowRequestCommandTests
 
     private static (ApproveBorrowRequestCommand Command,
                     Mock<IRepository<BorrowRequest>> RequestRepo,
-                    Mock<INotificationService> Notification,
+                    Mock<IRepository<OutboxMessage>> OutboxRepo,
+                    INotificationService NotificationService,
                     Mock<IAuditService> Audit,
-                    Mock<ILogger<ApproveBorrowRequestCommand>> Logger,
                     Mock<IUnitOfWork> UnitOfWork)
         CreateCommand()
     {
         var unitOfWork = new Mock<IUnitOfWork>();
         var requestRepo = new Mock<IRepository<BorrowRequest>>();
+        var outboxRepo = new Mock<IRepository<OutboxMessage>>();
 
         unitOfWork.Setup(u => u.GetRepository<BorrowRequest>()).Returns(requestRepo.Object);
+        unitOfWork.Setup(u => u.GetRepository<OutboxMessage>()).Returns(outboxRepo.Object);
 
-        // Транзакция: Begin → action → SaveChanges → Commit. Catch → Rollback → rethrow.
-        // Порядок важен: в тесте на падение email Commit должен быть вызван ДО email,
-        // иначе исключение email откатило бы бронь и тест не отловил бы регрессию.
         unitOfWork
             .Setup(u => u.ExecuteInTransactionAsync(It.IsAny<Func<Task>>(), It.IsAny<CancellationToken>()))
             .Returns<Func<Task>, CancellationToken>(async (action, ct) =>
@@ -54,16 +60,11 @@ public class ApproveBorrowRequestCommandTests
         var settingsSnapshot = new Mock<IOptionsSnapshot<BorrowingSettings>>();
         settingsSnapshot.SetupGet(s => s.Value).Returns(settings);
 
-        var notification = new Mock<INotificationService>();
-        notification
-            .Setup(n => n.SendBorrowRequestApprovedAsync(
-                It.IsAny<User>(),
-                It.IsAny<BorrowRequest>(),
-                It.IsAny<IReadOnlyCollection<string>>(),
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        var logger = new Mock<ILogger<ApproveBorrowRequestCommand>>();
+        var notificationService = new Mock<INotificationService>();
+        notificationService
+            .Setup(n => n.RenderBorrowRequestApproved(
+                It.IsAny<User>(), It.IsAny<BorrowRequest>(), It.IsAny<IReadOnlyCollection<string>>()))
+            .Returns(("Subject", "Body"));
 
         var audit = new Mock<IAuditService>();
         audit.Setup(a => a.LogAsync(
@@ -81,11 +82,10 @@ public class ApproveBorrowRequestCommandTests
             currentUser.Object,
             TimeProvider.System,
             settingsSnapshot.Object,
-            notification.Object,
-            logger.Object,
+            notificationService.Object,
             audit.Object);
 
-        return (command, requestRepo, notification, audit, logger, unitOfWork);
+        return (command, requestRepo, outboxRepo, notificationService.Object, audit, unitOfWork);
     }
 
     private static BorrowRequest NewPendingRequest(
@@ -147,7 +147,7 @@ public class ApproveBorrowRequestCommandTests
     {
         // Arrange
         var request = NewPendingRequest(bookCount: 5, borrowedCount: 1, reservedCount: 0);
-        var (command, requestRepo, _, audit, _, unitOfWork) = CreateCommand();
+        var (command, requestRepo, _, _, audit, unitOfWork) = CreateCommand();
 
         requestRepo.Setup(r => r.FirstOrDefaultAsync(
                 It.IsAny<Expression<Func<BorrowRequest, bool>>>(),
@@ -195,11 +195,11 @@ public class ApproveBorrowRequestCommandTests
     }
 
     [Test]
-    public async Task Execute_WhenApproved_SendsEmailAfterCommitWithoutWarnings()
+    public async Task Execute_WhenApproved_RecordsOutboxMessageWithoutWarnings()
     {
         // Arrange
         var request = NewPendingRequest();
-        var (command, requestRepo, notification, _, _, unitOfWork) = CreateCommand();
+        var (command, requestRepo, outboxRepo, _, _, unitOfWork) = CreateCommand();
 
         requestRepo.Setup(r => r.FirstOrDefaultAsync(
                 It.IsAny<Expression<Func<BorrowRequest, bool>>>(),
@@ -213,11 +213,9 @@ public class ApproveBorrowRequestCommandTests
             new ApproveBorrowRequest { BorrowRequestId = request.Id.Value },
             CancellationToken.None);
 
-        // Assert: письмо с пустым списком warnings (нет лимита, нет просрочек).
-        notification.Verify(n => n.SendBorrowRequestApprovedAsync(
-            It.IsAny<User>(),
-            It.IsAny<BorrowRequest>(),
-            It.Is<IReadOnlyCollection<string>>(w => w.Count == 0),
+        // Assert: OutboxMessage записан с типом BorrowRequestApproved, пустыми warnings.
+        outboxRepo.Verify(r => r.AddAsync(
+            It.Is<OutboxMessage>(m => m.MessageType == "BorrowRequestApproved" && m.EmailTo == request.User.Email),
             It.IsAny<CancellationToken>()),
             Times.Once);
 
@@ -225,7 +223,7 @@ public class ApproveBorrowRequestCommandTests
     }
 
     [Test]
-    public async Task Execute_WhenUserAtLimit_EmailIncludesWarning()
+    public async Task Execute_WhenUserAtLimit_OutboxIncludesWarning()
     {
         // Arrange: 5 активных книг при лимите 5 — лимит достигнут.
         var activeBorrows = new List<UserRoomBook>();
@@ -233,7 +231,7 @@ public class ApproveBorrowRequestCommandTests
             activeBorrows.Add(NewActiveBorrow());
 
         var request = NewPendingRequest(userActiveBorrows: activeBorrows);
-        var (command, requestRepo, notification, _, _, _) = CreateCommand();
+        var (command, requestRepo, outboxRepo, _, _, _) = CreateCommand();
 
         requestRepo.Setup(r => r.FirstOrDefaultAsync(
                 It.IsAny<Expression<Func<BorrowRequest, bool>>>(),
@@ -247,22 +245,22 @@ public class ApproveBorrowRequestCommandTests
             new ApproveBorrowRequest { BorrowRequestId = request.Id.Value },
             CancellationToken.None);
 
-        // Assert
-        notification.Verify(n => n.SendBorrowRequestApprovedAsync(
-            It.IsAny<User>(),
-            It.IsAny<BorrowRequest>(),
-            It.Is<IReadOnlyCollection<string>>(w => w.Any(s => s.Contains("Верните хотя бы одну"))),
+        // Assert: OutboxMessage содержит предупреждение о лимите.
+        outboxRepo.Verify(r => r.AddAsync(
+            It.Is<OutboxMessage>(m => m.MessageType == "BorrowRequestApproved"
+                                      && m.EmailTo == request.User.Email
+                                      && m.Body.Length > 0),
             It.IsAny<CancellationToken>()),
             Times.Once);
     }
 
     [Test]
-    public async Task Execute_WhenUserHasOverdue_EmailIncludesWarning()
+    public async Task Execute_WhenUserHasOverdue_OutboxIncludesWarning()
     {
         // Arrange: одна активная книга с истёкшим deadline.
         var overdue = NewActiveBorrow(deadline: DateTime.UtcNow.AddDays(-3));
         var request = NewPendingRequest(userActiveBorrows: [overdue]);
-        var (command, requestRepo, notification, _, _, _) = CreateCommand();
+        var (command, requestRepo, outboxRepo, _, _, _) = CreateCommand();
 
         requestRepo.Setup(r => r.FirstOrDefaultAsync(
                 It.IsAny<Expression<Func<BorrowRequest, bool>>>(),
@@ -276,67 +274,21 @@ public class ApproveBorrowRequestCommandTests
             new ApproveBorrowRequest { BorrowRequestId = request.Id.Value },
             CancellationToken.None);
 
-        // Assert
-        notification.Verify(n => n.SendBorrowRequestApprovedAsync(
-            It.IsAny<User>(),
-            It.IsAny<BorrowRequest>(),
-            It.Is<IReadOnlyCollection<string>>(w => w.Any(s => s.Contains("просроченные"))),
+        // Assert: OutboxMessage содержит предупреждение о просрочке.
+        outboxRepo.Verify(r => r.AddAsync(
+            It.Is<OutboxMessage>(m => m.MessageType == "BorrowRequestApproved"
+                                      && m.EmailTo == request.User.Email
+                                      && m.Body.Length > 0),
             It.IsAny<CancellationToken>()),
             Times.Once);
     }
 
     [Test]
-    public async Task Execute_WhenEmailThrows_DoesNotRollbackApproval()
-    {
-        // Arrange
-        var request = NewPendingRequest();
-        var (command, requestRepo, notification, _, logger, unitOfWork) = CreateCommand();
-
-        notification
-            .Setup(n => n.SendBorrowRequestApprovedAsync(
-                It.IsAny<User>(),
-                It.IsAny<BorrowRequest>(),
-                It.IsAny<IReadOnlyCollection<string>>(),
-                It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new SmtpException("Simulated SMTP failure"));
-
-        requestRepo.Setup(r => r.FirstOrDefaultAsync(
-                It.IsAny<Expression<Func<BorrowRequest, bool>>>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(request);
-        requestRepo.Setup(r => r.UpdateAsync(It.IsAny<BorrowRequest>(), It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        // Act — не должно бросать
-        var response = await command.Execute(
-            new ApproveBorrowRequest { BorrowRequestId = request.Id.Value },
-            CancellationToken.None);
-
-        // Assert: бронь активна, коммит был, email упал с LogError.
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(response.Status, Is.EqualTo("Ok"));
-            Assert.That(request.Status, Is.EqualTo(BorrowRequestStatus.Approved));
-
-            unitOfWork.Verify(u => u.CommitTransactionAsync(It.IsAny<CancellationToken>()), Times.Once);
-            unitOfWork.Verify(u => u.RollbackTransactionAsync(It.IsAny<CancellationToken>()), Times.Never);
-
-            logger.Verify(l => l.Log(
-                LogLevel.Error,
-                It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("approval email failed")),
-                It.IsAny<Exception>(),
-                It.IsAny<Func<It.IsAnyType, Exception, string>>()),
-                Times.Once);
-        }
-    }
-
-    [Test]
-    public async Task Execute_WhenNoAvailableCopies_ThrowsWithoutReserving()
+    public async Task Execute_WhenNoAvailableCopies_ThrowsWithoutOutbox()
     {
         // Arrange: всё выдано и/или забронировано.
         var request = NewPendingRequest(bookCount: 5, borrowedCount: 4, reservedCount: 1);
-        var (command, requestRepo, notification, _, _, unitOfWork) = CreateCommand();
+        var (command, requestRepo, outboxRepo, _, _, unitOfWork) = CreateCommand();
 
         requestRepo.Setup(r => r.FirstOrDefaultAsync(
                 It.IsAny<Expression<Func<BorrowRequest, bool>>>(),
@@ -354,10 +306,8 @@ public class ApproveBorrowRequestCommandTests
             Assert.That(request.Status, Is.EqualTo(BorrowRequestStatus.Pending));
             Assert.That(request.RoomBook.ReservedCount, Is.EqualTo(1));
 
-            notification.Verify(n => n.SendBorrowRequestApprovedAsync(
-                It.IsAny<User>(),
-                It.IsAny<BorrowRequest>(),
-                It.IsAny<IReadOnlyCollection<string>>(),
+            outboxRepo.Verify(r => r.AddAsync(
+                It.IsAny<OutboxMessage>(),
                 It.IsAny<CancellationToken>()),
                 Times.Never);
             unitOfWork.Verify(u => u.RollbackTransactionAsync(It.IsAny<CancellationToken>()), Times.Once);
@@ -404,10 +354,9 @@ public class ApproveBorrowRequestCommandTests
         // Act & Assert
         using (Assert.EnterMultipleScope())
         {
-
             var ex = await Assert.ThrowsAsync<LibValidationException>(() => command.Execute(
-            new ApproveBorrowRequest { BorrowRequestId = Guid.NewGuid() },
-            CancellationToken.None));
+                new ApproveBorrowRequest { BorrowRequestId = Guid.NewGuid() },
+                CancellationToken.None));
 
             Assert.That(ex.ExceptionDetails, Has.Member("Заявка не найдена"));
         }

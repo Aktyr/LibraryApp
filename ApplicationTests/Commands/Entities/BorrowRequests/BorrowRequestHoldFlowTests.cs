@@ -1,3 +1,11 @@
+using LibApp.Application.Interfaces;
+using LibApp.Application.Resources;
+using LibApp.Application.Services;
+using LibApp.Application.Validation;
+using LibApp.Core.Entities;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+
 using LibApp.ApplicationTests.Helpers;
 
 namespace LibApp.ApplicationTests.Commands.Entities.BorrowRequests;
@@ -20,7 +28,8 @@ public class BorrowRequestHoldFlowTests
         public required ApproveBorrowRequestCommand Approve { get; init; }
         public required IssueBorrowRequestCommand Issue { get; init; }
         public required Mock<IBorrowingService> Borrowing { get; init; }
-        public required Mock<INotificationService> Notification { get; init; }
+        public required Mock<IRepository<OutboxMessage>> OutboxRepo { get; init; }
+        public required INotificationService NotificationService { get; init; }
         public required Mock<IAuditService> Audit { get; init; }
         public required Mock<IUnitOfWork> UnitOfWork { get; init; }
         public UserRoomBook? IssuedBorrow { get; set; }
@@ -31,8 +40,10 @@ public class BorrowRequestHoldFlowTests
         var clock = new ManualTimeProvider(Start);
         var unitOfWork = new Mock<IUnitOfWork>();
         var requestRepo = new Mock<IRepository<BorrowRequest>>();
+        var outboxRepo = new Mock<IRepository<OutboxMessage>>();
 
         unitOfWork.Setup(u => u.GetRepository<BorrowRequest>()).Returns(requestRepo.Object);
+        unitOfWork.Setup(u => u.GetRepository<OutboxMessage>()).Returns(outboxRepo.Object);
         unitOfWork
             .Setup(u => u.ExecuteInTransactionAsync(It.IsAny<Func<Task>>(), It.IsAny<CancellationToken>()))
             .Returns<Func<Task>, CancellationToken>(async (action, ct) =>
@@ -128,20 +139,14 @@ public class BorrowRequestHoldFlowTests
                 return fixture.IssuedBorrow;
             });
 
-        var notification = new Mock<INotificationService>();
-        notification
-            .Setup(n => n.SendBorrowRequestApprovedAsync(
-                It.IsAny<User>(),
-                It.IsAny<BorrowRequest>(),
-                It.IsAny<IReadOnlyCollection<string>>(),
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-        notification
-            .Setup(n => n.SendBorrowConfirmationAsync(
-                It.IsAny<User>(),
-                It.IsAny<UserRoomBook>(),
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+        var notificationService = new Mock<INotificationService>();
+        notificationService
+            .Setup(n => n.RenderBorrowRequestApproved(
+                It.IsAny<User>(), It.IsAny<BorrowRequest>(), It.IsAny<IReadOnlyCollection<string>>()))
+            .Returns(("Subject", "Body"));
+        notificationService
+            .Setup(n => n.RenderBorrowConfirmation(It.IsAny<User>(), It.IsAny<UserRoomBook>()))
+            .Returns(("Subject", "Body"));
 
         var audit = new Mock<IAuditService>();
         audit
@@ -160,7 +165,8 @@ public class BorrowRequestHoldFlowTests
             Clock = clock,
             Request = request,
             Borrowing = borrowing,
-            Notification = notification,
+            OutboxRepo = outboxRepo,
+            NotificationService = notificationService.Object,
             Audit = audit,
             UnitOfWork = unitOfWork,
             Approve = new ApproveBorrowRequestCommand(
@@ -168,16 +174,14 @@ public class BorrowRequestHoldFlowTests
                 currentUser.Object,
                 clock,
                 settingsSnapshot.Object,
-                notification.Object,
-                new Mock<ILogger<ApproveBorrowRequestCommand>>().Object,
+                notificationService.Object,
                 audit.Object),
             Issue = new IssueBorrowRequestCommand(
                 unitOfWork.Object,
                 borrowing.Object,
                 currentUser.Object,
                 clock,
-                notification.Object,
-                new Mock<ILogger<IssueBorrowRequestCommand>>().Object,
+                notificationService.Object,
                 audit.Object)
         };
 
@@ -255,11 +259,9 @@ public class BorrowRequestHoldFlowTests
             f.UnitOfWork.Verify(u => u.CommitTransactionAsync(It.IsAny<CancellationToken>()), Times.Exactly(2));
             f.UnitOfWork.Verify(u => u.RollbackTransactionAsync(It.IsAny<CancellationToken>()), Times.Never);
 
-            f.Notification.Verify(n => n.SendBorrowRequestApprovedAsync(
-                f.Request.User, f.Request, It.IsAny<IReadOnlyCollection<string>>(),
-                It.IsAny<CancellationToken>()), Times.Once);
-            f.Notification.Verify(n => n.SendBorrowConfirmationAsync(
-                f.Request.User, f.IssuedBorrow, It.IsAny<CancellationToken>()), Times.Once);
+            f.OutboxRepo.Verify(r => r.AddAsync(
+                It.IsAny<OutboxMessage>(),
+                It.IsAny<CancellationToken>()), Times.Exactly(2));
         }
     }
 
@@ -307,9 +309,9 @@ public class BorrowRequestHoldFlowTests
 
             f.UnitOfWork.Verify(u => u.CommitTransactionAsync(It.IsAny<CancellationToken>()), Times.Once);
             f.UnitOfWork.Verify(u => u.RollbackTransactionAsync(It.IsAny<CancellationToken>()), Times.Once);
-            f.Notification.Verify(n => n.SendBorrowConfirmationAsync(
-                It.IsAny<User>(), It.IsAny<UserRoomBook>(), It.IsAny<CancellationToken>()),
-                Times.Never);
+            f.OutboxRepo.Verify(r => r.AddAsync(
+                It.IsAny<OutboxMessage>(),
+                It.IsAny<CancellationToken>()), Times.Once);
         }
     }
 }

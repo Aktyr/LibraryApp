@@ -1,4 +1,6 @@
-﻿namespace LibApp.ApplicationTests;
+﻿using LibApp.Core.Entities;
+
+namespace LibApp.ApplicationTests;
 
 public class FakeUnitOfWork : IUnitOfWork
 {
@@ -49,6 +51,12 @@ public class FakeUnitOfWork : IUnitOfWork
         await action();
         await SaveChangesAsync(cancellationToken);
     }
+
+    public Task<List<T>> ExecuteSqlRawAsync<T>(string sql, params object[] parameters) where T : class
+        => Task.FromResult(new List<T>());
+
+    public Task<List<OutboxMessage>> ExecuteOutboxQueryAsync(string sql, CancellationToken cancellationToken = default, params object[] parameters)
+        => Task.FromResult(new List<OutboxMessage>());
 
     public void Dispose()
     {

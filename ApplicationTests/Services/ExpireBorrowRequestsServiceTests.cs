@@ -1,4 +1,11 @@
-﻿namespace LibApp.ApplicationTests.Services;
+﻿using LibApp.Application.Resources;
+using LibApp.Application.Services;
+using LibApp.Core.Entities;
+using LibApp.Core.Records;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+
+namespace LibApp.ApplicationTests.Services;
 
 [TestFixture]
 public class ExpireBorrowRequestsServiceTests
@@ -23,14 +30,21 @@ public class ExpireBorrowRequestsServiceTests
 
     private static (TestableExpireService Service,
                     Mock<IRepository<BorrowRequest>> RequestRepo,
+                    Mock<IRepository<OutboxMessage>> OutboxRepo,
                     Mock<IAuditService> Audit,
                     Mock<IUnitOfWork> UnitOfWork)
         CreateService(IEnumerable<BorrowRequest>? approvedRequests = null)
     {
         var unitOfWork = new Mock<IUnitOfWork>();
         var requestRepo = new Mock<IRepository<BorrowRequest>>();
+        var outboxRepo = new Mock<IRepository<OutboxMessage>>();
 
         unitOfWork.Setup(u => u.GetRepository<BorrowRequest>()).Returns(requestRepo.Object);
+        unitOfWork.Setup(u => u.GetRepository<OutboxMessage>()).Returns(outboxRepo.Object);
+        outboxRepo.Setup(r => r.AddAsync(
+                It.IsAny<OutboxMessage>(),
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
 
         unitOfWork
             .Setup(u => u.ExecuteInTransactionAsync(It.IsAny<Func<Task>>(), It.IsAny<CancellationToken>()))
@@ -78,9 +92,34 @@ public class ExpireBorrowRequestsServiceTests
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
+        var localizerMock = new Mock<IStringLocalizer<EmailMessages>>();
+        localizerMock
+            .Setup(l => l[It.IsAny<string>(), It.IsAny<object[]>()])
+            .Returns((string key, object[] args) => new LocalizedString(key, string.Format(key, args), false));
+        localizerMock
+            .Setup(l => l[It.IsAny<string>()])
+            .Returns((string key) => new LocalizedString(key, key, false));
+
         var services = new ServiceCollection();
         services.AddScoped(_ => unitOfWork.Object);
         services.AddScoped(_ => audit.Object);
+        services.AddScoped<INotificationService>(_ =>
+        {
+            var localizerMock = new Mock<IStringLocalizer<EmailMessages>>();
+            localizerMock
+                .Setup(l => l[It.IsAny<string>(), It.IsAny<object[]>()])
+                .Returns((string key, object[] args) => new LocalizedString(key, string.Format(key, args), false));
+            localizerMock
+                .Setup(l => l[It.IsAny<string>()])
+                .Returns((string key) => new LocalizedString(key, key, false));
+
+            return new EmailNotificationService(
+                new Mock<ILogger<EmailNotificationService>>().Object,
+                new EmailValidatorAsync(),
+                Options.Create(new NotificationSettings()),
+                new Mock<ISmtpClient>().Object,
+                localizerMock.Object);
+        });
         services.AddSingleton(TimeProvider.System);
         var sp = services.BuildServiceProvider();
 
@@ -90,7 +129,7 @@ public class ExpireBorrowRequestsServiceTests
         var logger = new Mock<ILogger<ExpireBorrowRequestsService>>();
 
         var service = new TestableExpireService(sp, logger.Object, settingsMonitor.Object);
-        return (service, requestRepo, audit, unitOfWork);
+        return (service, requestRepo, outboxRepo, audit, unitOfWork);
     }
 
     private static BorrowRequest NewApprovedRequest(DateTime expiresAt, int reservedCount = 1)
@@ -109,6 +148,16 @@ public class ExpireBorrowRequestsServiceTests
         {
             Id = new Id(Guid.NewGuid()),
             UserId = new Id(Guid.NewGuid()),
+            User = new User
+            {
+                Id = new Id(Guid.NewGuid()),
+                LastName = "Иванов",
+                FirstName = "Иван",
+                MiddleName = "Иванович",
+                Email = "ivanov@example.com",
+                SubscriptionStatus = SubscriptionStatus.Active,
+                RoomBooks = []
+            },
             RoomBookId = roomBook.Id,
             RoomBook = roomBook,
             Status = BorrowRequestStatus.Approved,
@@ -123,7 +172,7 @@ public class ExpireBorrowRequestsServiceTests
     public async Task ExpireAsync_WhenNoExpiredRequests_DoesNotWriteAudit()
     {
         // Arrange: репозиторий вернул пустой список (нет истёкших).
-        var (service, _, audit, unitOfWork) = CreateService(approvedRequests: []);
+        var (service, _, _, audit, unitOfWork) = CreateService(approvedRequests: []);
 
         // Act
         var count = await service.RunExpireAsync(CancellationToken.None);
@@ -152,7 +201,7 @@ public class ExpireBorrowRequestsServiceTests
     {
         // Arrange: бронь истекла час назад, ReservedCount = 1.
         var expired = NewApprovedRequest(DateTime.UtcNow.AddHours(-1), reservedCount: 1);
-        var (service, _, audit, _) = CreateService(approvedRequests: [expired]);
+        var (service, _, _, audit, _) = CreateService(approvedRequests: [expired]);
 
         // Act
         var count = await service.RunExpireAsync(CancellationToken.None);
@@ -184,7 +233,7 @@ public class ExpireBorrowRequestsServiceTests
         var b = NewApprovedRequest(DateTime.UtcNow.AddHours(-2), reservedCount: 1);
         var c = NewApprovedRequest(DateTime.UtcNow.AddHours(-3), reservedCount: 1);
 
-        var (service, _, audit, _) = CreateService(approvedRequests: [a, b, c]);
+        var (service, _, _, audit, _) = CreateService(approvedRequests: [a, b, c]);
 
         // Act
         var count = await service.RunExpireAsync(CancellationToken.None);
@@ -223,7 +272,7 @@ public class ExpireBorrowRequestsServiceTests
         var anomalous = NewApprovedRequest(expiresAt: default, reservedCount: 1);
         anomalous.ExpiresAt = null;
 
-        var (service, _, audit, _) = CreateService(approvedRequests: [anomalous]);
+        var (service, _, _, audit, _) = CreateService(approvedRequests: [anomalous]);
 
         // Act
         var count = await service.RunExpireAsync(CancellationToken.None);

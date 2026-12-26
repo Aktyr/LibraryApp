@@ -1,4 +1,7 @@
-﻿namespace LibApp.ApplicationTests.Services;
+﻿using LibApp.Application.Resources;
+using Microsoft.Extensions.Localization;
+
+namespace LibApp.ApplicationTests.Services;
 
 [TestFixture]
 public class EmailNotificationServiceTests
@@ -6,10 +9,18 @@ public class EmailNotificationServiceTests
     private static EmailNotificationService CreateService(
         NotificationSettings? settings = null,
         Mock<ILogger<EmailNotificationService>>? loggerMock = null,
-        Mock<ISmtpClient>? smtpMock = null)
+        Mock<ISmtpClient>? smtpMock = null,
+        Mock<IStringLocalizer<EmailMessages>>? localizerMock = null)
     {
         loggerMock ??= new Mock<ILogger<EmailNotificationService>>();
         smtpMock ??= new Mock<ISmtpClient>();
+        localizerMock ??= new Mock<IStringLocalizer<EmailMessages>>();
+        localizerMock
+            .Setup(l => l[It.IsAny<string>(), It.IsAny<object[]>()])
+            .Returns((string key, object[] args) => new LocalizedString(key, string.Format(key, args), false));
+        localizerMock
+            .Setup(l => l[It.IsAny<string>()])
+            .Returns((string key) => new LocalizedString(key, key, false));
         settings ??= new NotificationSettings
         {
             Enabled = false, // по умолчанию отключаем реальную отправку
@@ -21,7 +32,7 @@ public class EmailNotificationServiceTests
         };
         var options = Options.Create(settings);
         var validator = new EmailValidatorAsync();
-        return new EmailNotificationService(loggerMock.Object, validator, options, smtpMock.Object);
+        return new EmailNotificationService(loggerMock.Object, validator, options, smtpMock.Object, localizerMock.Object);
     }
 
     [Test]
