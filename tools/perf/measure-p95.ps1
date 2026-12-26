@@ -1,13 +1,15 @@
 param(
     [string]$BaseUrl = 'http://localhost:7272',
-    [ValidateSet('catalog', 'books', 'users', 'audit', 'profile', 'user-books', 'available-books')]
+    [ValidateSet('catalog', 'books', 'users', 'audit', 'profile', 'user-books', 'available-books', 'requests')]
     [string]$Endpoint = 'catalog',
     [int]$Requests = 100,
     [int]$Concurrency = 10,
     [string]$Email = '',
     [string]$Password = '',
     [string]$Token = '',
-    [string]$UserId = ''
+    [string]$UserId = '',
+    # Произвольный путь вместо сценария: для сравнения вариантов pageSize и т.п.
+    [string]$Path = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -20,6 +22,7 @@ $paths = @{
     'profile'    = '/api/users/my-profile'
     'user-books' = "/api/users/$UserId/books"
     'available-books' = "/api/rooms/available-books?userId=$UserId&pageNumber=1&pageSize=10&sortBy=title"
+    'requests'   = '/api/borrow-requests?pageNumber=1&pageSize=25&sortBy=created&sortDescending=true'
 }
 
 if (($Endpoint -eq 'user-books' -or $Endpoint -eq 'available-books') -and [string]::IsNullOrWhiteSpace($UserId)) {
@@ -36,7 +39,11 @@ if ([string]::IsNullOrWhiteSpace($Token) -and -not [string]::IsNullOrWhiteSpace(
     $Token = $login.token
 }
 
-$url = $BaseUrl.TrimEnd('/') + $paths[$Endpoint]
+$url = if ([string]::IsNullOrWhiteSpace($Path)) {
+    $BaseUrl.TrimEnd('/') + $paths[$Endpoint]
+} else {
+    $BaseUrl.TrimEnd('/') + $Path
+}
 
 Add-Type -ReferencedAssemblies 'System.Net.Http' -TypeDefinition @"
 using System;

@@ -15,6 +15,9 @@
 | Выдачи (`UserRoomBook`) | 50 000 |
 | Записи аудита | 100 000 |
 
+`seed-perf-requests.sql` добавляет 20 000 заявок на выдачу поверх этого сида
+(нужны пользователи и экземпляры из `seed-perf.sql`).
+
 Скрипт отказывается работать не в `libapp_perf` и не наполняет базу повторно.
 
 ## Подготовка
@@ -46,6 +49,10 @@ docker exec libapp-postgres psql -U postgres -d libapp_perf -c 'UPDATE library."
 # 5. Наполнение
 docker cp tools/perf/seed-perf.sql libapp-postgres:/tmp/seed-perf.sql
 docker exec libapp-postgres psql -U postgres -d libapp_perf -f /tmp/seed-perf.sql
+
+# 6. Заявки на выдачу (для сценария requests)
+docker cp tools/perf/seed-perf-requests.sql libapp-postgres:/tmp/seed-perf-requests.sql
+docker exec libapp-postgres psql -U postgres -d libapp_perf -f /tmp/seed-perf-requests.sql
 ```
 
 ## Замер
@@ -69,12 +76,23 @@ docker exec libapp-postgres psql -U postgres -d libapp_perf -f /tmp/seed-perf.sq
 # Доступные для выдачи экземпляры в профиле читателя (модалка «Доступные книги»)
 .\tools\perf\measure-p95.ps1 -Endpoint available-books -Requests 100 -Concurrency 10 -UserId <user-id> `
     -Email perf-admin@library.local -Password 'PerfAdmin123!'
+
+# Страница заявок на выдачу (библиотекарь/админ)
+.\tools\perf\measure-p95.ps1 -Endpoint requests -Requests 100 -Concurrency 10 `
+    -Email perf-admin@library.local -Password 'PerfAdmin123!'
+
+# Сравнение вариантов pageSize: тот же сценарий, старый размер страницы 200
+.\tools\perf\measure-p95.ps1 -Endpoint requests -Requests 50 -Concurrency 10 `
+    -Path '/api/borrow-requests?pageNumber=1&pageSize=200&sortBy=created&sortDescending=true' `
+    -Email perf-admin@library.local -Password 'PerfAdmin123!'
 ```
 
 Сценарии: `catalog` — поиск с `pageSize=20`; `books` — полная выгрузка каталога (`GET /api/books`, из UI больше не вызывается,
 эндпоинт остаётся для API-клиентов); `users` — страница пользователей `pageSize=20`; `audit` — страница журнала `pageSize=50`;
 `profile` — `/api/users/my-profile`; `user-books` — выдачи конкретного читателя; `available-books` — страница
-доступных экземпляров для читателя (`pageSize=10`, сортировка по названию).
+доступных экземпляров для читателя (`pageSize=10`, сортировка по названию); `requests` — страница заявок
+на выдачу (`pageSize=25`, сортировка по дате создания). Параметр `-Path` подставляет произвольный путь
+вместо сценария.
 
 ## Базовая линия (11.12.2026)
 
@@ -128,3 +146,19 @@ docker exec libapp-postgres psql -U postgres -d libapp_perf -f /tmp/seed-perf.sq
 | available-books (`pageSize=10`) | 100 / 10 | 25,2 | 55,6 | 57,7 | 1,6 КБ |
 
 До правки тот же экран собирался из `GET /api/rooms` и пакетного `POST /api/books/batch`: p95 754 мс при 7,9 МБ.
+
+## После серверной пагинации заявок (14.12.2026)
+
+`Requests` и `MyRequests` больше не держат `PageSize = 200`: поиск, сортировка и страница выполняются
+в `GetBorrowRequestsCommand` (`COUNT(*)` + `Skip/Take`), `TotalCount` приходит в ответе. Замер на той же
+`libapp_perf` с 20 000 заявок (`seed-perf-requests.sql`).
+
+| Сценарий | Запросов / конкурентность | p50, мс | p95, мс | p99, мс | Ответ |
+| --- | --- | ---: | ---: | ---: | ---: |
+| requests (`pageSize=25`) | 100 / 10 | 18,5 | 48,2 | 61,1 | 12,3 КБ |
+| requests (`pageSize=200`, старое поведение) | 50 / 10 | 32,6 | 50,2 | 55,2 | 98,1 КБ |
+
+Латентность на 20 000 строках почти одинаковая: сортировка по `CreatedAt` пока не покрыта индексом,
+и оба варианта сортируют всю таблицу заявок. Выигрыш — в объёме ответа и памяти (в 8 раз меньше),
+корректном `TotalCount` и поиске/фильтрах на сервере вместо клиента. Индекс по `CreatedAt` — следующий
+шаг, если сценарий станет горячим. `/my` — та же команда с фильтром по `UserId` из токена.
