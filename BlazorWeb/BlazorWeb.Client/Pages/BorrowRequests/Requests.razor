@@ -282,11 +282,11 @@ else
             FilterText = r => r.Status.DisplayName(),
             Template = item => b =>
             {
-                var (bg, fg, label) = StatusStyle(item.Status);
+                var (bg, fg) = BorrowRequestStatusStyle.Get(item.Status);
                 b.OpenElement(0, "span");
                 b.AddAttribute(1, "style",
                 $"background:{bg};color:{fg};padding:2px 10px;border-radius:10px;font-size:12px;");
-                b.AddContent(2, label);
+                b.AddContent(2, item.Status.DisplayName());
                 b.CloseElement();
             }
         },        
@@ -618,26 +618,4 @@ else
             await InvokeAsync(StateHasChanged);
         }
     }
-    // todo : вынести в отдельный класс, чтобы не дублировать
-    private static string StatusName(BorrowRequestStatus s) => s switch
-    {
-        BorrowRequestStatus.Pending => "Ожидает",
-        BorrowRequestStatus.Approved => "Забронирована",
-        BorrowRequestStatus.Rejected => "Отклонена",
-        BorrowRequestStatus.Cancelled => "Отменена",
-        BorrowRequestStatus.Expired => "Истекла",
-        BorrowRequestStatus.Completed => "Выдана",
-        _ => s.ToString()
-    };
-
-    private static (string Bg, string Fg, string Label) StatusStyle(BorrowRequestStatus s) => s switch
-    {
-        BorrowRequestStatus.Pending => ("#fff3d9", "#8a4b00", "Ожидает"),
-        BorrowRequestStatus.Approved => ("#e6f7ff", "#005a9e", "Забронирована"),
-        BorrowRequestStatus.Rejected => ("#fde7e9", "#a30000", "Отклонена"),
-        BorrowRequestStatus.Cancelled => ("#f3f3f3", "#555", "Отменена"),
-        BorrowRequestStatus.Expired => ("#f3f3f3", "#888", "Истекла"),
-        BorrowRequestStatus.Completed => ("#e6f7eb", "#0a7f2e", "Выдана"),
-        _ => ("#f3f3f3", "#555", s.ToString())
-    };
 }
