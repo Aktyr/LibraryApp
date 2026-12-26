@@ -6,11 +6,13 @@
     <div class="book-cover">
         @if (!string.IsNullOrWhiteSpace(Book.MainCoverUrl))
         {
-            <img src="@Book.MainCoverUrl" alt="@Book.Title" loading="lazy" />
+            @* Заглушка под картинкой: если обложка не загрузится, img удалится по onerror и покажется текст. *@
+            <div class="cover-fallback">Не удалось загрузить обложку</div>
+            <img src="@Book.MainCoverUrl" alt="@Book.Title" loading="lazy" onerror="this.remove()" />
         }
         else
         {
-            <div class="cover-placeholder">📖</div>
+            <div class="cover-placeholder">Нет обложки</div>
         }
         @if (Borrow is null && !IsAvailable)
         {

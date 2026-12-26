@@ -40,7 +40,11 @@ else
                 @if (book.Images != null && book.Images.Any())
                 {
                     var sortedImages = book.Images.OrderByDescending(i => i.IsMain).ThenBy(i => i.SortOrder).ToList();
-                    <img src="@sortedImages[0].Url" alt="@book.Title" class="main-cover shadow-sm" />
+                    <div class="detail-cover-wrap">
+                        @* Заглушка под картинкой: если обложка не загрузится, img удалится по onerror и покажется текст. *@
+                        <div class="detail-cover-placeholder">Не удалось загрузить обложку</div>
+                        <img src="@sortedImages[0].Url" alt="@book.Title" class="main-cover shadow-sm" onerror="this.remove()" />
+                    </div>
 
                     @if (sortedImages.Count > 1)
                     {
@@ -54,7 +58,7 @@ else
                 }
                 else
                 {
-                    <div class="detail-cover-placeholder">📖</div>
+                    <div class="detail-cover-placeholder">Нет обложки</div>
                 }
             </div>
         </div>
@@ -341,11 +345,40 @@ else
         top: 20px;
     }
 
-    .main-cover {
+    .detail-cover-wrap {
+        position: relative;
         width: 100%;
+        aspect-ratio: 2 / 3;
+    }
+
+    .detail-cover-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        background: #f5f5f5;
+        border-radius: 8px;
+        color: #888;
+        font-size: 13px;
+        text-align: center;
+        padding: 0 12px;
+    }
+
+    .detail-cover-wrap .detail-cover-placeholder {
+        position: absolute;
+        inset: 0;
+        aspect-ratio: auto;
+    }
+
+    .detail-cover-wrap .main-cover {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
         border-radius: 8px;
         object-fit: contain;
-        max-height: 600px;
+        background: #f5f5f5;
     }
 
     .thumbnails-grid {
