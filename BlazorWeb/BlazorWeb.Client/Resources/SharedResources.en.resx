@@ -675,4 +675,193 @@ Filters and sorting are applied.</value>
   <data name="AuditReport.Hint" xml:space="preserve">
     <value>&lt;b&gt;Double-click&lt;/b&gt; a record — full action details</value>
   </data>
+  <data name="Common.BackToProfile" xml:space="preserve">
+    <value>back to profile</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Common.Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="Column.Comment" xml:space="preserve">
+    <value>Comment</value>
+  </data>
+  <data name="Column.Created" xml:space="preserve">
+    <value>Created</value>
+  </data>
+  <data name="Column.PickupBy" xml:space="preserve">
+    <value>Pick up by</value>
+  </data>
+  <data name="Column.Processed" xml:space="preserve">
+    <value>Processed</value>
+  </data>
+  <data name="Column.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="MyBooks.EmptyText" xml:space="preserve">
+    <value>You have no books on loan. Go to the &lt;a href="/catalog"&gt;catalog&lt;/a&gt; to request a book.</value>
+  </data>
+  <data name="MyBooks.EmptyTitle" xml:space="preserve">
+    <value>No active loans</value>
+  </data>
+  <data name="MyBooks.Loading" xml:space="preserve">
+    <value>Loading books...</value>
+  </data>
+  <data name="MyBooks.Title" xml:space="preserve">
+    <value>My active books</value>
+  </data>
+  <data name="MyHistory.EmptyText" xml:space="preserve">
+    <value>You have not returned any books yet. Go to the &lt;a href="/catalog"&gt;catalog&lt;/a&gt; to borrow a book.</value>
+  </data>
+  <data name="MyHistory.EmptyTitle" xml:space="preserve">
+    <value>Your history is empty</value>
+  </data>
+  <data name="MyHistory.Loading" xml:space="preserve">
+    <value>Loading history...</value>
+  </data>
+  <data name="MyHistory.NothingFound" xml:space="preserve">
+    <value>No books found for "{0}".</value>
+  </data>
+  <data name="MyHistory.SearchAria" xml:space="preserve">
+    <value>Search reading history</value>
+  </data>
+  <data name="MyHistory.SearchPlaceholder" xml:space="preserve">
+    <value>Search by title, author, publisher, genre...</value>
+  </data>
+  <data name="MyHistory.Title" xml:space="preserve">
+    <value>Reading history</value>
+  </data>
+  <data name="MyProfile.ActiveBorrows" xml:space="preserve">
+    <value>Active loans</value>
+  </data>
+  <data name="MyProfile.BooksOnHand" xml:space="preserve">
+    <value>Books on hand</value>
+  </data>
+  <data name="MyProfile.ContactInfo" xml:space="preserve">
+    <value>Contact information</value>
+  </data>
+  <data name="MyProfile.DeleteAccount" xml:space="preserve">
+    <value>Delete account</value>
+  </data>
+  <data name="MyProfile.DeleteBlockedBorrowed" xml:space="preserve">
+    <value>Cannot delete: {0} active loans. Return all books first.</value>
+  </data>
+  <data name="MyProfile.DeleteBlockedPenalties" xml:space="preserve">
+    <value>Cannot delete: {0} unpaid penalties. Contact a librarian.</value>
+  </data>
+  <data name="MyProfile.DeleteConfirmButton" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="MyProfile.DeleteConfirmMessage" xml:space="preserve">
+    <value>Delete account?
+The account will be deactivated and you will be signed out. You can restore it at any time with your email and password on the sign-in page.
+Loan and penalty history will be kept.</value>
+  </data>
+  <data name="MyProfile.DeleteConfirmTitle" xml:space="preserve">
+    <value>Delete account</value>
+  </data>
+  <data name="MyProfile.DeleteConfirmWord" xml:space="preserve">
+    <value>DELETE</value>
+  </data>
+  <data name="MyProfile.Deleted" xml:space="preserve">
+    <value>Account deactivated</value>
+  </data>
+  <data name="MyProfile.DeleteError" xml:space="preserve">
+    <value>Failed to delete: {0}</value>
+  </data>
+  <data name="MyProfile.Edit" xml:space="preserve">
+    <value>Edit profile</value>
+  </data>
+  <data name="MyProfile.EditTitle" xml:space="preserve">
+    <value>Edit profile</value>
+  </data>
+  <data name="MyProfile.FirstName" xml:space="preserve">
+    <value>First name</value>
+  </data>
+  <data name="MyProfile.LastName" xml:space="preserve">
+    <value>Last name</value>
+  </data>
+  <data name="MyProfile.LoadError" xml:space="preserve">
+    <value>Failed to load profile: {0}</value>
+  </data>
+  <data name="MyProfile.LoadFailed" xml:space="preserve">
+    <value>Failed to load profile data. Your account may have been deleted.</value>
+  </data>
+  <data name="MyProfile.MiddleName" xml:space="preserve">
+    <value>Middle name</value>
+  </data>
+  <data name="MyProfile.Overdue" xml:space="preserve">
+    <value>Overdue</value>
+  </data>
+  <data name="MyProfile.Penalties" xml:space="preserve">
+    <value>Penalties</value>
+  </data>
+  <data name="MyProfile.RequestsSummary" xml:space="preserve">
+    <value>Pending: {0} · Reserved: {1}</value>
+  </data>
+  <data name="MyProfile.ReturnedBooks" xml:space="preserve">
+    <value>Returned books</value>
+  </data>
+  <data name="MyProfile.Security" xml:space="preserve">
+    <value>Security and sign-in</value>
+  </data>
+  <data name="MyProfile.SubscriptionFrozen" xml:space="preserve">
+    <value>is frozen</value>
+  </data>
+  <data name="MyProfile.SubscriptionPrefix" xml:space="preserve">
+    <value>Your profile</value>
+  </data>
+  <data name="MyProfile.SubscriptionSuffix" xml:space="preserve">
+    <value>New book issues are temporarily suspended.</value>
+  </data>
+  <data name="MyProfile.SubscriptionUnconfirmed" xml:space="preserve">
+    <value>is not confirmed</value>
+  </data>
+  <data name="MyProfile.Summary" xml:space="preserve">
+    <value>Summary</value>
+  </data>
+  <data name="MyProfile.Title" xml:space="preserve">
+    <value>My profile</value>
+  </data>
+  <data name="MyProfile.Updated" xml:space="preserve">
+    <value>Profile updated</value>
+  </data>
+  <data name="MyRequests.Approved" xml:space="preserve">
+    <value>Reserved</value>
+  </data>
+  <data name="MyRequests.CancelAction" xml:space="preserve">
+    <value>Cancel request</value>
+  </data>
+  <data name="MyRequests.CancelBookedMessage" xml:space="preserve">
+    <value>Cancel the reservation for "{0}"?
+The reserved copy will be returned to the collection and another reader can borrow it.</value>
+  </data>
+  <data name="MyRequests.CancelDismiss" xml:space="preserve">
+    <value>Keep request</value>
+  </data>
+  <data name="MyRequests.Cancelled" xml:space="preserve">
+    <value>Request cancelled</value>
+  </data>
+  <data name="MyRequests.CancelError" xml:space="preserve">
+    <value>Failed to cancel: {0}</value>
+  </data>
+  <data name="MyRequests.CancelPendingMessage" xml:space="preserve">
+    <value>Cancel the request for "{0}"?</value>
+  </data>
+  <data name="MyRequests.CancelTitle" xml:space="preserve">
+    <value>Cancel request</value>
+  </data>
+  <data name="MyRequests.EmptyText" xml:space="preserve">
+    <value>Go to the &lt;a href="/catalog"&gt;catalog&lt;/a&gt; to request a book.</value>
+  </data>
+  <data name="MyRequests.EmptyTitle" xml:space="preserve">
+    <value>No requests</value>
+  </data>
+  <data name="MyRequests.Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="MyRequests.Title" xml:space="preserve">
+    <value>My requests</value>
+  </data>
 </root>

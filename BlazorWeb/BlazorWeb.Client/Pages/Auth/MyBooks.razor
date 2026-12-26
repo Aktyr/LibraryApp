@@ -10,22 +10,23 @@
 @inject IBookApiClient BookClient
 @inject NavigationManager Nav
 @inject IToastService Toast
+@inject IStringLocalizer<SharedResources> L
 
-<PageTitle>Мои активные книги</PageTitle>
-<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/my-profile"))" BackText="в профиль" OnRefresh="LoadAsync" IsLoading="@isLoading" />
-<h1>Мои активные книги</h1>
+<PageTitle>@L["MyBooks.Title"]</PageTitle>
+<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/my-profile"))" BackText="@L["Common.BackToProfile"]" OnRefresh="LoadAsync" IsLoading="@isLoading" />
+<h1>@L["MyBooks.Title"]</h1>
 @if (isLoading)
 {
     <div class="text-center py-5">
         <div class="spinner-border text-primary" role="status"></div>
-        <p class="mt-2 text-muted">Загрузка книг...</p>
+        <p class="mt-2 text-muted">@L["MyBooks.Loading"]</p>
     </div>
 }
 else if (activeItems.Count == 0)
 {
     <div class="alert alert-info mt-4">
-        <h4 class="alert-heading">Нет активных выдач</h4>
-        <p class="mb-0">У вас нет книг на руках. Перейдите в <a href="/catalog">каталог</a>, чтобы запросить книгу.</p>
+        <h4 class="alert-heading">@L["MyBooks.EmptyTitle"]</h4>
+        <p class="mb-0">@((MarkupString)L["MyBooks.EmptyText"].Value)</p>
     </div>
 }
 else
@@ -71,7 +72,7 @@ else
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка загрузки: {ex.Message}");
+            Toast.ShowError(L["Common.LoadError", ex.Message]);
         }
         finally
         {

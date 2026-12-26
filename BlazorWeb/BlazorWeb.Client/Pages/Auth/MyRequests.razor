@@ -10,29 +10,30 @@
 @inject IConfirmService Confirm
 @inject IToastService Toast
 @inject NavigationManager Nav
+@inject IStringLocalizer<SharedResources> L
 
-<PageTitle>Мои заявки</PageTitle>
-<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/my-profile"))" BackText="в профиль" OnRefresh="RefreshAsync" IsLoading="@isLoading" />
-<h1>Мои заявки</h1>
+<PageTitle>@L["MyRequests.Title"]</PageTitle>
+<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/my-profile"))" BackText="@L["Common.BackToProfile"]" OnRefresh="RefreshAsync" IsLoading="@isLoading" />
+<h1>@L["MyRequests.Title"]</h1>
 @* Грид не размонтируем при обновлении: иначе при вводе в поиск
    поле ввода и его текст теряются. Загрузку показывает PageHeader. *@
 @if (requests == null)
 {
-    <p>Загрузка...</p>
+    <p>@L["Common.Loading"]</p>
 }
 else
 {
     <div class="d-flex gap-4 mb-3">
         <div>
-            <small class="text-muted d-block">Всего</small>
+            <small class="text-muted d-block">@L["Common.Total"]</small>
             <span class="fs-5 fw-semibold">@totalCount</span>
         </div>
         <div>
-            <small class="text-muted d-block">Ожидают</small>
+            <small class="text-muted d-block">@L["MyRequests.Pending"]</small>
             <span class="fs-5 fw-semibold @(pendingCount > 0 ? "text-warning" : "")">@pendingCount</span>
         </div>
         <div>
-            <small class="text-muted d-block">Забронированы</small>
+            <small class="text-muted d-block">@L["MyRequests.Approved"]</small>
             <span class="fs-5 fw-semibold @(approvedCount > 0 ? "text-info" : "")">@approvedCount</span>
         </div>
     </div>
@@ -41,8 +42,8 @@ else
     @if (totalCount == 0 && string.IsNullOrWhiteSpace(search))
     {
         <div class="alert alert-info mt-4">
-            <h4 class="alert-heading">Заявок нет</h4>
-            <p class="mb-0">Перейдите в <a href="/catalog">каталог</a>, чтобы запросить книгу.</p>
+            <h4 class="alert-heading">@L["MyRequests.EmptyTitle"]</h4>
+            <p class="mb-0">@((MarkupString)L["MyRequests.EmptyText"].Value)</p>
         </div>
     }
     else
@@ -84,7 +85,7 @@ else
     {
         new()
         {
-            Title = "Создана",
+            Title = L["Column.Created"],
             Width = 150,
             ServerSortKey = "created",
             FilterKind = FilterKind.Date,
@@ -92,12 +93,12 @@ else
             FilterText = r => r.CreatedAt.ToString("yyyy-MM-dd"),
             Template = item => b => b.AddContent(0, item.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm"))
         },
-        new() { Title = "Книга", Width = 260, ServerSortKey = "book", Value = r => r.BookTitle, FilterText = r => r.BookTitle },
-        new() { Title = "Автор", Width = 180, ServerSortKey = "author", Value = r => r.BookAuthor },
-        new() { Title = "Комната", Width = 140, ServerSortKey = "room", Value = r => r.RoomName },
+        new() { Title = L["Column.Book"], Width = 260, ServerSortKey = "book", Value = r => r.BookTitle, FilterText = r => r.BookTitle },
+        new() { Title = L["Column.Author"], Width = 180, ServerSortKey = "author", Value = r => r.BookAuthor },
+        new() { Title = L["Column.Room"], Width = 140, ServerSortKey = "room", Value = r => r.RoomName },
         new()
         {
-            Title = "Статус",
+            Title = L["Column.Status"],
             Width = 140,
             ServerSortKey = "status",
             Value = r => r.Status,
@@ -116,7 +117,7 @@ else
         },
         new()
         {
-            Title = "Обработана",
+            Title = L["Column.Processed"],
             Width = 150,
             ServerSortKey = "processed",
             FilterKind = FilterKind.Date,
@@ -127,7 +128,7 @@ else
         },
         new()
         {
-            Title = "Забрать до",
+            Title = L["Column.PickupBy"],
             Width = 150,
             ServerSortKey = "expires",
             FilterKind = FilterKind.Date,
@@ -138,7 +139,7 @@ else
         },
         new()
         {
-            Title = "Комментарий",
+            Title = L["Column.Comment"],
             Width = 260,
             ServerSortKey = "comment",
             Value = r => r.Comment ?? "",
@@ -160,7 +161,7 @@ else
     {
         new()
         {
-            Label = "Отменить заявку",
+            Label = L["MyRequests.CancelAction"],
             Icon = "🚫",
             MinSelection = 1,
             CanExecute = s => s.Count == 1
@@ -220,7 +221,7 @@ else
         catch (Exception ex)
         {
             if (cts.IsCancellationRequested) return;
-            Toast.ShowError($"Ошибка загрузки: {ex.Message}");
+            Toast.ShowError(L["Common.LoadError", ex.Message]);
             requests = new();
             totalCount = 0;
         }
@@ -272,25 +273,24 @@ else
     private async Task CancelRequestAsync(BorrowRequestDTO request)
     {
         var message = request.Status == BorrowRequestStatus.Approved
-            ? $"Отменить бронь на книгу «{request.BookTitle}»?\n" +
-              "Забронированный экземпляр вернётся в фонд, и его сможет взять другой читатель."
-            : $"Отменить заявку на книгу «{request.BookTitle}»?";
+            ? L["MyRequests.CancelBookedMessage", request.BookTitle]
+            : L["MyRequests.CancelPendingMessage", request.BookTitle];
         var confirmed = await Confirm.AskAsync(
             message,
-            title: "Отмена заявки",
-            confirmText: "Отменить заявку",
-            cancelText: "Не отменять");
+            title: L["MyRequests.CancelTitle"],
+            confirmText: L["MyRequests.CancelAction"],
+            cancelText: L["MyRequests.CancelDismiss"]);
         if (!confirmed) return;
         try
         {
             await BorrowRequestClient.CancelAsync(
                 request.Id, new CancelBorrowRequest());
-            Toast.ShowSuccess("Заявка отменена");
+            Toast.ShowSuccess(L["MyRequests.Cancelled"]);
             await RefreshCoreAsync();
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка отмены: {ex.Message}");
+            Toast.ShowError(L["MyRequests.CancelError", ex.Message]);
         }
     }
 }

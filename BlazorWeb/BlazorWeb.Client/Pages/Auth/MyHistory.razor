@@ -10,22 +10,23 @@
 @inject IBookApiClient BookClient
 @inject NavigationManager Nav
 @inject IToastService Toast
+@inject IStringLocalizer<SharedResources> L
 
-<PageTitle>История прочитанного</PageTitle>
-<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/my-profile"))" BackText="в профиль" OnRefresh="LoadAsync" IsLoading="@isLoading" />
-<h1>История прочитанного</h1>
+<PageTitle>@L["MyHistory.Title"]</PageTitle>
+<PageHeader BackUrl="@(BackLink.Resolve(Nav, "/my-profile"))" BackText="@L["Common.BackToProfile"]" OnRefresh="LoadAsync" IsLoading="@isLoading" />
+<h1>@L["MyHistory.Title"]</h1>
 @if (isLoading)
 {
     <div class="text-center py-5">
         <div class="spinner-border text-primary" role="status"></div>
-        <p class="mt-2 text-muted">Загрузка истории...</p>
+        <p class="mt-2 text-muted">@L["MyHistory.Loading"]</p>
     </div>
 }
 else if (readBooks.Count == 0)
 {
     <div class="alert alert-info mt-4">
-        <h4 class="alert-heading">История пуста</h4>
-        <p class="mb-0">Вы ещё не вернули ни одной книги. Перейдите в <a href="/catalog">каталог</a>, чтобы взять книгу.</p>
+        <h4 class="alert-heading">@L["MyHistory.EmptyTitle"]</h4>
+        <p class="mb-0">@((MarkupString)L["MyHistory.EmptyText"].Value)</p>
     </div>
 }
 else
@@ -33,15 +34,15 @@ else
     <div class="history-search">
         <input type="search"
                class="form-control"
-               placeholder="Поиск по названию, автору, издательству, жанру..."
-               aria-label="Поиск по истории прочитанного"
+               placeholder="@L["MyHistory.SearchPlaceholder"]"
+               aria-label="@L["MyHistory.SearchAria"]"
                @bind="query"
                @bind:event="oninput" />
     </div>
     @if (FilteredBooks.Count == 0)
     {
         <div class="alert alert-info mt-4">
-            <p class="mb-0">Книги по запросу «@query» не найдены.</p>
+            <p class="mb-0">@L["MyHistory.NothingFound", query]</p>
         </div>
     }
     else
@@ -101,7 +102,7 @@ else
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка загрузки: {ex.Message}");
+            Toast.ShowError(L["Common.LoadError", ex.Message]);
         }
         finally
         {

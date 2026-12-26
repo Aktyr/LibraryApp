@@ -675,4 +675,193 @@
   <data name="AuditReport.Hint" xml:space="preserve">
     <value>&lt;b&gt;Двойной клик&lt;/b&gt; по записи — полная информация о действии</value>
   </data>
+  <data name="Common.BackToProfile" xml:space="preserve">
+    <value>в профиль</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="Common.Total" xml:space="preserve">
+    <value>Всего</value>
+  </data>
+  <data name="Column.Comment" xml:space="preserve">
+    <value>Комментарий</value>
+  </data>
+  <data name="Column.Created" xml:space="preserve">
+    <value>Создана</value>
+  </data>
+  <data name="Column.PickupBy" xml:space="preserve">
+    <value>Забрать до</value>
+  </data>
+  <data name="Column.Processed" xml:space="preserve">
+    <value>Обработана</value>
+  </data>
+  <data name="Column.Status" xml:space="preserve">
+    <value>Статус</value>
+  </data>
+  <data name="MyBooks.EmptyText" xml:space="preserve">
+    <value>У вас нет книг на руках. Перейдите в &lt;a href="/catalog"&gt;каталог&lt;/a&gt;, чтобы запросить книгу.</value>
+  </data>
+  <data name="MyBooks.EmptyTitle" xml:space="preserve">
+    <value>Нет активных выдач</value>
+  </data>
+  <data name="MyBooks.Loading" xml:space="preserve">
+    <value>Загрузка книг...</value>
+  </data>
+  <data name="MyBooks.Title" xml:space="preserve">
+    <value>Мои активные книги</value>
+  </data>
+  <data name="MyHistory.EmptyText" xml:space="preserve">
+    <value>Вы ещё не вернули ни одной книги. Перейдите в &lt;a href="/catalog"&gt;каталог&lt;/a&gt;, чтобы взять книгу.</value>
+  </data>
+  <data name="MyHistory.EmptyTitle" xml:space="preserve">
+    <value>История пуста</value>
+  </data>
+  <data name="MyHistory.Loading" xml:space="preserve">
+    <value>Загрузка истории...</value>
+  </data>
+  <data name="MyHistory.NothingFound" xml:space="preserve">
+    <value>Книги по запросу «{0}» не найдены.</value>
+  </data>
+  <data name="MyHistory.SearchAria" xml:space="preserve">
+    <value>Поиск по истории прочитанного</value>
+  </data>
+  <data name="MyHistory.SearchPlaceholder" xml:space="preserve">
+    <value>Поиск по названию, автору, издательству, жанру...</value>
+  </data>
+  <data name="MyHistory.Title" xml:space="preserve">
+    <value>История прочитанного</value>
+  </data>
+  <data name="MyProfile.ActiveBorrows" xml:space="preserve">
+    <value>Активных выдач</value>
+  </data>
+  <data name="MyProfile.BooksOnHand" xml:space="preserve">
+    <value>Книги на руках</value>
+  </data>
+  <data name="MyProfile.ContactInfo" xml:space="preserve">
+    <value>Контактная информация</value>
+  </data>
+  <data name="MyProfile.DeleteAccount" xml:space="preserve">
+    <value>Удалить аккаунт</value>
+  </data>
+  <data name="MyProfile.DeleteBlockedBorrowed" xml:space="preserve">
+    <value>Нельзя удалить: {0} активных выдач. Сначала верните все книги.</value>
+  </data>
+  <data name="MyProfile.DeleteBlockedPenalties" xml:space="preserve">
+    <value>Нельзя удалить: {0} неоплаченных штрафов. Обратитесь к библиотекарю.</value>
+  </data>
+  <data name="MyProfile.DeleteConfirmButton" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="MyProfile.DeleteConfirmMessage" xml:space="preserve">
+    <value>Удалить аккаунт?
+Аккаунт будет деактивирован, вы выйдете из системы. Восстановить можно в любой момент по email и паролю на странице входа.
+История выдач и штрафов сохранится.</value>
+  </data>
+  <data name="MyProfile.DeleteConfirmTitle" xml:space="preserve">
+    <value>Удаление аккаунта</value>
+  </data>
+  <data name="MyProfile.DeleteConfirmWord" xml:space="preserve">
+    <value>УДАЛИТЬ</value>
+  </data>
+  <data name="MyProfile.Deleted" xml:space="preserve">
+    <value>Аккаунт деактивирован</value>
+  </data>
+  <data name="MyProfile.DeleteError" xml:space="preserve">
+    <value>Ошибка удаления: {0}</value>
+  </data>
+  <data name="MyProfile.Edit" xml:space="preserve">
+    <value>Редактировать профиль</value>
+  </data>
+  <data name="MyProfile.EditTitle" xml:space="preserve">
+    <value>Редактирование профиля</value>
+  </data>
+  <data name="MyProfile.FirstName" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="MyProfile.LastName" xml:space="preserve">
+    <value>Фамилия</value>
+  </data>
+  <data name="MyProfile.LoadError" xml:space="preserve">
+    <value>Ошибка загрузки профиля: {0}</value>
+  </data>
+  <data name="MyProfile.LoadFailed" xml:space="preserve">
+    <value>Не удалось загрузить данные профиля. Возможно, ваша учетная запись удалена.</value>
+  </data>
+  <data name="MyProfile.MiddleName" xml:space="preserve">
+    <value>Отчество</value>
+  </data>
+  <data name="MyProfile.Overdue" xml:space="preserve">
+    <value>Просрочено</value>
+  </data>
+  <data name="MyProfile.Penalties" xml:space="preserve">
+    <value>Штрафы</value>
+  </data>
+  <data name="MyProfile.RequestsSummary" xml:space="preserve">
+    <value>Ожидают: {0} · Забронированы: {1}</value>
+  </data>
+  <data name="MyProfile.ReturnedBooks" xml:space="preserve">
+    <value>Возвращённые книги</value>
+  </data>
+  <data name="MyProfile.Security" xml:space="preserve">
+    <value>Безопасность и вход</value>
+  </data>
+  <data name="MyProfile.SubscriptionFrozen" xml:space="preserve">
+    <value>заморожен</value>
+  </data>
+  <data name="MyProfile.SubscriptionPrefix" xml:space="preserve">
+    <value>Ваш профиль</value>
+  </data>
+  <data name="MyProfile.SubscriptionSuffix" xml:space="preserve">
+    <value>Выдача новых книг временно приостановлена.</value>
+  </data>
+  <data name="MyProfile.SubscriptionUnconfirmed" xml:space="preserve">
+    <value>не подтверждён</value>
+  </data>
+  <data name="MyProfile.Summary" xml:space="preserve">
+    <value>Сводка</value>
+  </data>
+  <data name="MyProfile.Title" xml:space="preserve">
+    <value>Мой профиль</value>
+  </data>
+  <data name="MyProfile.Updated" xml:space="preserve">
+    <value>Профиль обновлён</value>
+  </data>
+  <data name="MyRequests.Approved" xml:space="preserve">
+    <value>Забронированы</value>
+  </data>
+  <data name="MyRequests.CancelAction" xml:space="preserve">
+    <value>Отменить заявку</value>
+  </data>
+  <data name="MyRequests.CancelBookedMessage" xml:space="preserve">
+    <value>Отменить бронь на книгу «{0}»?
+Забронированный экземпляр вернётся в фонд, и его сможет взять другой читатель.</value>
+  </data>
+  <data name="MyRequests.CancelDismiss" xml:space="preserve">
+    <value>Не отменять</value>
+  </data>
+  <data name="MyRequests.Cancelled" xml:space="preserve">
+    <value>Заявка отменена</value>
+  </data>
+  <data name="MyRequests.CancelError" xml:space="preserve">
+    <value>Ошибка отмены: {0}</value>
+  </data>
+  <data name="MyRequests.CancelPendingMessage" xml:space="preserve">
+    <value>Отменить заявку на книгу «{0}»?</value>
+  </data>
+  <data name="MyRequests.CancelTitle" xml:space="preserve">
+    <value>Отмена заявки</value>
+  </data>
+  <data name="MyRequests.EmptyText" xml:space="preserve">
+    <value>Перейдите в &lt;a href="/catalog"&gt;каталог&lt;/a&gt;, чтобы запросить книгу.</value>
+  </data>
+  <data name="MyRequests.EmptyTitle" xml:space="preserve">
+    <value>Заявок нет</value>
+  </data>
+  <data name="MyRequests.Pending" xml:space="preserve">
+    <value>Ожидают</value>
+  </data>
+  <data name="MyRequests.Title" xml:space="preserve">
+    <value>Мои заявки</value>
+  </data>
 </root>

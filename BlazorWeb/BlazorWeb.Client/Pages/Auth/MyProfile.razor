@@ -17,7 +17,8 @@
 @inject NavigationManager Nav
 @inject IConfirmService Confirm
 @inject IToastService Toast
-<PageTitle>Мой профиль</PageTitle>
+@inject IStringLocalizer<SharedResources> L
+<PageTitle>@L["MyProfile.Title"]</PageTitle>
 <PageHeader OnRefresh="LoadAsync" IsLoading="@isLoading">
     <ChildContent>
         @if (user != null)
@@ -25,10 +26,10 @@
             <button class="btn btn-sm btn-outline-secondary"
                     @onclick="OpenEditDialog"
                     disabled="@isLoading">
-                ✏️ Редактировать профиль
+                ✏️ @L["MyProfile.Edit"]
             </button>
             <a class="btn btn-sm btn-outline-secondary" href="Account/Manage/Email">
-                🔐 Безопасность и вход
+                🔐 @L["MyProfile.Security"]
             </a>
             @if (user.Role != UserRole.Admin)
             {
@@ -36,7 +37,7 @@
                     <button class="btn btn-sm btn-outline-danger"
                             @onclick="DeleteAccountAsync"
                             disabled="@(isLoading || !CanDeleteAccount)">
-                        🗑️ Удалить аккаунт
+                        🗑️ @L["MyProfile.DeleteAccount"]
                     </button>
                 </span>
             }
@@ -46,12 +47,12 @@
 
 @if (isLoading)
 {
-    <p>Загрузка...</p>
+    <p>@L["Common.Loading"]</p>
 }
 else if (user == null)
 {
     <div class="alert alert-warning">
-        Не удалось загрузить данные профиля. Возможно, ваша учетная запись удалена.
+        @L["MyProfile.LoadFailed"]
     </div>
 }
 else
@@ -70,24 +71,24 @@ else
     @if (user.SubscriptionStatus != SubscriptionStatus.Active)
     {
         <div class="alert alert-warning py-2 mb-4">
-            ⚠️ Ваш Профиль <strong>@(user.SubscriptionStatus == SubscriptionStatus.Unconfirmed ? "не подтверждён" : "заморожен")</strong>.
-            Выдача новых книг временно приостановлена.
+            ⚠️ @L["MyProfile.SubscriptionPrefix"] <strong>@(user.SubscriptionStatus == SubscriptionStatus.Unconfirmed ? L["MyProfile.SubscriptionUnconfirmed"] : L["MyProfile.SubscriptionFrozen"])</strong>.
+            @L["MyProfile.SubscriptionSuffix"]
         </div>
     }
 
     <div class="mb-4">
-        <h4 class="mb-3">Сводка</h4>
+        <h4 class="mb-3">@L["MyProfile.Summary"]</h4>
         <div class="d-flex gap-4 align-items-start flex-wrap">
             <div>
-                <small class="text-muted d-block">Активных выдач</small>
+                <small class="text-muted d-block">@L["MyProfile.ActiveBorrows"]</small>
                 <span class="fs-5 fw-semibold">@user.ActiveBorrowedCount / @MaxBooksPerUser</span>
             </div>
             <div>
-                <small class="text-muted d-block">Просрочено</small>
+                <small class="text-muted d-block">@L["MyProfile.Overdue"]</small>
                 <span class="fs-5 fw-semibold @(overdueCount > 0 ? "text-danger" : "")">@overdueCount</span>
             </div>
             <div>
-                <small class="text-muted d-block">Штрафы</small>
+                <small class="text-muted d-block">@L["MyProfile.Penalties"]</small>
                 <span class="fs-5 fw-semibold @(totalPenalty > 0 ? "text-danger" : "")">@totalPenalty.ToString("0.##") ₽</span>
             </div>
         </div>
@@ -97,26 +98,26 @@ else
         <div class="col-md-4">
             <a href="/my-books" class="profile-nav-card text-decoration-none">
                 <div class="profile-nav-icon">📚</div>
-                <div class="profile-nav-title">Мои активные книги</div>
+                <div class="profile-nav-title">@L["MyBooks.Title"]</div>
                 <div class="profile-nav-count">@activeBorrows.Count</div>
-                <div class="profile-nav-hint">Книги на руках</div>
+                <div class="profile-nav-hint">@L["MyProfile.BooksOnHand"]</div>
             </a>
         </div>
         <div class="col-md-4">
             <a href="/my-history" class="profile-nav-card text-decoration-none">
                 <div class="profile-nav-icon">📖</div>
-                <div class="profile-nav-title">История прочитанного</div>
+                <div class="profile-nav-title">@L["MyHistory.Title"]</div>
                 <div class="profile-nav-count">@returnedBorrows.Count</div>
-                <div class="profile-nav-hint">Возвращённые книги</div>
+                <div class="profile-nav-hint">@L["MyProfile.ReturnedBooks"]</div>
             </a>
         </div>
         <div class="col-md-4">
             <a href="/my-requests" class="profile-nav-card text-decoration-none">
                 <div class="profile-nav-icon">📩</div>
-                <div class="profile-nav-title">Мои заявки</div>
+                <div class="profile-nav-title">@L["MyRequests.Title"]</div>
                 <div class="profile-nav-count">@myRequests.Count</div>
                 <div class="profile-nav-hint">
-                    Ожидают: @pendingCount · Забронированы: @approvedCount
+                    @L["MyProfile.RequestsSummary", pendingCount, approvedCount]
                 </div>
             </a>
         </div>
@@ -127,12 +128,12 @@ else
 {
     <div class="modal-backdrop" @onclick="CloseEditDialog"></div>
     <div class="modal-dialog modal-dialog-wide" @onclick:stopPropagation="true">
-        <h3>Редактирование профиля</h3>
+        <h3>@L["MyProfile.EditTitle"]</h3>
         <EditForm Model="draft" OnValidSubmit="SaveProfileAsync">
             <DataAnnotationsValidator />
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Фамилия <span class="text-danger">*</span></label>
+                    <label class="form-label">@L["MyProfile.LastName"] <span class="text-danger">*</span></label>
                     <CharCounter Current="@(draft.LastName?.Length ?? 0)" Max="@UserPolicy.MaxNameLength" />
                 </div>
                 <InputTextLive @bind-Value="draft.LastName" class="form-control" />
@@ -140,7 +141,7 @@ else
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Имя <span class="text-danger">*</span></label>
+                    <label class="form-label">@L["MyProfile.FirstName"] <span class="text-danger">*</span></label>
                     <CharCounter Current="@(draft.FirstName?.Length ?? 0)" Max="@UserPolicy.MaxNameLength" />
                 </div>
                 <InputTextLive @bind-Value="draft.FirstName" class="form-control" />
@@ -148,7 +149,7 @@ else
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Отчество</label>
+                    <label class="form-label">@L["MyProfile.MiddleName"]</label>
                     <CharCounter Current="@(draft.MiddleName?.Length ?? 0)" Max="@UserPolicy.MaxNameLength" />
                 </div>
                 <InputTextLive @bind-Value="draft.MiddleName" class="form-control" />
@@ -156,7 +157,7 @@ else
             </div>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-baseline">
-                    <label class="form-label">Контактная информация <span class="text-danger">*</span></label>
+                    <label class="form-label">@L["MyProfile.ContactInfo"] <span class="text-danger">*</span></label>
                     <CharCounter Current="@(draft.ContactInfo?.Length ?? 0)" Max="@UserPolicy.MaxContactInfoLength" />
                 </div>
                 <InputTextLive @bind-Value="draft.ContactInfo" class="form-control" />
@@ -166,8 +167,8 @@ else
             {
                 <div class="alert alert-danger mb-3" style="white-space: pre-line;">@editError</div>
             }
-            <button type="submit" class="btn btn-primary">Сохранить</button>
-            <button type="button" class="btn btn-secondary ms-2" @onclick="CloseEditDialog">Отмена</button>
+            <button type="submit" class="btn btn-primary">@L["Common.Save"]</button>
+            <button type="button" class="btn btn-secondary ms-2" @onclick="CloseEditDialog">@L["Common.Cancel"]</button>
         </EditForm>
     </div>
 }
@@ -232,7 +233,7 @@ else
                 MiddleName = draft.MiddleName,
                 ContactInfo = draft.ContactInfo
             });
-            Toast.ShowSuccess("Профиль обновлён");
+            Toast.ShowSuccess(L["MyProfile.Updated"]);
             CloseEditDialog();
             await LoadAsync();
         }
@@ -255,10 +256,10 @@ else
         {
             if (user == null) return "";
             if (user.ActiveBorrowedCount > 0)
-                return $"Нельзя удалить: {user.ActiveBorrowedCount} активных выдач. Сначала верните все книги.";
+                return L["MyProfile.DeleteBlockedBorrowed", user.ActiveBorrowedCount];
             if (UnpaidPenaltyCount > 0)
-                return $"Нельзя удалить: {UnpaidPenaltyCount} неоплаченных штрафов. Обратитесь к библиотекарю.";
-            return "Удалить аккаунт";
+                return L["MyProfile.DeleteBlockedPenalties", UnpaidPenaltyCount];
+            return L["MyProfile.DeleteAccount"];
         }
     }
 
@@ -266,24 +267,21 @@ else
     {
         if (user == null || !CanDeleteAccount) return;
         var confirmed = await Confirm.AskAsync(
-            "Удалить аккаунт?\n" +
-            "Аккаунт будет деактивирован, вы выйдете из системы. " +
-            "Восстановить можно в любой момент по email и паролю на странице входа.\n" +
-            "История выдач и штрафов сохранится.",
-            title: "Удаление аккаунта",
-            confirmText: "Удалить",
+            L["MyProfile.DeleteConfirmMessage"],
+            title: L["MyProfile.DeleteConfirmTitle"],
+            confirmText: L["MyProfile.DeleteConfirmButton"],
             requireConfirmationWord: true,
-            confirmationWord: "УДАЛИТЬ");
+            confirmationWord: L["MyProfile.DeleteConfirmWord"]);
         if (!confirmed) return;
         try
         {
             await UserClient.DeleteMyProfileAsync();
-            Toast.ShowSuccess("Аккаунт деактивирован");
+            Toast.ShowSuccess(L["MyProfile.Deleted"]);
             Nav.NavigateTo("/Account/Login", forceLoad: true);
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка удаления: {ex.Message}");
+            Toast.ShowError(L["MyProfile.DeleteError", ex.Message]);
         }
     }
 
@@ -327,7 +325,7 @@ else
         }
         catch (Exception ex)
         {
-            Toast.ShowError($"Ошибка загрузки профиля: {ex.Message}");
+            Toast.ShowError(L["MyProfile.LoadError", ex.Message]);
         }
         finally
         {
