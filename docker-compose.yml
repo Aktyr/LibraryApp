@@ -67,7 +67,8 @@ services:
       ApplicationSettings__Notification__FromEmail: ${SMTP_FROM_EMAIL:-noreply@example.com}
       ApplicationSettings__Notification__Enabled: ${NOTIFICATION_ENABLED:-false}
     ports:
-      - "5096:8080"
+      # Только loopback: для локальной отладки/Swagger; снаружи API не публикуется.
+      - "127.0.0.1:5096:8080"
 
   blazorweb:
     build:
@@ -94,10 +95,34 @@ services:
       Seed__AdminLastName: Administrator
       Seed__AdminFirstName: System
     ports:
-      - "5271:8080"
+      # Только loopback: для локальной отладки; публичный вход — через proxy (443).
+      - "127.0.0.1:5271:8080"
+
+  # Reverse-proxy с автоматическим HTTPS (Let's Encrypt для публичного APP_DOMAIN,
+  # внутренний CA для localhost). TLS завершается здесь, приложения слушают HTTP.
+  proxy:
+    image: caddy:2-alpine
+    container_name: libapp-proxy
+    restart: unless-stopped
+    depends_on:
+      blazorweb:
+        condition: service_started
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
 
 volumes:
   libapp-pgdata:
     name: libapp-pgdata
   smtp4dev-data:
     name: libapp-smtp4dev-data
+  caddy-data:
+    name: libapp-caddy-data
+  caddy-config:
+    name: libapp-caddy-config

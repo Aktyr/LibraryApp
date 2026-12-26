@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.HttpOverrides;
+
 namespace WebAPI;
 
 public class Program
@@ -49,6 +51,18 @@ public class Program
         });
 
 
+        // TLS терминируется reverse-proxy: доверяем X-Forwarded-* от прокси.
+        // Приложение опубликовано только в internal/loopback-сети, снаружи
+        // доступно лишь через proxy, поэтому чистим список доверенных прокси.
+        builder.Services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor
+                                     | ForwardedHeaders.XForwardedProto
+                                     | ForwardedHeaders.XForwardedHost;
+            options.KnownIPNetworks.Clear();
+            options.KnownProxies.Clear();
+        });
+
         var app = builder.Build();
 
         // Одноразовый runner миграций для production: применяет миграции и выходит,
@@ -77,6 +91,7 @@ public class Program
             return;
         }
 
+        app.UseForwardedHeaders();
         app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
 
         // Применяем миграции при запуске

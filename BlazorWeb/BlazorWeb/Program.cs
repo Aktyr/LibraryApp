@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.HttpOverrides;
+
 namespace BlazorWeb;
 
 public class Program
@@ -58,11 +60,24 @@ public class Program
         builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, AppUserClaimsPrincipalFactory>();
         builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
+        // TLS терминируется reverse-proxy: X-Forwarded-Proto даёт UseHttpsRedirection
+        // и cookie правильную схему https. Приложение доступно только из internal/loopback-сети.
+        builder.Services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor
+                                     | ForwardedHeaders.XForwardedProto
+                                     | ForwardedHeaders.XForwardedHost;
+            options.KnownIPNetworks.Clear();
+            options.KnownProxies.Clear();
+        });
+
         #endregion
 
         var app = builder.Build();
 
         #region Конфигурация HTTP-пайплайна
+
+        app.UseForwardedHeaders();
 
         if (app.Environment.IsDevelopment())
         {

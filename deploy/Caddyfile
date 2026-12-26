@@ -1,0 +1,8 @@
+# Reverse-proxy LibraryApp: TLS завершается здесь, приложения слушают HTTP.
+# Для localhost Caddy использует внутренний CA (сертификат нужно принять в браузере),
+# для публичного домена — автоматически получает сертификат Let's Encrypt.
+# Домен задаётся переменной APP_DOMAIN в .env (по умолчанию localhost).
+{$APP_DOMAIN:localhost} {
+	encode zstd gzip
+	reverse_proxy blazorweb:8080
+}
