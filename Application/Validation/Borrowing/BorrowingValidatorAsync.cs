@@ -72,23 +72,4 @@ public class BorrowingValidatorAsync : IValidator
         await Task.CompletedTask;
         return new ValidationResponse(!errors.Any(), errors);
     }
-
-    /// <summary>
-    /// Валидация запроса на выдачу (проверка входных данных)
-    /// </summary>
-    public async Task<ValidationResponse> ValidateBorrowRequestAsync(BorrowBookRequest request, CancellationToken cancellationToken = default)
-    {
-        var errors = new List<string>();
-
-        if (request.UserId == Guid.Empty)
-            errors.Add("ID пользователя обязателен");
-
-        if (request.RoomBookId == Guid.Empty)
-            errors.Add("ID книги обязателен");
-
-        errors.AddRange(BorrowingPolicy.ValidateBorrow(request.BorrowDays, _settings.MinBorrowDays, _settings.MaxBorrowDays));
-
-        await Task.CompletedTask;
-        return new ValidationResponse(!errors.Any(), errors);
-    }
 }
