@@ -850,7 +850,11 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     private void OpenNewFilter()
     {
         editingIndex = -1;
-        editingClause = new FilterClause { ColumnId = Columns.FirstOrDefault()?.Id ?? "", Operator = FilterOperator.Contains };
+        editingClause = new FilterClause
+        {
+            ColumnId = FilterableColumns().FirstOrDefault()?.Id ?? "",
+            Operator = FilterOperator.Contains
+        };
         NormalizeOperatorForColumn(); operatorMenuOpen = false; filterMenuVisible = true;
     }
     private void EditFilter(int index)
@@ -900,7 +904,8 @@ public partial class DataGrid<TItem> : IAsyncDisposable
 
     #region Вспомогательные методы фильтра
 
-    private IEnumerable<DataGridColumn<TItem>> FilterableColumns() => Columns.Concat(FilterColumns);
+    private IEnumerable<DataGridColumn<TItem>> FilterableColumns()
+        => Columns.Concat(FilterColumns).Where(c => c.CanFilter);
 
     private DataGridColumn<TItem>? CurrentEditingColumn() => FilterableColumns().FirstOrDefault(c => c.Id == editingClause.ColumnId);
 
