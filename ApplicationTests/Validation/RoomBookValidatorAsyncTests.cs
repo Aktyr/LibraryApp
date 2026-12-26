@@ -1,8 +1,13 @@
-﻿namespace LibApp.ApplicationTests.Validation;
+﻿using LibApp.Core.Policies;
+
+namespace LibApp.ApplicationTests.Validation;
 
 [TestFixture]
 public class RoomBookValidatorAsyncTests
 {
+    private static IEnumerable<PolicyErrorCode> ErrorCodes(ValidationResponse response)
+        => response.PolicyErrors.Select(e => e.Code);
+
     [Test]
     public async Task ValidateAsync_WithValidData_ReturnsValid()
     {
@@ -47,7 +52,7 @@ public class RoomBookValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Количество книг не может быть отрицательным"));
+            Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.RoomBookCountNegative));
         });
     }
 
@@ -71,7 +76,7 @@ public class RoomBookValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Комната обязательна"));
+            Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.RoomRequired));
         });
     }
 
@@ -95,7 +100,7 @@ public class RoomBookValidatorAsyncTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Книга обязательна"));
+            Assert.That(ErrorCodes(result), Has.Member(PolicyErrorCode.BookRequired));
         });
     }
 }

@@ -1,25 +1,35 @@
-﻿namespace LibApp.Application.Validation.Entities;
+﻿using LibApp.Core.Policies;
+
+namespace LibApp.Application.Validation.Entities;
 
 public class RoomBookValidatorAsync : IValidator
 {
     public async Task<ValidationResponse> ValidateAsync(RoomBook roomBook, CancellationToken cancellationToken = default)
     {
-        var errors = new List<string>();
+        var policyErrors = new List<PolicyError>();
 
         if (roomBook.BookCount < 0)
-            errors.Add("Количество книг не может быть отрицательным");
+        {
+            policyErrors.Add(new PolicyError(PolicyErrorCode.RoomBookCountNegative));
+        }
 
         if (roomBook.Room == null)
-            errors.Add("Комната обязательна");
+        {
+            policyErrors.Add(new PolicyError(PolicyErrorCode.RoomRequired));
+        }
 
         if (roomBook.Book == null)
-            errors.Add("Книга обязательна");
+        {
+            policyErrors.Add(new PolicyError(PolicyErrorCode.BookRequired));
+        }
 
         //if (roomBook.BookCount > 1000)
-        //    errors.Add("Количество книг не может превышать 1000");
+        //    policyErrors.Add(new PolicyError(PolicyErrorCode.RoomBookCountExceedsMax));
+
+        var errors = PolicyErrorFormatter.FormatAll(policyErrors);
 
         await Task.CompletedTask;
 
-        return new ValidationResponse(!errors.Any(), errors);
+        return new ValidationResponse(!errors.Any(), errors) { PolicyErrors = policyErrors };
     }
 }
