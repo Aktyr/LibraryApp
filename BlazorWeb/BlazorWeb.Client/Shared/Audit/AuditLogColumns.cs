@@ -1,0 +1,116 @@
+using BlazorWeb.Components.Shared.DataGrid;
+using LibApp.Core.DTO.Entities;
+using LibApp.Core.Enums;
+using LibApp.Core.Policies;
+
+namespace BlazorWeb.Client.Shared.Audit;
+
+/// <summary>
+/// Колонки журнала аудита. Общие для полного журнала и локального аудита
+/// в профиле пользователя.
+/// </summary>
+public static class AuditLogColumns
+{
+    /// <param name="includeUser">
+    /// Показывать колонку «Пользователь». В локальном аудите все записи принадлежат
+    /// одному пользователю, поэтому колонка не нужна.
+    /// </param>
+    public static List<DataGridColumn<AuditLogDTO>> Create(bool includeUser = true)
+    {
+        var columns = new List<DataGridColumn<AuditLogDTO>>
+        {
+            new()
+            {
+                Title = "Дата",
+                Width = 170,
+                FilterKind = FilterKind.Date,
+                CanFilter = false,
+                Value = l => l.Timestamp,
+                FilterText = l => l.Timestamp.ToLocalTime().ToString("yyyy-MM-dd"),
+                ServerSortKey = "timestamp",
+                Template = item => b =>
+                    b.AddContent(0, item.Timestamp.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss"))
+            }
+        };
+
+        if (includeUser)
+        {
+            columns.Add(new DataGridColumn<AuditLogDTO>
+            {
+                Title = "Пользователь",
+                Width = 220,
+                CanFilter = false,
+                Value = l => l.UserName,
+                FilterText = l => l.UserName,
+                ServerSortKey = "user"
+            });
+        }
+
+        columns.AddRange(new[]
+        {
+            new DataGridColumn<AuditLogDTO>
+            {
+                Title = "Действие",
+                Width = 140,
+                CanFilter = false,
+                Value = l => l.ActionType,
+                FilterKind = FilterKind.Enum,
+                EnumType = typeof(AuditActionType),
+                FilterText = l => l.ActionType.DisplayName(),
+                ServerSortKey = "action",
+                Template = item => b =>
+                {
+                    var (bg, fg) = AuditActionStyle.Get(item.ActionType);
+                    b.OpenElement(0, "span");
+                    b.AddAttribute(1, "style",
+                        $"background:{bg};color:{fg};padding:2px 10px;border-radius:10px;font-size:12px;");
+                    b.AddContent(2, item.ActionType.DisplayName());
+                    b.CloseElement();
+                }
+            },
+            new DataGridColumn<AuditLogDTO>
+            {
+                Title = "Сущность",
+                Width = 130,
+                CanFilter = false,
+                Value = l => l.EntityType,
+                ServerSortKey = "entity"
+            },
+            new DataGridColumn<AuditLogDTO>
+            {
+                Title = "ID сущности",
+                Width = 130,
+                Sortable = false,
+                CanFilter = false,
+                Value = l => l.EntityId,
+                FilterText = l => l.EntityId?.ToString() ?? "",
+                Template = item => b => b.AddContent(0, item.EntityId.HasValue
+                    ? item.EntityId.Value.ToString("N")[..8]
+                    : "—")
+            },
+            new DataGridColumn<AuditLogDTO>
+            {
+                Title = "Детали",
+                Width = 500,
+                Sortable = false,
+                CanFilter = false,
+                Value = l => l.Details,
+                FilterText = l => l.Details ?? "",
+                // Template вместо Value: нужен title с полным текстом и CSS-ellipsis.
+                // Value оставлен для фильтрации.
+                Template = item => b =>
+                {
+                    b.OpenElement(0, "span");
+                    b.AddAttribute(1, "title", item.Details ?? "");
+                    b.AddAttribute(2, "style",
+                        "display: inline-block; max-width: 100%; white-space: nowrap; " +
+                        "overflow: hidden; text-overflow: ellipsis;");
+                    b.AddContent(3, item.Details ?? "");
+                    b.CloseElement();
+                }
+            }
+        });
+
+        return columns;
+    }
+}

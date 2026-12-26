@@ -3,6 +3,7 @@
 @attribute [EnumAuthorize(UserRole.Librarian, UserRole.Admin)]
 @using BlazorWeb.Client.Services.APIs
 @using BlazorWeb.Client.Services.Interfaces
+@using BlazorWeb.Client.Shared.Audit
 @using BlazorWeb.Client.Shared.CharCounter
 @using BlazorWeb.Components.Shared.DataGrid
 @using LibApp.Core.DTO.Borrowing
@@ -18,6 +19,7 @@
 @inject IUserApiClient UserClient
 @inject IRoomApiClient RoomClient
 @inject IBorrowingApiClient BorrowingClient
+@inject IAuditApiClient AuditClient
 @inject IConfirmService Confirm
 @inject NavigationManager Nav
 @inject IBorrowingSettingsService SettingsService
@@ -82,6 +84,15 @@
                         🕰️ История возвратов (@returnedBorrows.Count)
                     </button>
                 }
+            }
+            @if (CanViewAudit)
+            {
+                <button class="btn btn-sm btn-outline-secondary"
+                        @onclick="OpenAuditDialog"
+                        disabled="@isLoading"
+                        title="История действий пользователя в системе">
+                    📋 Журнал действий
+                </button>
             }
         }
     </ChildContent>
@@ -503,6 +514,32 @@ else
         <button class="btn btn-secondary" @onclick="CloseHistoryDialog">Закрыть</button>
     </Footer>
 </ModalDialog>
+
+@* ---------- Модалка локального аудита ---------- *@
+<ModalDialog IsVisible="@auditDialogOpen" OnClose="CloseAuditDialog" Title="Журнал действий">
+    <ChildContent>
+        <DataGrid TItem="AuditLogDTO"
+                  Items="auditRecords"
+                  PageSize="auditPageSize"
+                  TotalCount="auditTotal"
+                  IsServerSidePaging="true"
+                  OnPageRequest="OnAuditPageRequest"
+                  OnSearch="OnAuditSearch"
+                  Columns="auditColumns"
+                  ShowFilterMenu="false"
+                  ShowExport="false"
+                  IsLoading="@auditLoading"
+                  Hint="<b>Двойной клик</b> по записи — полная информация о действии"
+                  SelectionMode="DataGridSelectionMode.Multiple"
+                  OnRowDoubleClick="OpenAuditDetails" />
+    </ChildContent>
+    <Footer>
+        <button class="btn btn-secondary" @onclick="CloseAuditDialog">Закрыть</button>
+    </Footer>
+</ModalDialog>
+
+<AuditLogDetailsDialog Record="auditDetailsRecord" OnClose="CloseAuditDetails" />
+
 @code {
     private BorrowingSettingsDTO? settings;
     private int MaxBooksPerUser => settings?.MaxBooksPerUser ?? 5;
@@ -518,6 +555,18 @@ else
     private string? errorMessage;
     private bool availableBooksDialogOpen;
     private bool historyDialogOpen;
+
+    // Модалка локального аудита: серверная страница действий пользователя.
+    private bool auditDialogOpen;
+    private List<AuditLogDTO> auditRecords = new();
+    private int auditTotal;
+    private int auditPageSize = 10;
+    private string? auditQuery;
+    private string? auditSortBy;
+    private bool auditSortDescending;
+    private bool auditLoading;
+    private CancellationTokenSource? auditLoadCts;
+    private AuditLogDTO? auditDetailsRecord;
 
     private UserDTO? user;
     private UserRole actorRole;
@@ -571,6 +620,9 @@ else
 
     private bool CanEdit => user != null && Policy.CanEdit(actorRole, user.Role);
     private bool CanDelete => user != null && Policy.CanDelete(actorRole);
+
+    // Журнал аудита в WebAPI доступен только администратору.
+    private bool CanViewAudit => actorRole == UserRole.Admin;
 
     private bool CanBorrow =>
         user != null
@@ -688,6 +740,8 @@ else
     };
 
     private List<DataGridColumn<BorrowedBookDTO>> historyColumns = new();
+
+    private readonly List<DataGridColumn<AuditLogDTO>> auditColumns = AuditLogColumns.Create(includeUser: false);
 
     #endregion
 
@@ -949,6 +1003,99 @@ else
     private void CloseAvailableBooksDialog() => availableBooksDialogOpen = false;
     private void OpenHistoryDialog() => historyDialogOpen = true;
     private void CloseHistoryDialog() => historyDialogOpen = false;
+
+    // ---- Локальный аудит ----
+    private async Task OpenAuditDialog()
+    {
+        if (!CanViewAudit) return;
+
+        auditDialogOpen = true;
+        auditRecords = new();
+        auditTotal = 0;
+        auditQuery = null;
+        auditSortBy = null;
+        auditSortDescending = false;
+        auditDetailsRecord = null;
+        await LoadAuditAsync(1, auditPageSize, null, false);
+    }
+
+    private void CloseAuditDialog()
+    {
+        auditDialogOpen = false;
+        auditDetailsRecord = null;
+        auditLoadCts?.Cancel();
+    }
+
+    private void OpenAuditDetails(AuditLogDTO item) => auditDetailsRecord = item;
+    private void CloseAuditDetails() => auditDetailsRecord = null;
+
+    private Task OnAuditPageRequest(DataGridPageRequest request)
+        => LoadAuditAsync(request.PageNumber, request.PageSize, request.SortColumn, request.SortDescending);
+
+    private async Task OnAuditSearch(string query)
+    {
+        auditQuery = string.IsNullOrWhiteSpace(query) ? null : query;
+        await LoadAuditAsync(1, auditPageSize, auditSortBy, auditSortDescending, debounce: true);
+    }
+
+    /// <summary>
+    /// Грузит одну страницу действий пользователя. Поиск, сортировка и пагинация
+    /// выполняются на сервере, поэтому в памяти держим только текущую страницу.
+    /// </summary>
+    private async Task LoadAuditAsync(
+        int pageNumber, int pageSize, string? sortBy, bool sortDescending, bool debounce = false)
+    {
+        auditLoadCts?.Cancel();
+        auditLoadCts?.Dispose();
+
+        var cts = new CancellationTokenSource();
+        auditLoadCts = cts;
+        auditLoading = true;
+
+        try
+        {
+            // Гасим лавину запросов при вводе в поиске: следующий вызов
+            // отменяет предыдущую задержку и запрос.
+            if (debounce)
+                await Task.Delay(300, cts.Token);
+
+            var resp = await AuditClient.GetAuditLogAsync(
+                userId: Id,
+                query: auditQuery,
+                pageNumber: pageNumber,
+                pageSize: pageSize,
+                sortBy: sortBy,
+                sortDescending: sortDescending,
+                ct: cts.Token);
+
+            if (cts.IsCancellationRequested) return;
+
+            auditRecords = resp.Data.ToList();
+            auditTotal = resp.TotalCount;
+            auditPageSize = pageSize;
+            auditSortBy = sortBy;
+            auditSortDescending = sortDescending;
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception ex)
+        {
+            if (cts.IsCancellationRequested) return;
+            Toast.ShowError($"Ошибка загрузки журнала действий: {ex.Message}");
+            auditRecords = new();
+            auditTotal = 0;
+        }
+        finally
+        {
+            if (ReferenceEquals(auditLoadCts, cts))
+                auditLoading = false;
+        }
+
+        if (!cts.IsCancellationRequested)
+            await InvokeAsync(StateHasChanged);
+    }
 
     private void CloseDialog()
     {

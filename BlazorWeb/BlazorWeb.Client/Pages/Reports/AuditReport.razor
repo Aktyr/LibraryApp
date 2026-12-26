@@ -1,10 +1,10 @@
 ﻿@page "/reports/audit"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 @using BlazorWeb.Client.Services.Interfaces
+@using BlazorWeb.Client.Shared.Audit
 @using BlazorWeb.Components.Shared.DataGrid
 @using LibApp.Core.DTO.Entities
 @using LibApp.Core.Enums
-@using LibApp.Core.Policies
 @using Microsoft.AspNetCore.Authorization
 @attribute [EnumAuthorize(UserRole.Admin)]
 @inject IAuditApiClient AuditClient
@@ -62,80 +62,7 @@ else
               OnRowDoubleClick="OpenDetails" />
 }
 
-<ModalDialog IsVisible="@(detailsRecord != null)" OnClose="CloseDetails" Title="Запись аудита">
-    <ChildContent>
-        @if (detailsRecord != null)
-        {
-            <div class="mb-3 pb-3 border-bottom">
-                <h5 class="text-muted mb-2">Кто</h5>
-                <p class="mb-1">
-                    <strong>Время:</strong>
-                    @detailsRecord.Timestamp.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")
-                </p>
-                <p class="mb-1">
-                    <strong>Пользователь:</strong>
-                    @detailsRecord.UserName
-                </p>
-                @if (detailsRecord.UserId.HasValue)
-                {
-                    <p class="mb-0 text-muted small">ID: @detailsRecord.UserId.Value</p>
-                }
-            </div>
-
-            <div class="mb-3 pb-3 border-bottom">
-                <h5 class="text-muted mb-2">Что</h5>
-                <p class="mb-1">
-                    <strong>Действие:</strong>
-                    @{
-                        var (bg, fg) = AuditActionStyle.Get(detailsRecord.ActionType);
-                    }
-                    <span style="background:@bg;color:@fg;padding:2px 10px;border-radius:10px;font-size:12px;">
-                        @detailsRecord.ActionType.DisplayName()
-                    </span>
-                </p>
-                <p class="mb-0">
-                    <strong>Сущность:</strong>
-                    @detailsRecord.EntityType
-                    @if (detailsRecord.EntityId.HasValue)
-                    {
-                        @if (GetEntityLink(detailsRecord) is string link)
-                        {
-                            <a href="@link" class="ms-2 small" title="Открыть">
-                                @detailsRecord.EntityId.Value.ToString("N")[..8] →
-                            </a>
-                        }
-                        else
-                        {
-                            <span class="text-muted ms-2 small" title="@detailsRecord.EntityId.Value">
-                                @detailsRecord.EntityId.Value.ToString("N")[..8]
-                            </span>
-                        }
-                    }
-                </p>
-            </div>
-
-            <div>
-                <h5 class="text-muted mb-2">Детали</h5>
-                @if (string.IsNullOrWhiteSpace(detailsRecord.Details))
-                {
-                    <p class="text-muted mb-0">—</p>
-                }
-                else
-                {
-                    <ul class="mb-0">
-                        @foreach (var line in detailsRecord.Details.Split('\n'))
-                        {
-                            <li>@line</li>
-                        }
-                    </ul>
-                }
-            </div>
-        }
-    </ChildContent>
-    <Footer>
-        <button class="btn btn-secondary" @onclick="CloseDetails">Закрыть</button>
-    </Footer>
-</ModalDialog>
+<AuditLogDetailsDialog Record="detailsRecord" OnClose="CloseDetails" />
 
 @code {
     private bool isLoading = true;
@@ -154,91 +81,7 @@ else
     private AuditActionType? actionFilter;
     private CancellationTokenSource? loadCts;
 
-    private readonly List<DataGridColumn<AuditLogDTO>> columns = new()
-    {
-        new()
-        {
-            Title = "Дата",
-            Width = 170,
-            FilterKind = FilterKind.Date,
-            CanFilter = false,
-            Value = l => l.Timestamp,
-            FilterText = l => l.Timestamp.ToLocalTime().ToString("yyyy-MM-dd"),
-            ServerSortKey = "timestamp",
-            Template = item => b =>
-                b.AddContent(0, item.Timestamp.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss"))
-        },
-        new()
-        {
-            Title = "Пользователь",
-            Width = 220,
-            CanFilter = false,
-            Value = l => l.UserName,
-            FilterText = l => l.UserName,
-            ServerSortKey = "user"
-        },
-        new()
-        {
-            Title = "Действие",
-            Width = 140,
-            CanFilter = false,
-            Value = l => l.ActionType,
-            FilterKind = FilterKind.Enum,
-            EnumType = typeof(AuditActionType),
-            FilterText = l => l.ActionType.DisplayName(),
-            ServerSortKey = "action",
-            Template = item => b =>
-            {
-                var (bg, fg) = AuditActionStyle.Get(item.ActionType);
-                b.OpenElement(0, "span");
-                b.AddAttribute(1, "style",
-                $"background:{bg};color:{fg};padding:2px 10px;border-radius:10px;font-size:12px;");
-                b.AddContent(2, item.ActionType.DisplayName());
-                b.CloseElement();
-            }
-        },
-        new()
-        {
-            Title = "Сущность",
-            Width = 130,
-            CanFilter = false,
-            Value = l => l.EntityType,
-            ServerSortKey = "entity"
-        },
-        new()
-        {
-            Title = "ID сущности",
-            Width = 130,
-            Sortable = false,
-            CanFilter = false,
-            Value = l => l.EntityId,
-            FilterText = l => l.EntityId?.ToString() ?? "",
-            Template = item => b => b.AddContent(0, item.EntityId.HasValue
-                ? item.EntityId.Value.ToString("N")[..8]
-                : "—")
-        },
-        new()
-        {
-            Title = "Детали",
-            Width = 500,
-            Sortable = false,
-            CanFilter = false,
-            Value = l => l.Details,
-            FilterText = l => l.Details ?? "",
-            // Template вместо Value: нужен title с полным текстом и CSS-ellipsis.
-            // Value оставлен для фильтрации.
-            Template = item => b =>
-            {
-                b.OpenElement(0, "span");
-                b.AddAttribute(1, "title", item.Details ?? "");
-                b.AddAttribute(2, "style",
-                    "display: inline-block; max-width: 100%; white-space: nowrap; " +
-                    "overflow: hidden; text-overflow: ellipsis;");
-                b.AddContent(3, item.Details ?? "");
-                b.CloseElement();
-            }
-        }
-    };
+    private readonly List<DataGridColumn<AuditLogDTO>> columns = AuditLogColumns.Create();
 
     // Единственный серверный фильтр периода: остальные колонки фильтруются
     // на клиенте и здесь не имеют смысла — страница отдаёт только одну страницу.
@@ -262,21 +105,6 @@ else
     }
 
     private void CloseDetails() => detailsRecord = null;
-
-    // Доступны только страницы с детальным роутом. Для Book / UserRoomBook /
-    // DiscardedBook / PenaltyPayment детальной страницы нет — показываем ID текстом.
-    private string? GetEntityLink(AuditLogDTO item)
-    {
-        if (!item.EntityId.HasValue) return null;
-
-        // Переход между разделами: returnUrl вернёт пользователя в журнал с тем же фильтром.
-        return item.EntityType switch
-        {
-            "User" => BackLink.Href(Nav, $"/users/{item.EntityId.Value}"),
-            "Room" => BackLink.Href(Nav, $"/rooms/{item.EntityId.Value}"),
-            _ => null
-        };
-    }
 
     private async Task LoadAsync(bool debounce = false)
     {

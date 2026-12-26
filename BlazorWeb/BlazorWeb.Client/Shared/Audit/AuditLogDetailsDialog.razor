@@ -1,0 +1,103 @@
+@using LibApp.Core.DTO.Entities
+@using LibApp.Core.Enums
+@using LibApp.Core.Policies
+@inject NavigationManager Nav
+
+@* Полная информация о записи журнала аудита. Общая для журнала и локального аудита профиля. *@
+<ModalDialog IsVisible="@(Record != null)" OnClose="OnClose" Title="Запись аудита">
+    <ChildContent>
+        @if (Record is { } record)
+        {
+            <div class="mb-3 pb-3 border-bottom">
+                <h5 class="text-muted mb-2">Кто</h5>
+                <p class="mb-1">
+                    <strong>Время:</strong>
+                    @record.Timestamp.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")
+                </p>
+                <p class="mb-1">
+                    <strong>Пользователь:</strong>
+                    @record.UserName
+                </p>
+                @if (record.UserId.HasValue)
+                {
+                    <p class="mb-0 text-muted small">ID: @record.UserId.Value</p>
+                }
+            </div>
+
+            <div class="mb-3 pb-3 border-bottom">
+                <h5 class="text-muted mb-2">Что</h5>
+                <p class="mb-1">
+                    <strong>Действие:</strong>
+                    @{
+                        var (bg, fg) = AuditActionStyle.Get(record.ActionType);
+                    }
+                    <span style="background:@bg;color:@fg;padding:2px 10px;border-radius:10px;font-size:12px;">
+                        @record.ActionType.DisplayName()
+                    </span>
+                </p>
+                <p class="mb-0">
+                    <strong>Сущность:</strong>
+                    @record.EntityType
+                    @if (record.EntityId.HasValue)
+                    {
+                        @if (GetEntityLink(record) is string link)
+                        {
+                            <a href="@link" class="ms-2 small" title="Открыть">
+                                @record.EntityId.Value.ToString("N")[..8] →
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="text-muted ms-2 small" title="@record.EntityId.Value">
+                                @record.EntityId.Value.ToString("N")[..8]
+                            </span>
+                        }
+                    }
+                </p>
+            </div>
+
+            <div>
+                <h5 class="text-muted mb-2">Детали</h5>
+                @if (string.IsNullOrWhiteSpace(record.Details))
+                {
+                    <p class="text-muted mb-0">—</p>
+                }
+                else
+                {
+                    <ul class="mb-0">
+                        @foreach (var line in record.Details.Split('\n'))
+                        {
+                            <li>@line</li>
+                        }
+                    </ul>
+                }
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        <button class="btn btn-secondary" @onclick="OnClose">Закрыть</button>
+    </Footer>
+</ModalDialog>
+
+@code {
+    /// <summary>Запись для показа; null — окно закрыто.</summary>
+    [Parameter] public AuditLogDTO? Record { get; set; }
+
+    /// <summary>Закрытие окна: крестик, клик по фону или кнопка «Закрыть».</summary>
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    // Доступны только страницы с детальным роутом. Для Book / UserRoomBook /
+    // DiscardedBook / PenaltyPayment детальной страницы нет — показываем ID текстом.
+    private string? GetEntityLink(AuditLogDTO item)
+    {
+        if (!item.EntityId.HasValue) return null;
+
+        // Переход между разделами: returnUrl вернёт пользователя в журнал с тем же фильтром.
+        return item.EntityType switch
+        {
+            "User" => BackLink.Href(Nav, $"/users/{item.EntityId.Value}"),
+            "Room" => BackLink.Href(Nav, $"/rooms/{item.EntityId.Value}"),
+            _ => null
+        };
+    }
+}
