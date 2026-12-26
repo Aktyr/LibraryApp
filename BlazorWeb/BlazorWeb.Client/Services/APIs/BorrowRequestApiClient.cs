@@ -76,6 +76,19 @@ public class BorrowRequestApiClient(HttpClient http) : IBorrowRequestApiClient
         return resp?.TotalCount ?? 0;
     }
 
+    public async Task<int> GetMyCountByStatusAsync(BorrowRequestStatus status, CancellationToken ct = default)
+    {
+        var request = new GetBorrowRequestsRequest
+        {
+            Status = status,
+            PageNumber = 1,
+            PageSize = 1
+        };
+        var qs = BuildQuery(request, includeUserId: false);
+        var resp = await http.GetFromJsonAsync<BorrowRequestResponse>($"{BasePath}/my{qs}", ct);
+        return resp?.TotalCount ?? 0;
+    }
+
     private static async Task<BasicCreateDeleteResponse> ReadAsync(
         HttpResponseMessage resp, CancellationToken ct)
     {
@@ -101,10 +114,16 @@ public class BorrowRequestApiClient(HttpClient http) : IBorrowRequestApiClient
             q.Add($"userQuery={Uri.EscapeDataString(request.UserQuery)}");
         if (!string.IsNullOrWhiteSpace(request.BookQuery))
             q.Add($"bookQuery={Uri.EscapeDataString(request.BookQuery)}");
+        if (!string.IsNullOrWhiteSpace(request.Query))
+            q.Add($"query={Uri.EscapeDataString(request.Query)}");
         if (request.FromDate.HasValue)
             q.Add($"fromDate={request.FromDate.Value:yyyy-MM-dd}");
         if (request.ToDate.HasValue)
             q.Add($"toDate={request.ToDate.Value:yyyy-MM-dd}");
+        if (!string.IsNullOrWhiteSpace(request.SortBy))
+            q.Add($"sortBy={Uri.EscapeDataString(request.SortBy)}");
+        if (request.SortDescending)
+            q.Add("sortDescending=true");
         if (request.PageNumber > 0)
             q.Add($"pageNumber={request.PageNumber}");
         if (request.PageSize > 0)

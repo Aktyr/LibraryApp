@@ -18,11 +18,26 @@ public class GetBorrowRequestsRequest : IGetRequest
     /// <summary>Поиск по названию книги.</summary>
     public string? BookQuery { get; set; }
 
+    /// <summary>
+    /// Общий поиск из панели DataGrid: совпадение по ФИО читателя
+    /// или названию книги.
+    /// </summary>
+    public string? Query { get; set; }
+
     /// <summary>Нижняя граница CreatedAt. Если задана только дата — с 00:00:00 UTC.</summary>
     public DateTime? FromDate { get; set; }
 
     /// <summary>Верхняя граница CreatedAt. Дата трактуется как включительно до конца суток UTC.</summary>
     public DateTime? ToDate { get; set; }
+
+    /// <summary>
+    /// Поле сортировки: <c>created</c> (по умолчанию, новые сверху), <c>user</c>,
+    /// <c>book</c>, <c>author</c>, <c>room</c>, <c>status</c>, <c>processed</c>,
+    /// <c>expires</c>, <c>pickedUp</c>, <c>processedBy</c>, <c>comment</c>.
+    /// </summary>
+    public string? SortBy { get; set; }
+
+    public bool SortDescending { get; set; }
 
     public int PageNumber { get; set; } = 1;
     public int PageSize { get; set; } = 20;

@@ -19,4 +19,10 @@ public interface IBorrowRequestApiClient
 
     /// <summary>Количество заявок в указанном статусе. Использует pageSize=1 для минимального трафика.</summary>
     Task<int> GetCountByStatusAsync(BorrowRequestStatus status, CancellationToken ct = default);
+
+    /// <summary>
+    /// Количество собственных заявок читателя в указанном статусе.
+    /// Ходит в <c>/my</c>, где UserId берётся из токена.
+    /// </summary>
+    Task<int> GetMyCountByStatusAsync(BorrowRequestStatus status, CancellationToken ct = default);
 }

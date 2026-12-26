@@ -13,20 +13,22 @@
 
 <PageTitle>Заявки на выдачу</PageTitle>
 
-<PageHeader OnRefresh="LoadAsync" IsLoading="@isLoading"></PageHeader>
+<PageHeader OnRefresh="RefreshAsync" IsLoading="@isLoading"></PageHeader>
 
 <h2>Заявки на выдачу</h2>
 
-@if (isLoading)
+@* Грид не размонтируем при обновлении: иначе при вводе в поиск
+   поле ввода и его текст теряются. Загрузку показывает PageHeader. *@
+@if (requests == null)
 {
     <p>Загрузка...</p>
 }
-else if (requests != null)
+else
 {
     <div class="d-flex gap-4 mb-3">
         <div>
             <small class="text-muted d-block">Всего</small>
-            <span class="fs-5 fw-semibold">@requests.Count</span>
+            <span class="fs-5 fw-semibold">@totalCount</span>
         </div>
         <div>
             <small class="text-muted d-block">Ожидают</small>
@@ -38,7 +40,9 @@ else if (requests != null)
         </div>
     </div>
 
-    @if (requests.Count == 0)
+    @* Грид не скрываем при пустом поиске: иначе поле поиска пропадает
+       и пользователь не может очистить запрос. *@
+    @if (totalCount == 0 && string.IsNullOrWhiteSpace(search))
     {
         <p class="text-muted">Заявок нет.</p>
     }
@@ -46,7 +50,14 @@ else if (requests != null)
     {
         <DataGrid TItem="BorrowRequestDTO"
                   Items="requests"
-                  PageSize="20"
+                  PageSize="pageSize"
+                  TotalCount="totalCount"
+                  IsServerSidePaging="true"
+                  OnPageRequest="OnPageRequest"
+                  OnSearch="OnSearch"
+                  ShowFilterMenu="false"
+                  ShowExport="false"
+                  IsLoading="isLoading"
                   Columns="Columns"
                   Actions="actions"
                   SelectionMode="DataGridSelectionMode.Single" />
@@ -182,13 +193,23 @@ else if (requests != null)
     private bool isLoading = true;
     private List<BorrowRequestDTO>? requests;
 
+    // Серверная страница: в памяти только текущая выборка.
+    private int totalCount;
+    private int pageNumber = 1;
+    private int pageSize = 20;
+    private string search = "";
+    private string sortBy = "created";
+    private bool sortDescending = true;
+    private CancellationTokenSource? loadCts;
+
+    // Счётчики по всем заявкам; на пагинацию и поиск не опираются.
+    private int pendingCount;
+    private int approvedCount;
+
     private BorrowingSettingsDTO? settings;
     private int MinBorrowDays => settings?.MinBorrowDays ?? 1;
     private int MaxBorrowDays => settings?.MaxBorrowDays ?? 30;
     private int ReserveHoldHours => settings?.ReserveHoldHours ?? 48;
-
-    private int pendingCount => requests?.Count(r => r.Status == BorrowRequestStatus.Pending) ?? 0;
-    private int approvedCount => requests?.Count(r => r.Status == BorrowRequestStatus.Approved) ?? 0;
 
     private BorrowRequestDTO? approvingRequest;
     private string? approveError;
@@ -226,6 +247,7 @@ else if (requests != null)
         {
             Title = "Создана",
             Width = 150,
+            ServerSortKey = "created",
             FilterKind = FilterKind.Date,
             Value = r => r.CreatedAt,
             FilterText = r => r.CreatedAt.ToString("yyyy-MM-dd"),
@@ -235,6 +257,7 @@ else if (requests != null)
         {
             Title = "Читатель",
             Width = 220,
+            ServerSortKey = "user",
             Value = r => r.UserFullName,
             FilterText = r => r.UserFullName
         },
@@ -242,15 +265,17 @@ else if (requests != null)
         {
             Title = "Книга",
             Width = 260,
+            ServerSortKey = "book",
             Value = r => r.BookTitle,
             FilterText = r => r.BookTitle
         },
-        new() { Title = "Автор", Width = 180, Value = r => r.BookAuthor },
-        new() { Title = "Комната", Width = 140, Value = r => r.RoomName },
+        new() { Title = "Автор", Width = 180, ServerSortKey = "author", Value = r => r.BookAuthor },
+        new() { Title = "Комната", Width = 140, ServerSortKey = "room", Value = r => r.RoomName },
         new()
         {
             Title = "Статус",
             Width = 130,
+            ServerSortKey = "status",
             Value = r => r.Status,
             FilterKind = FilterKind.Enum,
             EnumType = typeof(BorrowRequestStatus),
@@ -270,6 +295,7 @@ else if (requests != null)
             // Только у Approved. Показывает, до какого момента читатель должен прийти.
             Title = "Бронь до",
             Width = 150,
+            ServerSortKey = "expires",
             FilterKind = FilterKind.Date,
             Value = r => r.ExpiresAt,
             FilterText = r => r.ExpiresAt?.ToString("yyyy-MM-dd") ?? "",
@@ -281,6 +307,7 @@ else if (requests != null)
             // Только у Completed. Дата фактической выдачи книги читателю.
             Title = "Выдана",
             Width = 150,
+            ServerSortKey = "pickedUp",
             FilterKind = FilterKind.Date,
             Value = r => r.PickedUpAt,
             FilterText = r => r.PickedUpAt?.ToString("yyyy-MM-dd") ?? "",
@@ -291,6 +318,7 @@ else if (requests != null)
         {
             Title = "Обработал",
             Width = 200,
+            ServerSortKey = "processedBy",
             Value = r => r.ProcessedByFullName ?? "—",
             FilterText = r => r.ProcessedByFullName ?? ""
         },
@@ -298,6 +326,7 @@ else if (requests != null)
         {
             Title = "Комментарий",
             Width = 260,
+            ServerSortKey = "comment",
             Value = r => r.Comment ?? "",
             FilterText = r => r.Comment ?? "",
             // Template вместо Value: нужен title с полным текстом и CSS-ellipsis,
@@ -368,31 +397,103 @@ else if (requests != null)
     {
         settings = await SettingsService.GetAsync();
         await LoadAsync();
+        await LoadCountsAsync();
     }
 
-    private async Task LoadAsync()
+    private Task RefreshAsync() => RefreshCoreAsync();
+
+    private async Task RefreshCoreAsync()
     {
+        await LoadAsync();
+        await LoadCountsAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task LoadAsync(bool debounce = false)
+    {
+        loadCts?.Cancel();
+        loadCts?.Dispose();
+
+        var cts = new CancellationTokenSource();
+        loadCts = cts;
         isLoading = true;
+
         try
         {
-            // PageSize 200 — заведомо больше текущего объёма заявок, чтобы не плодить серверную пагинацию
+            // Гасим лавину запросов при вводе в поиске: каждый следующий
+            // вызов отменяет предыдущую задержку и запрос.
+            if (debounce)
+                await Task.Delay(300, cts.Token);
+
             var resp = await BorrowRequestClient.GetAllAsync(new GetBorrowRequestsRequest
             {
-                PageNumber = 1,
-                PageSize = 200
-            });
+                Query = string.IsNullOrWhiteSpace(search) ? null : search,
+                SortBy = sortBy,
+                SortDescending = sortDescending,
+                PageNumber = pageNumber,
+                PageSize = pageSize
+            }, cts.Token);
+
+            if (cts.IsCancellationRequested) return;
+
             requests = resp.Data.ToList();
+            totalCount = resp.TotalCount;
+        }
+        catch (OperationCanceledException)
+        {
+            return;
         }
         catch (Exception ex)
         {
+            if (cts.IsCancellationRequested) return;
             Toast.ShowError($"Ошибка загрузки: {ex.Message}");
             requests = new();
+            totalCount = 0;
         }
         finally
         {
-            isLoading = false;
+            if (ReferenceEquals(loadCts, cts))
+                isLoading = false;
         }
-        await InvokeAsync(StateHasChanged);
+
+        if (!cts.IsCancellationRequested)
+            await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>
+    /// Счётчики «Ожидают» и «Забронированы» считаются по всем заявкам,
+    /// независимо от страницы и поиска. Ошибка счётчика не ломает список.
+    /// </summary>
+    private async Task LoadCountsAsync()
+    {
+        try
+        {
+            var pending = BorrowRequestClient.GetCountByStatusAsync(BorrowRequestStatus.Pending);
+            var approved = BorrowRequestClient.GetCountByStatusAsync(BorrowRequestStatus.Approved);
+            await Task.WhenAll(pending, approved);
+            pendingCount = await pending;
+            approvedCount = await approved;
+        }
+        catch
+        {
+            // Счётчики — вспомогательная информация; список уже загружен.
+        }
+    }
+
+    private async Task OnSearch(string query)
+    {
+        search = query ?? "";
+        pageNumber = 1;
+        await LoadAsync(debounce: true);
+    }
+
+    private async Task OnPageRequest(DataGridPageRequest request)
+    {
+        pageNumber = request.PageNumber;
+        pageSize = request.PageSize;
+        sortBy = request.SortColumn ?? "created";
+        sortDescending = request.SortDescending;
+        await LoadAsync();
     }
 
     private async Task OpenApproveDialogAsync(BorrowRequestDTO request)
@@ -422,7 +523,7 @@ else if (requests != null)
 
             Toast.ShowSuccess("Заявка одобрена");
             CloseApproveDialog();
-            await LoadAsync();
+            await RefreshCoreAsync();
         }
         catch (Exception ex)
         {
@@ -464,7 +565,7 @@ else if (requests != null)
 
             Toast.ShowSuccess("Книга выдана");
             CloseIssueDialog();
-            await LoadAsync();
+            await RefreshCoreAsync();
         }
         catch (Exception ex)
         {
@@ -505,7 +606,7 @@ else if (requests != null)
 
             Toast.ShowSuccess("Заявка отклонена");
             CloseRejectDialog();
-            await LoadAsync();
+            await RefreshCoreAsync();
         }
         catch (Exception ex)
         {

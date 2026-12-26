@@ -27,8 +27,11 @@ public static class BorrowRequestProxyEndpoints
         BorrowRequestStatus? status,
         Guid? bookId,
         Guid? roomId,
+        string? query,
         DateTime? fromDate,
         DateTime? toDate,
+        string? sortBy,
+        bool? sortDescending,
         int? pageNumber,
         int? pageSize,
         IHttpClientFactory httpFactory,
@@ -38,8 +41,11 @@ public static class BorrowRequestProxyEndpoints
         if (status.HasValue) q.Add($"status={status.Value}");
         if (bookId.HasValue) q.Add($"bookId={bookId.Value}");
         if (roomId.HasValue) q.Add($"roomId={roomId.Value}");
+        if (!string.IsNullOrWhiteSpace(query)) q.Add($"query={Uri.EscapeDataString(query)}");
         if (fromDate.HasValue) q.Add($"fromDate={fromDate.Value:yyyy-MM-dd}");
         if (toDate.HasValue) q.Add($"toDate={toDate.Value:yyyy-MM-dd}");
+        if (!string.IsNullOrWhiteSpace(sortBy)) q.Add($"sortBy={Uri.EscapeDataString(sortBy)}");
+        if (sortDescending == true) q.Add("sortDescending=true");
         if (pageNumber.HasValue) q.Add($"pageNumber={pageNumber.Value}");
         if (pageSize.HasValue) q.Add($"pageSize={pageSize.Value}");
 
@@ -55,8 +61,11 @@ public static class BorrowRequestProxyEndpoints
         BorrowRequestStatus? status,
         string? userQuery,
         string? bookQuery,
+        string? query,
         DateTime? fromDate,
         DateTime? toDate,
+        string? sortBy,
+        bool? sortDescending,
         int? pageNumber,
         int? pageSize,
         IHttpClientFactory httpFactory,
@@ -69,8 +78,11 @@ public static class BorrowRequestProxyEndpoints
         if (status.HasValue) q.Add($"status={status.Value}");
         if (!string.IsNullOrWhiteSpace(userQuery)) q.Add($"userQuery={Uri.EscapeDataString(userQuery)}");
         if (!string.IsNullOrWhiteSpace(bookQuery)) q.Add($"bookQuery={Uri.EscapeDataString(bookQuery)}");
+        if (!string.IsNullOrWhiteSpace(query)) q.Add($"query={Uri.EscapeDataString(query)}");
         if (fromDate.HasValue) q.Add($"fromDate={fromDate.Value:yyyy-MM-dd}");
         if (toDate.HasValue) q.Add($"toDate={toDate.Value:yyyy-MM-dd}");
+        if (!string.IsNullOrWhiteSpace(sortBy)) q.Add($"sortBy={Uri.EscapeDataString(sortBy)}");
+        if (sortDescending == true) q.Add("sortDescending=true");
         if (pageNumber.HasValue) q.Add($"pageNumber={pageNumber.Value}");
         if (pageSize.HasValue) q.Add($"pageSize={pageSize.Value}");
 

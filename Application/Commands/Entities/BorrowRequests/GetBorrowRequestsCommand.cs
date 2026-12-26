@@ -4,15 +4,18 @@
 /// Чтение заявок. Единая команда для библиотекаря и читателя: видимость ограничивается
 /// эндпоинтом (<c>/my</c> подставляет UserId из токена, общий роут закрыт ролью).
 /// Команда не проверяет роль — это ответственность маршрута, как в GetUserRoomBooksCommand.
+/// Поиск, сортировка и пагинация выполняются в БД, в память попадает только страница.
 /// </summary>
 public class GetBorrowRequestsCommand(IUnitOfWork unitOfWork)
     : IGetQuery<GetBorrowRequestsRequest, BorrowRequestResponse>, ICommand
 {
+    private const int MaxPageSize = 200;
+
     public async Task<BorrowRequestResponse> Execute(
         GetBorrowRequestsRequest request, CancellationToken cancellationToken)
     {
         var pageNumber = request.PageNumber < 1 ? 1 : request.PageNumber;
-        var pageSize = request.PageSize < 1 ? 20 : request.PageSize;
+        var pageSize = request.PageSize < 1 ? 20 : Math.Min(request.PageSize, MaxPageSize);
 
         var repo = unitOfWork.GetRepository<BorrowRequest>();
 
@@ -29,9 +32,9 @@ public class GetBorrowRequestsCommand(IUnitOfWork unitOfWork)
         var raw = await repo.ExecuteQueryAsync(query =>
         {
             query = ApplyFilters(query, request);
+            query = ApplySort(query, request);
 
             return query
-                .OrderByDescending(br => br.CreatedAt)
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .Select(br => new
@@ -132,6 +135,18 @@ public class GetBorrowRequestsCommand(IUnitOfWork unitOfWork)
             query = query.Where(br => br.RoomBook.Book.Title.ToLower().Contains(q));
         }
 
+        // Общий поиск DataGrid: читатель или книга, чтобы одна строка поиска
+        // покрывала оба сценария библиотекаря.
+        if (!string.IsNullOrWhiteSpace(request.Query))
+        {
+            var q = request.Query.Trim().ToLower();
+            query = query.Where(br =>
+                br.User.LastName.ToLower().Contains(q) ||
+                br.User.FirstName.ToLower().Contains(q) ||
+                br.User.MiddleName.ToLower().Contains(q) ||
+                br.RoomBook.Book.Title.ToLower().Contains(q));
+        }
+
         if (request.FromDate.HasValue)
         {
             var from = DateTime.SpecifyKind(request.FromDate.Value, DateTimeKind.Utc);
@@ -148,5 +163,53 @@ public class GetBorrowRequestsCommand(IUnitOfWork unitOfWork)
         }
 
         return query;
+    }
+
+    private static IQueryable<BorrowRequest> ApplySort(
+        IQueryable<BorrowRequest> query, GetBorrowRequestsRequest request)
+    {
+        var desc = request.SortDescending;
+
+        var ordered = request.SortBy?.ToLowerInvariant() switch
+        {
+            "user" => desc
+                ? query.OrderByDescending(br => br.User.LastName).ThenByDescending(br => br.User.FirstName)
+                : query.OrderBy(br => br.User.LastName).ThenBy(br => br.User.FirstName),
+            "book" => desc
+                ? query.OrderByDescending(br => br.RoomBook.Book.Title)
+                : query.OrderBy(br => br.RoomBook.Book.Title),
+            "author" => desc
+                ? query.OrderByDescending(br => br.RoomBook.Book.Author)
+                : query.OrderBy(br => br.RoomBook.Book.Author),
+            "room" => desc
+                ? query.OrderByDescending(br => br.RoomBook.Room.Name)
+                : query.OrderBy(br => br.RoomBook.Room.Name),
+            "status" => desc
+                ? query.OrderByDescending(br => br.Status)
+                : query.OrderBy(br => br.Status),
+            "expires" => desc
+                ? query.OrderByDescending(br => br.ExpiresAt)
+                : query.OrderBy(br => br.ExpiresAt),
+            "processed" => desc
+                ? query.OrderByDescending(br => br.ProcessedAt)
+                : query.OrderBy(br => br.ProcessedAt),
+            "pickedUp" => desc
+                ? query.OrderByDescending(br => br.PickedUpAt)
+                : query.OrderBy(br => br.PickedUpAt),
+            "processedBy" => desc
+                ? query.OrderByDescending(br => br.ProcessedByUser != null ? br.ProcessedByUser.LastName : null)
+                : query.OrderBy(br => br.ProcessedByUser != null ? br.ProcessedByUser.LastName : null),
+            "comment" => desc
+                ? query.OrderByDescending(br => br.Comment)
+                : query.OrderBy(br => br.Comment),
+            "created" => desc
+                ? query.OrderByDescending(br => br.CreatedAt)
+                : query.OrderBy(br => br.CreatedAt),
+            // Без SortBy сохраняем прежнее поведение API: новые заявки сверху.
+            _ => query.OrderByDescending(br => br.CreatedAt)
+        };
+
+        // Вторичный ключ стабилизирует страницы при одинаковых значениях основного поля.
+        return ordered.ThenBy(br => br.Id);
     }
 }
