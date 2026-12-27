@@ -803,6 +803,30 @@
   <data name="MyProfile.PenaltyPaid" xml:space="preserve">
     <value>Оплачен</value>
   </data>
+  <data name="MyPenalty.Title" xml:space="preserve">
+    <value>Штрафы</value>
+  </data>
+  <data name="MyPenalty.NotFound" xml:space="preserve">
+    <value>Пользователь не найден</value>
+  </data>
+  <data name="MyPenalty.Empty" xml:space="preserve">
+    <value>У вас нет штрафов</value>
+  </data>
+  <data name="MyPenalty.Hint" xml:space="preserve">
+    <value>Список всех начисленных штрафов с суммами и статусом оплаты</value>
+  </data>
+  <data name="MyPenalty.PenaltyAmount" xml:space="preserve">
+    <value>Сумма штрафа</value>
+  </data>
+  <data name="MyPenalty.Status" xml:space="preserve">
+    <value>Статус</value>
+  </data>
+  <data name="MyPenalty.BorrowDate" xml:space="preserve">
+    <value>Дата выдачи</value>
+  </data>
+  <data name="MyPenalty.ReturnDate" xml:space="preserve">
+    <value>Дата возврата</value>
+  </data>
   <data name="MyProfile.RequestsSummary" xml:space="preserve">
     <value>Ожидают: {0} · Забронированы: {1}</value>
   </data>

@@ -803,6 +803,30 @@ Loan and penalty history will be kept.</value>
   <data name="MyProfile.PenaltyPaid" xml:space="preserve">
     <value>Paid</value>
   </data>
+  <data name="MyPenalty.Title" xml:space="preserve">
+    <value>Penalties</value>
+  </data>
+  <data name="MyPenalty.NotFound" xml:space="preserve">
+    <value>User not found</value>
+  </data>
+  <data name="MyPenalty.Empty" xml:space="preserve">
+    <value>You have no penalties</value>
+  </data>
+  <data name="MyPenalty.Hint" xml:space="preserve">
+    <value>List of all accrued penalties with amounts and payment status</value>
+  </data>
+  <data name="MyPenalty.PenaltyAmount" xml:space="preserve">
+    <value>Penalty amount</value>
+  </data>
+  <data name="MyPenalty.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="MyPenalty.BorrowDate" xml:space="preserve">
+    <value>Borrow date</value>
+  </data>
+  <data name="MyPenalty.ReturnDate" xml:space="preserve">
+    <value>Return date</value>
+  </data>
   <data name="MyProfile.RequestsSummary" xml:space="preserve">
     <value>Pending: {0} · Reserved: {1}</value>
   </data>
