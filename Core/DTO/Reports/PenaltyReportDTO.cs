@@ -1,3 +1,5 @@
+using LibApp.Core.Enums;
+
 namespace LibApp.Core.DTO.Reports;
 
 /// <summary>Строка отчёта «Штрафы»: начисленный штраф по выдаче и статус оплаты.</summary>
@@ -12,6 +14,6 @@ public record PenaltyReportDTO(
     DateTime BorrowDate,
     DateTime? Deadline,
     decimal Penalty,
-    bool IsPaid,
+    PenaltyPaymentStatus PaymentStatus,
     DateTime? PaidAt,
     string? PaidBy);

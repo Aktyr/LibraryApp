@@ -105,6 +105,12 @@
   <data name="SubscriptionStatus_Unconfirmed" xml:space="preserve">
     <value>Unconfirmed</value>
   </data>
+  <data name="PenaltyPaymentStatus_Paid" xml:space="preserve">
+    <value>Paid</value>
+  </data>
+  <data name="PenaltyPaymentStatus_Unpaid" xml:space="preserve">
+    <value>Unpaid</value>
+  </data>
   <data name="UserRole_Admin" xml:space="preserve">
     <value>Administrator</value>
   </data>

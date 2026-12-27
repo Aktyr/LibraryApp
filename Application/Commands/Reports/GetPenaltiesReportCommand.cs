@@ -1,3 +1,5 @@
+using LibApp.Core.Enums;
+
 namespace LibApp.Application.Commands.Reports;
 
 /// <summary>
@@ -42,7 +44,7 @@ public class GetPenaltiesReportCommand(IUnitOfWork unitOfWork)
                 x.BorrowDate,
                 x.Deadline,
                 x.Penalty!.Value,
-                x.PenaltyPayments.Count > 0,
+                x.PenaltyPayments.Count > 0 ? PenaltyPaymentStatus.Paid : PenaltyPaymentStatus.Unpaid,
                 x.PenaltyPayments.FirstOrDefault()?.PaidAt,
                 x.PenaltyPayments.FirstOrDefault()?.PaidByUser != null
                     ? $"{x.PenaltyPayments.FirstOrDefault()!.PaidByUser.LastName} {x.PenaltyPayments.FirstOrDefault()!.PaidByUser.FirstName}".Trim()

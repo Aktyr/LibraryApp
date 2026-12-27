@@ -16,6 +16,29 @@ public static class Badges
 
     public static string StatusName(SubscriptionStatus status) => EnumLabels.For(status);
 
+    public static string PaymentStatusName(PenaltyPaymentStatus status) => EnumLabels.For(status);
+
+    public static RenderFragment PaymentStatus(PenaltyPaymentStatus status, DateTime? paidAt = null) => b =>
+    {
+        b.OpenElement(0, "span");
+        b.AddAttribute(1, "style", $"background:{PaymentStyle(status).Bg};color:{PaymentStyle(status).Fg};padding:2px 10px;border-radius:10px;font-size:12px;");
+        b.AddContent(2, PaymentStatusName(status));
+        b.CloseElement();
+        if (status == PenaltyPaymentStatus.Paid && paidAt.HasValue)
+        {
+            b.OpenElement(3, "div");
+            b.AddAttribute(4, "style", "font-size:11px;color:#666;");
+            b.AddContent(5, paidAt.Value.ToLocalTime().ToString("dd.MM.yyyy"));
+            b.CloseElement();
+        }
+    };
+
+    private static (string Bg, string Fg, string Text) PaymentStyle(PenaltyPaymentStatus status) => status switch
+    {
+        PenaltyPaymentStatus.Paid => ("#e6f7eb", "#0a7f2e", PaymentStatusName(status)),
+        _ => ("#fde7e9", "#a30000", PaymentStatusName(status))
+    };
+
     private static (string Bg, string Fg, string Text) RoleStyle(UserRole role) => role switch
     {
         UserRole.Admin => ("#fde7e9", "#a30000", RoleName(role)),

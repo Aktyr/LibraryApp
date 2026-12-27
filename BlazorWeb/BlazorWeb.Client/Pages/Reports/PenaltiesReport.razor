@@ -1,8 +1,10 @@
 @page "/reports/penalties"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+@using BlazorWeb.Client.Shared
 @using BlazorWeb.Client.Services.Interfaces
 @using BlazorWeb.Components.Shared.DataGrid
 @using LibApp.Core.DTO.Reports
+@using LibApp.Core.Enums
 @using Microsoft.AspNetCore.Authorization
 @attribute [EnumAuthorize(UserRole.Librarian, UserRole.Admin)]
 @inject IReportsApiClient ReportsClient
@@ -58,8 +60,8 @@ else if (penalties != null)
     private bool isLoading = true;
     private List<PenaltyReportDTO>? penalties;
 
-    private int unpaidCount => penalties?.Count(r => !r.IsPaid) ?? 0;
-    private decimal totalPenalty => penalties?.Where(r => !r.IsPaid).Sum(r => r.Penalty) ?? 0m;
+    private int unpaidCount => penalties?.Count(r => r.PaymentStatus == PenaltyPaymentStatus.Unpaid) ?? 0;
+    private decimal totalPenalty => penalties?.Where(r => r.PaymentStatus == PenaltyPaymentStatus.Unpaid).Sum(r => r.Penalty) ?? 0m;
 
     private List<DataGridColumn<PenaltyReportDTO>>? _columns;
     private List<DataGridColumn<PenaltyReportDTO>> columns => _columns ??= new()
@@ -121,31 +123,8 @@ else if (penalties != null)
         {
             Title = L["PenaltiesReport.Status"],
             Width = 140,
-            Value = r => r.IsPaid ? L["PenaltiesReport.Paid"].Value : L["PenaltiesReport.UnpaidStatus"].Value,
-            Template = item => b =>
-            {
-                if (item.IsPaid)
-                {
-                    b.OpenElement(0, "span");
-                    b.AddAttribute(1, "class", "badge bg-success");
-                    b.AddContent(2, L["PenaltiesReport.Paid"]);
-                    b.CloseElement();
-                    if (item.PaidAt.HasValue)
-                    {
-                        b.OpenElement(3, "div");
-                        b.AddAttribute(4, "style", "font-size:11px;color:#666;");
-                        b.AddContent(5, item.PaidAt.Value.ToLocalTime().ToString("dd.MM.yyyy"));
-                        b.CloseElement();
-                    }
-                }
-                else
-                {
-                    b.OpenElement(0, "span");
-                    b.AddAttribute(1, "class", "badge bg-danger");
-                    b.AddContent(2, L["PenaltiesReport.UnpaidStatus"]);
-                    b.CloseElement();
-                }
-            }
+            Value = r => r.PaymentStatus,
+            Template = item => Badges.PaymentStatus(item.PaymentStatus, item.PaidAt)
         }
     };
 
