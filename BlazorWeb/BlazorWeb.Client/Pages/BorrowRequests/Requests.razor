@@ -62,7 +62,8 @@ else
                   IsServerSidePaging="true"
                   OnPageRequest="OnPageRequest"
                   OnSearch="OnSearch"
-                  ShowFilterMenu="false"
+                  FilterColumns="filterColumns"
+                  OnFiltersChanged="OnFiltersChanged"
                   ShowExport="false"
                   IsLoading="isLoading"
                   Columns="Columns"
@@ -71,7 +72,8 @@ else
     }
 }
 
-@* Фильтр по статусу — на сервере, поэтому в шапке, а не в колонке DataGrid. *@
+@* Фильтры статуса и периода — на сервере, поэтому живут в чип-фильтрах грида,
+   а не в колонках. *@
 
 @* Модалка одобрения: только подтверждение, срок брони определяется настройкой ReserveHoldHours. *@
 @if (approvingRequest != null)
@@ -206,6 +208,11 @@ else
     private bool sortDescending = true;
     private bool hideProcessed = true;
     private CancellationTokenSource? loadCts;
+
+    // Текущий набор чип-фильтров: статус и период создания.
+    private BorrowRequestStatus? statusFilter;
+    private DateTime? fromDateFilter;
+    private DateTime? toDateFilter;
 
     // Счётчики по всем заявкам; на пагинацию и поиск не опираются.
     private int pendingCount;
@@ -349,6 +356,14 @@ else
         }
     };
 
+    // Чип-фильтры: только то, что умеет применять сервер.
+    private List<DataGridColumn<BorrowRequestDTO>>? _filterColumns;
+    private List<DataGridColumn<BorrowRequestDTO>> filterColumns => _filterColumns ??= new()
+    {
+        new() { Id = "status", Title = L["Column.Status"], FilterKind = FilterKind.Enum, EnumType = typeof(BorrowRequestStatus), EnumLabel = v => ((BorrowRequestStatus)v).DisplayName(), AllowedOperators = new[] { FilterOperator.Equals } },
+        new() { Id = "created", Title = L["Column.Created"], FilterKind = FilterKind.Date, DefaultFilterOperator = FilterOperator.Between, AllowedOperators = new[] { FilterOperator.Between, FilterOperator.Equals } }
+    };
+
     #endregion
 
     #region Действия
@@ -400,6 +415,11 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        // Фильтры на сервере живут в FilterColumns; колонки таблицы
+        // не дублируем в меню фильтра, иначе появятся дубликаты полей.
+        foreach (var column in Columns)
+            column.CanFilter = false;
+
         settings = await SettingsService.GetAsync();
         await LoadAsync();
         await LoadCountsAsync();
@@ -433,6 +453,9 @@ else
             var resp = await BorrowRequestClient.GetAllAsync(new GetBorrowRequestsRequest
             {
                 Query = string.IsNullOrWhiteSpace(search) ? null : search,
+                Status = statusFilter,
+                FromDate = fromDateFilter,
+                ToDate = toDateFilter,
                 SortBy = sortBy,
                 SortDescending = sortDescending,
                 HideProcessed = hideProcessed,
@@ -492,6 +515,34 @@ else
         pageNumber = 1;
         await LoadAsync(debounce: true);
     }
+
+    // Чип-фильтры: статус заявки и период создания (CreatedAt).
+    private async Task OnFiltersChanged(IReadOnlyList<FilterClause> clauses)
+    {
+        var status = clauses.GetEnumValue<BorrowRequestStatus>("status");
+        var (from, to) = clauses.GetDateRange("created");
+
+        if (status == statusFilter && from == fromDateFilter && to == toDateFilter)
+            return;
+
+        statusFilter = status;
+        fromDateFilter = from;
+        toDateFilter = to;
+
+        // Фильтр по обработанному статусу противоречит «скрыть обработанные»:
+        // снимаем тогл, иначе список будет пустым.
+        if (status is not null && IsProcessedStatus(status.Value))
+            hideProcessed = false;
+
+        pageNumber = 1;
+        await LoadAsync();
+    }
+
+    private static bool IsProcessedStatus(BorrowRequestStatus status) => status is
+        BorrowRequestStatus.Rejected
+        or BorrowRequestStatus.Cancelled
+        or BorrowRequestStatus.Expired
+        or BorrowRequestStatus.Completed;
 
     private async Task ToggleHideProcessed()
     {

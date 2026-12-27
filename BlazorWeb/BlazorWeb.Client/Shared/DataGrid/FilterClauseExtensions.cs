@@ -42,4 +42,51 @@ public static class FilterClauseExtensions
             ? value
             : null;
     }
+
+    /// <summary>
+    /// Извлекает строковое значение из условия по колонке (для фильтров с литералом).
+    /// </summary>
+    public static string? GetStringValue(this IReadOnlyList<FilterClause> clauses, string columnId)
+    {
+        var clause = clauses.FirstOrDefault(c => c.ColumnId == columnId);
+        if (clause is null) return null;
+        if (clause.Operator is FilterOperator.Contains or FilterOperator.StartsWith or FilterOperator.EndsWith
+            or FilterOperator.Equals or FilterOperator.NotEquals
+            or FilterOperator.Greater or FilterOperator.GreaterOrEqual
+            or FilterOperator.Less or FilterOperator.LessOrEqual)
+        {
+            return string.IsNullOrWhiteSpace(clause.Value) ? null : clause.Value;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Извлекает целое число из условия по колонке. Нет значения — null.
+    /// </summary>
+    public static int? GetIntValue(this IReadOnlyList<FilterClause> clauses, string columnId)
+    {
+        var text = clauses.GetStringValue(columnId);
+        if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
+            return value;
+        return null;
+    }
+
+    /// <summary>
+    /// Извлекает булево значение из условия по колонке. Нет значения — null.
+    /// </summary>
+    public static bool? GetBoolValue(this IReadOnlyList<FilterClause> clauses, string columnId)
+    {
+        var clause = clauses.FirstOrDefault(c => c.ColumnId == columnId);
+        if (clause is null) return null;
+        return clause.Operator switch
+        {
+            FilterOperator.IsTrue => true,
+            FilterOperator.IsFalse => false,
+            FilterOperator.Equals or FilterOperator.NotEquals
+                or FilterOperator.Greater or FilterOperator.GreaterOrEqual
+                or FilterOperator.Less or FilterOperator.LessOrEqual
+                => bool.TryParse(clause.Value, out var bv) ? bv : null,
+            _ => null
+        };
+    }
 }

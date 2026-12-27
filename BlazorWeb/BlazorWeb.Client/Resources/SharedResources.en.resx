@@ -1277,6 +1277,15 @@ They will regain access to the system.</value>
   <data name="Books.YearField" xml:space="preserve">
     <value>Year</value>
   </data>
+  <data name="Books.YearFrom" xml:space="preserve">
+    <value>Year from</value>
+  </data>
+  <data name="Books.YearTo" xml:space="preserve">
+    <value>Year to</value>
+  </data>
+  <data name="Books.AvailableOnly" xml:space="preserve">
+    <value>Only available</value>
+  </data>
   <data name="Books.PublisherField" xml:space="preserve">
     <value>Publisher</value>
   </data>

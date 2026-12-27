@@ -55,7 +55,8 @@ else
                   IsServerSidePaging="true"
                   OnPageRequest="OnPageRequest"
                   OnSearch="OnSearch"
-                  ShowFilterMenu="false"
+                  FilterColumns="filterColumns"
+                  OnFiltersChanged="OnFiltersChanged"
                   ShowExport="false"
                   IsLoading="isLoading"
                   Columns="Columns"
@@ -75,6 +76,11 @@ else
     private string sortBy = "created";
     private bool sortDescending = true;
     private CancellationTokenSource? loadCts;
+
+    // Текущий набор чип-фильтров: статус заявки и период создания.
+    private BorrowRequestStatus? statusFilter;
+    private DateTime? fromDateFilter;
+    private DateTime? toDateFilter;
 
     // Счётчики по всем своим заявкам; на пагинацию и поиск не опираются.
     private int pendingCount;
@@ -170,8 +176,22 @@ else
             Handler = s => CancelRequestAsync(s[0])
         }
     };
+
+    // Чип-фильтры: только то, что умеет применять сервер.
+    private List<DataGridColumn<BorrowRequestDTO>>? _filterColumns;
+    private List<DataGridColumn<BorrowRequestDTO>> filterColumns => _filterColumns ??= new()
+    {
+        new() { Id = "status", Title = L["Column.Status"], FilterKind = FilterKind.Enum, EnumType = typeof(BorrowRequestStatus), EnumLabel = v => ((BorrowRequestStatus)v).DisplayName(), AllowedOperators = new[] { FilterOperator.Equals } },
+        new() { Id = "created", Title = L["Column.Created"], FilterKind = FilterKind.Date, DefaultFilterOperator = FilterOperator.Between, AllowedOperators = new[] { FilterOperator.Between, FilterOperator.Equals } }
+    };
+
     protected override async Task OnInitializedAsync()
     {
+        // Фильтры на сервере живут в FilterColumns; колонки таблицы
+        // не дублируем в меню фильтра, иначе появятся дубликаты полей.
+        foreach (var column in Columns)
+            column.CanFilter = false;
+
         await LoadAsync();
         await LoadCountsAsync();
     }
@@ -203,6 +223,9 @@ else
             var resp = await BorrowRequestClient.GetMyAsync(new GetBorrowRequestsRequest
             {
                 Query = string.IsNullOrWhiteSpace(search) ? null : search,
+                Status = statusFilter,
+                FromDate = fromDateFilter,
+                ToDate = toDateFilter,
                 SortBy = sortBy,
                 SortDescending = sortDescending,
                 PageNumber = pageNumber,
@@ -260,6 +283,23 @@ else
         search = query ?? "";
         pageNumber = 1;
         await LoadAsync(debounce: true);
+    }
+
+    // Чип-фильтры: статус заявки и период создания (CreatedAt).
+    private async Task OnFiltersChanged(IReadOnlyList<FilterClause> clauses)
+    {
+        var status = clauses.GetEnumValue<BorrowRequestStatus>("status");
+        var (from, to) = clauses.GetDateRange("created");
+
+        if (status == statusFilter && from == fromDateFilter && to == toDateFilter)
+            return;
+
+        statusFilter = status;
+        fromDateFilter = from;
+        toDateFilter = to;
+
+        pageNumber = 1;
+        await LoadAsync();
     }
 
     private async Task OnPageRequest(DataGridPageRequest request)

@@ -1277,6 +1277,15 @@ Email: {1}
   <data name="Books.YearField" xml:space="preserve">
     <value>Год</value>
   </data>
+  <data name="Books.YearFrom" xml:space="preserve">
+    <value>Год от</value>
+  </data>
+  <data name="Books.YearTo" xml:space="preserve">
+    <value>Год до</value>
+  </data>
+  <data name="Books.AvailableOnly" xml:space="preserve">
+    <value>Только доступные</value>
+  </data>
   <data name="Books.PublisherField" xml:space="preserve">
     <value>Издательство</value>
   </data>
