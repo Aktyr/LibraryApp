@@ -88,11 +88,12 @@ else
                 <span class="fs-5 fw-semibold @(overdueCount > 0 ? "text-danger" : "")">@overdueCount</span>
             </div>
             <div>
-                <small class="text-muted d-block">@L["MyProfile.Penalties"]</small>
-                <span class="fs-5 fw-semibold @(unpaidPenalty > 0 ? "text-danger" : "")">@unpaidPenalty.ToString("0.##") ₽</span>
                 <small class="text-muted d-block">@L["MyProfile.PenaltyUnpaid"]</small>
-                <span class="fs-5 fw-semibold text-success">@paidPenalty.ToString("0.##") ₽</span>
+                <span class="fs-5 fw-semibold @(unpaidPenalty > 0 ? "text-danger" : "")">@unpaidPenalty.ToString("0.##") ₽</span>
+            </div>
+            <div>
                 <small class="text-muted d-block">@L["MyProfile.PenaltyPaid"]</small>
+                <span class="fs-5 fw-semibold text-success">@paidPenalty.ToString("0.##") ₽</span>
             </div>
         </div>
     </div>

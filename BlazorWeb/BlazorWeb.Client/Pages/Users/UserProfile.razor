@@ -161,11 +161,10 @@ else
             <span class="fs-5 fw-semibold">@allBorrows.Count</span>
         </div>
         <div>
-            <small class="text-muted d-block">@L["MyProfile.Penalties"]</small>
+            <small class="text-muted d-block">@L["UserProfile.PenaltyUnpaid"]</small>
             <span class="fs-5 fw-semibold @(unpaidPenalty > 0 ? "text-danger" : "")">
                 @unpaidPenalty.ToString("0.##") ₽
             </span>
-            <small class="text-muted d-block">@L["UserProfile.PenaltyUnpaid"]</small>
         </div>
         <div>
             <small class="text-muted d-block">@L["UserProfile.PenaltyPaid"]</small>
