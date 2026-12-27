@@ -223,6 +223,12 @@ namespace LibApp.Infrastructure.Db.EFCore.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
+                    b.Property<bool>("CompensationIsPaid")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("CompensationPaidAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("DiscardReason")
                         .IsRequired()
                         .HasColumnType("text");
