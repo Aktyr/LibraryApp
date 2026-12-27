@@ -12,6 +12,12 @@ public class DiscardedBook : IEntity
     public DiscardReason DiscardReason { get; set; }
     public decimal? CompensationAmount { get; set; } // Сумма компенсации, если утрата/повреждение и тд
 
+    /// <summary>Оплачена ли компенсация.</summary>
+    public bool CompensationIsPaid { get; set; }
+
+    /// <summary>Дата оплаты компенсации.</summary>
+    public DateTime? CompensationPaidAt { get; set; }
+
     /// <summary>
     /// Ссылка на library.User (nullable: пользователь может быть удалён).
     /// </summary>
