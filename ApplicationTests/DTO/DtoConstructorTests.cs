@@ -50,6 +50,8 @@ public class DtoConstructorTests
             Assert.That(dto.DiscardReason, Is.EqualTo(default(DiscardReason)));
             Assert.That(dto.ApprovedBy, Is.Null);
             Assert.That(dto.CompensationAmount, Is.Null);
+            Assert.That(dto.CompensationIsPaid, Is.False);
+            Assert.That(dto.CompensationPaidAt, Is.Null);
         });
     }
 
