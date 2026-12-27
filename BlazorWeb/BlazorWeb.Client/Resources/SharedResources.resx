@@ -606,6 +606,27 @@
   <data name="CurrentIssuesReport.Title" xml:space="preserve">
     <value>Текущие выдачи</value>
   </data>
+  <data name="PenaltiesReport.Title" xml:space="preserve">
+    <value>Штрафы</value>
+  </data>
+  <data name="PenaltiesReport.Description" xml:space="preserve">
+    <value>Начисленные штрафы по текущим выдачам</value>
+  </data>
+  <data name="PenaltiesReport.Cases" xml:space="preserve">
+    <value>Случаев</value>
+  </data>
+  <data name="PenaltiesReport.TotalPenalty" xml:space="preserve">
+    <value>Всего штрафов</value>
+  </data>
+  <data name="PenaltiesReport.Empty" xml:space="preserve">
+    <value>Штрафов нет</value>
+  </data>
+  <data name="PenaltiesReport.Hint" xml:space="preserve">
+    <value>Штрафы по текущим выдачам</value>
+  </data>
+  <data name="PenaltiesReport.SummaryHint" xml:space="preserve">
+    <value>По всем загруженным записям</value>
+  </data>
   <data name="CurrentIssuesReport.SummaryHint" xml:space="preserve">
     <value>По всем загруженным записям, без учёта фильтров таблицы</value>
   </data>

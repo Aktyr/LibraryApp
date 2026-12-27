@@ -606,6 +606,27 @@ Filters and sorting are applied.</value>
   <data name="CurrentIssuesReport.Title" xml:space="preserve">
     <value>Current issues</value>
   </data>
+  <data name="PenaltiesReport.Title" xml:space="preserve">
+    <value>Penalties</value>
+  </data>
+  <data name="PenaltiesReport.Description" xml:space="preserve">
+    <value>Accrued penalties for current issues</value>
+  </data>
+  <data name="PenaltiesReport.Cases" xml:space="preserve">
+    <value>Cases</value>
+  </data>
+  <data name="PenaltiesReport.TotalPenalty" xml:space="preserve">
+    <value>Total penalties</value>
+  </data>
+  <data name="PenaltiesReport.Empty" xml:space="preserve">
+    <value>No penalties</value>
+  </data>
+  <data name="PenaltiesReport.Hint" xml:space="preserve">
+    <value>Penalties for current issues</value>
+  </data>
+  <data name="PenaltiesReport.SummaryHint" xml:space="preserve">
+    <value>Across all loaded records</value>
+  </data>
   <data name="CurrentIssuesReport.SummaryHint" xml:space="preserve">
     <value>For all loaded records, ignoring table filters</value>
   </data>
