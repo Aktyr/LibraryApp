@@ -1,6 +1,7 @@
 ﻿@page "/reports/discards"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 @using BlazorWeb.Components.Shared.DataGrid
+@using BlazorWeb.Client.Shared
 @using LibApp.Core.DTO.Entities
 @using LibApp.Core.Enums
 @using Microsoft.AspNetCore.Authorization
@@ -23,20 +24,23 @@
 @* ---------- Счётчики (по всем загруженным записям, не по фильтру DataGrid) ---------- *@
 else if (records != null)
 {
-    <div class="d-flex gap-4 mb-3">
+    <div class="d-flex gap-5 mb-3 align-items-center">
         <div>
             <small class="text-muted d-block">@L["DiscardsReport.TotalDiscards"]</small>
-            <span class="fs-5 fw-semibold">@records.Count</span>
+            <span class="fs-5 fw-semibold">@totalCases</span>
         </div>
-        <div>
-            <small class="text-muted d-block">@L["DiscardsReport.TotalCopies"]</small>
-            <span class="fs-5 fw-semibold">@records.Sum(r => r.Amount)</span>
-        </div>
+        <div class="report-divider" style="flex: 0 0 1px; align-self: stretch;"></div>
         <div>
             <small class="text-muted d-block">@L["DiscardsReport.TotalCompensation"]</small>
-            <span class="fs-5 fw-semibold @(totalCompensation > 0 ? "text-danger" : "")">
-                @totalCompensation.ToString("0.##") ₽
-            </span>
+            <span class="fs-5 fw-semibold">@totalCompensationAll.ToString("0.##") ₽</span>
+        </div>
+        <div>
+            <small class="text-muted d-block">@L["DiscardsReport.PaidCompensation"]</small>
+            <span class="fs-5 fw-semibold text-success">@paidCompensation.ToString("0.##") ₽</span>
+        </div>
+        <div>
+            <small class="text-muted d-block">@L["DiscardsReport.UnpaidCompensation"]</small>
+            <span class="fs-5 fw-semibold text-danger">@unpaidCompensation.ToString("0.##") ₽</span>
         </div>
     </div>
 
@@ -59,8 +63,10 @@ else if (records != null)
     private bool isLoading = true;
     private List<DiscardedBookDTO>? records;
 
-    private decimal totalCompensation =>
-        records?.Where(r => r.CompensationAmount.HasValue).Sum(r => r.CompensationAmount!.Value) ?? 0;
+    private int totalCases => records?.Count ?? 0;
+    private decimal totalCompensationAll => records?.Where(r => r.CompensationAmount.HasValue).Sum(r => r.CompensationAmount!.Value) ?? 0;
+    private decimal paidCompensation => records?.Where(r => r.CompensationIsPaid && r.CompensationAmount.HasValue).Sum(r => r.CompensationAmount!.Value) ?? 0;
+    private decimal unpaidCompensation => records?.Where(r => !r.CompensationIsPaid && r.CompensationAmount.HasValue).Sum(r => r.CompensationAmount!.Value) ?? 0;
 
     private List<DataGridColumn<DiscardedBookDTO>>? _columns;
     private List<DataGridColumn<DiscardedBookDTO>> columns => _columns ??= new()
@@ -117,6 +123,19 @@ else if (records != null)
                     b.AddContent(0, "—");
                 }
             }
+        },
+        new()
+        {
+            Title = L["DiscardsReport.CompensationPaid"],
+            Width = 120,
+            Value = r => r.CompensationIsPaid ? PenaltyPaymentStatus.Paid : PenaltyPaymentStatus.Unpaid,
+            FilterKind = FilterKind.Enum,
+            EnumType = typeof(PenaltyPaymentStatus),
+            EnumLabel = v => Badges.PaymentStatusName((PenaltyPaymentStatus)v),
+            FilterText = r => Badges.PaymentStatusName(r.CompensationIsPaid ? PenaltyPaymentStatus.Paid : PenaltyPaymentStatus.Unpaid),
+            Template = item => Badges.PaymentStatus(
+                item.CompensationIsPaid ? PenaltyPaymentStatus.Paid : PenaltyPaymentStatus.Unpaid,
+                item.CompensationPaidAt)
         }
     };
 
