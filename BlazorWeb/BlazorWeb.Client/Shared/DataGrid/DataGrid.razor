@@ -380,7 +380,7 @@
                 }
                 @if (enumCol is not null && enumCol.FilterKind == FilterKind.Enum && enumCol.EnumType is not null)
                 {
-                    <select value="@editingClause.Value" @onchange="e => editingClause.Value = e.Value?.ToString()">
+                    <select @key="@($"enum-{enumCol.Id}")" value="@editingClause.Value" @onchange="e => editingClause.Value = e.Value?.ToString()">
                         <option value="">@L["DataGrid.AnyOption"]</option>
                         @foreach (var val in Enum.GetValues(enumCol.EnumType))
                         {
@@ -391,7 +391,7 @@
                 }
                 else
                 {
-                    <input type="@InputType()" value="@editingClause.Value" placeholder="@InputPlaceholder()" @oninput="e => editingClause.Value = e.Value?.ToString()" />
+                    <input @key="@($"text-{editingClause.ColumnId}")" type="@InputType()" value="@editingClause.Value" placeholder="@InputPlaceholder()" @oninput="e => editingClause.Value = e.Value?.ToString()" />
                 }
             </label>
         }

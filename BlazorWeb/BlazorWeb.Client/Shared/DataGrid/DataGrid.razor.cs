@@ -907,7 +907,9 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     private IEnumerable<DataGridColumn<TItem>> FilterableColumns()
         => Columns.Concat(FilterColumns).Where(c => c.CanFilter);
 
-    private DataGridColumn<TItem>? CurrentEditingColumn() => FilterableColumns().FirstOrDefault(c => c.Id == editingClause.ColumnId);
+    private DataGridColumn<TItem>? CurrentEditingColumn()
+        => FilterableColumns().FirstOrDefault(c => c.Id == editingClause.ColumnId)
+           ?? Columns.FirstOrDefault(c => c.Id == editingClause.ColumnId);
 
     private async Task NotifyFiltersChangedAsync()
         => await OnFiltersChanged.InvokeAsync(filterClauses.Select(c => c.Clone()).ToList());
@@ -982,7 +984,8 @@ public partial class DataGrid<TItem> : IAsyncDisposable
 
     private string FormatChip(FilterClause c)
     {
-        var col = FilterableColumns().FirstOrDefault(x => x.Id == c.ColumnId);
+        var col = FilterableColumns().FirstOrDefault(x => x.Id == c.ColumnId)
+                  ?? Columns.FirstOrDefault(x => x.Id == c.ColumnId);
         var title = col?.Title ?? "?";
         if (IsValueless(c.Operator)) return $"{title} {OperatorMenuLabel(c.Operator)}";
         if (c.Operator == FilterOperator.Between)
