@@ -127,7 +127,7 @@ else if (penalties != null)
                 if (item.IsPaid)
                 {
                     b.OpenElement(0, "span");
-                    b.AddAttribute(1, "style", "color:#198754;font-weight:600;");
+                    b.AddAttribute(1, "class", "badge bg-success");
                     b.AddContent(2, L["PenaltiesReport.Paid"]);
                     b.CloseElement();
                     if (item.PaidAt.HasValue)
@@ -141,7 +141,7 @@ else if (penalties != null)
                 else
                 {
                     b.OpenElement(0, "span");
-                    b.AddAttribute(1, "style", "color:#a30000;font-weight:600;");
+                    b.AddAttribute(1, "class", "badge bg-danger");
                     b.AddContent(2, L["PenaltiesReport.UnpaidStatus"]);
                     b.CloseElement();
                 }
