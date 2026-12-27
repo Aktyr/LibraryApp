@@ -27,6 +27,12 @@
 }
 else
 {
+    <div class="mb-2">
+        <label class="form-check-label">
+            <input type="checkbox" class="form-check-input me-1" @bind="availableOnlyFilter" @bind:after="OnAvailableOnlyChanged" />
+            @L["Books.AvailableOnly"]
+        </label>
+    </div>
     <DataGrid TItem="BookDTO"
               Items="books"
               PageSize="pageSize"
@@ -213,14 +219,11 @@ else
     private List<DataGridColumn<BookDTO>>? _filterColumns;
     private List<DataGridColumn<BookDTO>> filterColumns => _filterColumns ??= new()
     {
-        new() { Id = "title", Title = L["Column.Title"], FilterKind = FilterKind.Text, AllowedOperators = new[] { FilterOperator.Contains, FilterOperator.Equals } },
-        new() { Id = "author", Title = L["Column.Author"], FilterKind = FilterKind.Text, AllowedOperators = new[] { FilterOperator.Contains, FilterOperator.Equals } },
-        new() { Id = "genre", Title = L["Column.Genre"], FilterKind = FilterKind.Text, AllowedOperators = new[] { FilterOperator.Contains, FilterOperator.Equals } },
-        new() { Id = "publisher", Title = L["Column.Publisher"], FilterKind = FilterKind.Text, AllowedOperators = new[] { FilterOperator.Contains, FilterOperator.Equals } },
-        new() { Id = "year", Title = L["Column.Year"], FilterKind = FilterKind.Number, AllowedOperators = new[] { FilterOperator.Equals, FilterOperator.Between } },
-        new() { Id = "yearFrom", Title = L["Books.YearFrom"], FilterKind = FilterKind.Number, AllowedOperators = new[] { FilterOperator.GreaterOrEqual } },
-        new() { Id = "yearTo", Title = L["Books.YearTo"], FilterKind = FilterKind.Number, AllowedOperators = new[] { FilterOperator.LessOrEqual } },
-        new() { Id = "availableOnly", Title = L["Books.AvailableOnly"], FilterKind = FilterKind.Bool, AllowedOperators = new[] { FilterOperator.IsTrue } }
+        new() { Id = "title", Title = L["Column.Title"], FilterKind = FilterKind.Text },
+        new() { Id = "author", Title = L["Column.Author"], FilterKind = FilterKind.Text },
+        new() { Id = "genre", Title = L["Column.Genre"], FilterKind = FilterKind.Text },
+        new() { Id = "publisher", Title = L["Column.Publisher"], FilterKind = FilterKind.Text },
+        new() { Id = "year", Title = L["Column.Year"], FilterKind = FilterKind.Number }
     };
 
     private List<DataGridAction<BookDTO>> actions = new();
@@ -351,28 +354,38 @@ else
         var author = clauses.GetStringValue("author");
         var genre = clauses.GetStringValue("genre");
         var publisher = clauses.GetStringValue("publisher");
-        var available = clauses.GetBoolValue("availableOnly") == true;
 
         int? yearFrom = null, yearTo = null;
         var yearClause = clauses.FirstOrDefault(c => c.ColumnId == "year");
-        if (yearClause?.Operator is FilterOperator.Equals or FilterOperator.Between)
+        if (yearClause is not null)
         {
             int? Parse(string? value) =>
                 int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var year) ? year : null;
 
-            if (yearClause.Operator == FilterOperator.Equals)
+            switch (yearClause.Operator)
             {
-                yearFrom = yearTo = Parse(yearClause.Value);
-            }
-            else
-            {
-                yearFrom = Parse(yearClause.Value);
-                yearTo = Parse(yearClause.Value2);
+                case FilterOperator.Equals:
+                    yearFrom = yearTo = Parse(yearClause.Value);
+                    break;
+                case FilterOperator.Between:
+                    yearFrom = Parse(yearClause.Value);
+                    yearTo = Parse(yearClause.Value2);
+                    break;
+                case FilterOperator.GreaterOrEqual:
+                case FilterOperator.Greater:
+                    yearFrom = Parse(yearClause.Value);
+                    if (yearClause.Operator == FilterOperator.Greater && yearFrom.HasValue) yearFrom++;
+                    break;
+                case FilterOperator.LessOrEqual:
+                case FilterOperator.Less:
+                    yearTo = Parse(yearClause.Value);
+                    if (yearClause.Operator == FilterOperator.Less && yearTo.HasValue) yearTo--;
+                    break;
             }
         }
 
         if (title == titleFilter && author == authorFilter && genre == genreFilter
-            && publisher == publisherFilter && available == availableOnlyFilter
+            && publisher == publisherFilter
             && yearFrom == yearFromFilter && yearTo == yearToFilter)
             return;
 
@@ -380,10 +393,15 @@ else
         authorFilter = author;
         genreFilter = genre;
         publisherFilter = publisher;
-        availableOnlyFilter = available;
         yearFromFilter = yearFrom;
         yearToFilter = yearTo;
 
+        pageNumber = 1;
+        await LoadAsync();
+    }
+
+    private async Task OnAvailableOnlyChanged()
+    {
         pageNumber = 1;
         await LoadAsync();
     }

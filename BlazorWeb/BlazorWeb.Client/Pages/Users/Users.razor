@@ -154,9 +154,9 @@ else
     {
         new()
         {
+            Id = "name",
             Title = L["Column.FullName"],
             Width = 280,
-            CanFilter = false,
             Value = u => $"{u.LastName} {u.FirstName} {u.MiddleName}".Trim(),
             FilterText = u => $"{u.LastName} {u.FirstName} {u.MiddleName}".Trim(),
             ServerSortKey = "name"
@@ -171,7 +171,6 @@ else
             EnumType = typeof(UserRole),
             EnumLabel = v => Badges.RoleName((UserRole)v),
             DefaultFilterOperator = FilterOperator.Equals,
-            AllowedOperators = [FilterOperator.Equals],
             FilterText = u => Badges.RoleName(u.Role),
             Template = u => Badges.Role(u.Role),
             ServerSortKey = "role"
@@ -198,9 +197,9 @@ else
         },
         new()
         {
+            Id = "email",
             Title = L["Column.Email"],
             Width = 220,
-            CanFilter = false,
             Value = u => u.Email,
             ServerSortKey = "email"
         },
@@ -214,7 +213,6 @@ else
             EnumType = typeof(SubscriptionStatus),
             EnumLabel = v => Badges.StatusName((SubscriptionStatus)v),
             DefaultFilterOperator = FilterOperator.Equals,
-            AllowedOperators = [FilterOperator.Equals],
             FilterText = u => Badges.StatusName(u.SubscriptionStatus),
             Template = u => Badges.Status(u.SubscriptionStatus),
             ServerSortKey = "status"
@@ -374,10 +372,16 @@ else
     {
         var role = clauses.GetEnumValue<UserRole>("role");
         var status = clauses.GetEnumValue<SubscriptionStatus>("profile");
-        if (role == roleFilter && status == statusFilter) return;
+        var name = clauses.GetStringValue("name");
+        var email = clauses.GetStringValue("email");
+        if (role == roleFilter && status == statusFilter
+            && string.IsNullOrWhiteSpace(name) && string.IsNullOrWhiteSpace(email))
+            return;
 
         roleFilter = role;
         statusFilter = status;
+        if (!string.IsNullOrWhiteSpace(name) || !string.IsNullOrWhiteSpace(email))
+            search = string.Join(" ", new[] { name, email }.Where(s => !string.IsNullOrWhiteSpace(s)));
         await ReloadFromFirstPageAsync();
     }
 
