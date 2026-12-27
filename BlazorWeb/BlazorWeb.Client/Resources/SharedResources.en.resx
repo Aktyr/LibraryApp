@@ -735,6 +735,12 @@ Filters and sorting are applied.</value>
   <data name="MyProfile.ActiveBorrows" xml:space="preserve">
     <value>Active loans</value>
   </data>
+  <data name="MyProfile.ActiveBorrowsCount" xml:space="preserve">
+    <value>{0} / {1} on hand</value>
+  </data>
+  <data name="MyProfile.OverdueHint" xml:space="preserve">
+    <value>{0} overdue</value>
+  </data>
   <data name="MyProfile.BooksOnHand" xml:space="preserve">
     <value>Books on hand</value>
   </data>

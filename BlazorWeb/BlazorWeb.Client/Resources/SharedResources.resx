@@ -735,6 +735,12 @@
   <data name="MyProfile.ActiveBorrows" xml:space="preserve">
     <value>Активных выдач</value>
   </data>
+  <data name="MyProfile.ActiveBorrowsCount" xml:space="preserve">
+    <value>{0} / {1} на руках</value>
+  </data>
+  <data name="MyProfile.OverdueHint" xml:space="preserve">
+    <value>{0} просрочено</value>
+  </data>
   <data name="MyProfile.BooksOnHand" xml:space="preserve">
     <value>Книги на руках</value>
   </data>

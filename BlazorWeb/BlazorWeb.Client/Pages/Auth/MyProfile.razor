@@ -76,13 +76,15 @@ else
         </div>
     }
 
+    <h4 class="mb-3">@L["MyProfile.Summary"]</h4>
+
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <a href="/my-books" class="profile-nav-card text-decoration-none">
                 <div class="profile-nav-icon">📚</div>
                 <div class="profile-nav-title">@L["MyBooks.Title"]</div>
-                <div class="profile-nav-count">@activeBorrows.Count</div>
-                <div class="profile-nav-hint">@L["MyProfile.BooksOnHand"]</div>
+                <div class="profile-nav-count">@L["MyProfile.ActiveBorrowsCount", activeBorrows.Count, MaxBooksPerUser]</div>
+                <div class="profile-nav-hint">@(overdueCount > 0 ? L["MyProfile.OverdueHint", overdueCount] : L["MyProfile.BooksOnHand"])</div>
             </a>
         </div>
         <div class="col-md-4">
