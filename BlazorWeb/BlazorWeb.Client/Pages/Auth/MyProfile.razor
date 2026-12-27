@@ -76,20 +76,6 @@ else
         </div>
     }
 
-    <div class="mb-4">
-        <h4 class="mb-3">@L["MyProfile.Summary"]</h4>
-        <div class="d-flex gap-4 align-items-start flex-wrap">
-            <div>
-                <small class="text-muted d-block">@L["MyProfile.ActiveBorrows"]</small>
-                <span class="fs-5 fw-semibold">@user.ActiveBorrowedCount / @MaxBooksPerUser</span>
-            </div>
-            <div>
-                <small class="text-muted d-block">@L["MyProfile.Overdue"]</small>
-                <span class="fs-5 fw-semibold @(overdueCount > 0 ? "text-danger" : "")">@overdueCount</span>
-            </div>
-        </div>
-    </div>
-
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <a href="/my-books" class="profile-nav-card text-decoration-none">
