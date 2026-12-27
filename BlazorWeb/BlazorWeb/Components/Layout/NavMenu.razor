@@ -10,7 +10,7 @@
 
 <input type="checkbox" title="@L["Nav.NavigationMenuTitle"]" class="navbar-toggler" />
 
-<div class="nav-scrollable" onclick="if (!event.target.closest('.nav-link-button')) document.querySelector('.navbar-toggler').click()">
+<div class="nav-scrollable">
     <nav class="flex-column mt-2">
         <div class="nav-item">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
@@ -61,21 +61,9 @@
                     </NavLink>
                 </div>
                 <div class="nav-item">
-                    <details class="nav-details">
-                        <summary class="nav-link nav-link-button">
-                            <span class="nav-emoji">🌐</span><span class="nav-text">@L["Nav.Language"]</span>
-                        </summary>
-                        <div class="nav-lang-options p-2">
-                            @foreach (var culture in SupportedCultures.All)
-                            {
-                                var isCurrent = string.Equals(CultureInfo.CurrentUICulture.Name, culture, StringComparison.OrdinalIgnoreCase);
-                                var languageName = culture == SupportedCultures.Russian ? L["Language.Russian"] : L["Language.English"];
-                                <a href="@BuildCultureSwitchUrl(culture)"
-                                   class="btn @(isCurrent ? "btn-primary" : "btn-outline-secondary") w-100 mb-2"
-                                   data-enhance-nav="false">@languageName (@culture[..2].ToUpperInvariant())</a>
-                            }
-                        </div>
-                    </details>
+                    <label for="langToggle" class="nav-link nav-link-button" style="cursor:pointer;">
+                        <span class="nav-emoji">🌐</span><span class="nav-text">@L["Nav.Language"]</span>
+                    </label>
                 </div>
             </Authorized>
             <NotAuthorized>
@@ -89,7 +77,22 @@
     </nav>
 </div>
 
-}
+<input type="checkbox" id="langToggle" class="lang-toggle-input" />
+<label for="langToggle" class="modal-backdrop lang-backdrop"></label>
+<div class="modal-dialog lang-modal">
+    <label for="langToggle" class="lang-close" style="position:absolute;top:8px;right:12px;cursor:pointer;font-size:1.2rem;">×</label>
+    <h5 class="mb-3">@L["Nav.Language"]</h5>
+    <div class="d-flex flex-column gap-2">
+        @foreach (var culture in SupportedCultures.All)
+        {
+            var isCurrent = string.Equals(CultureInfo.CurrentUICulture.Name, culture, StringComparison.OrdinalIgnoreCase);
+            var languageName = culture == SupportedCultures.Russian ? L["Language.Russian"] : L["Language.English"];
+            <a href="@BuildCultureSwitchUrl(culture)"
+               class="btn @(isCurrent ? "btn-primary" : "btn-outline-secondary") w-100"
+               data-enhance-nav="false">@languageName (@culture[..2].ToUpperInvariant())</a>
+        }
+    </div>
+</div>
 
 @code {
     private string? currentUrl;

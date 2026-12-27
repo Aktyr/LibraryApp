@@ -97,7 +97,6 @@ h1:focus {
             max-height: calc(100vh - 180px);
         }
 }
-
 /* Общие карточки навигации профиля и хаба отчётов. */
 .profile-nav-card {
     display: block;
@@ -138,3 +137,10 @@ h1:focus {
     font-size: 0.85rem;
     color: #666;
 }
+
+/* CSS-only modal language picker (NavMenu, SSR). */
+.lang-toggle-input { display: none; }
+.lang-backdrop { display: none; }
+.lang-modal { display: none; }
+.lang-toggle-input:checked ~ .lang-backdrop { display: block; }
+.lang-toggle-input:checked ~ .lang-modal { display: flex; flex-direction: column; }
