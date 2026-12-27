@@ -62,7 +62,8 @@ public class DiscardBookCommand(
             DiscardReason = request.DiscardReason,
             ApprovedById = currentUser.LibraryUserId,
             ApprovedBy = request.ApprovedBy ?? currentUser.FullName,
-            CompensationAmount = request.CompensationAmount
+            CompensationAmount = request.CompensationAmount,
+            CompensationIsPaid = false
         };
 
         await discardedRepo.AddAsync(discarded, ct);

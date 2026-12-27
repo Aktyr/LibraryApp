@@ -47,6 +47,8 @@ public class GetDiscardedBooksCommand(IUnitOfWork unitOfWork)
                     d.DiscardReason,
                     d.ApprovedBy,
                     d.CompensationAmount,
+                    d.CompensationIsPaid,
+                    d.CompensationPaidAt,
                     d.ReaderId,
                     d.ReaderName
                 });
@@ -63,6 +65,8 @@ public class GetDiscardedBooksCommand(IUnitOfWork unitOfWork)
             x.DiscardReason,
             x.ApprovedBy,
             x.CompensationAmount,
+            x.CompensationIsPaid,
+            x.CompensationPaidAt,
             x.ReaderId?.Value,
             x.ReaderName)).ToArray();
 
