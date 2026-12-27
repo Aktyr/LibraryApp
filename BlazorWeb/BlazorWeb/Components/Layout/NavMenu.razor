@@ -10,7 +10,7 @@
 
 <input type="checkbox" title="@L["Nav.NavigationMenuTitle"]" class="navbar-toggler" />
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+<div class="nav-scrollable" onclick="if (!event.target.closest('.nav-link-button')) document.querySelector('.navbar-toggler').click()">
     <nav class="flex-column mt-2">
         <div class="nav-item">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
@@ -61,9 +61,21 @@
                     </NavLink>
                 </div>
                 <div class="nav-item">
-                    <button type="button" class="nav-link nav-link-button" @onclick="OpenLanguageModal" @onclick:stopPropagation="true">
-                        <span class="nav-emoji">🌐</span><span class="nav-text">@L["Nav.Language"]</span>
-                    </button>
+                    <details class="nav-details">
+                        <summary class="nav-link nav-link-button">
+                            <span class="nav-emoji">🌐</span><span class="nav-text">@L["Nav.Language"]</span>
+                        </summary>
+                        <div class="nav-lang-options p-2">
+                            @foreach (var culture in SupportedCultures.All)
+                            {
+                                var isCurrent = string.Equals(CultureInfo.CurrentUICulture.Name, culture, StringComparison.OrdinalIgnoreCase);
+                                var languageName = culture == SupportedCultures.Russian ? L["Language.Russian"] : L["Language.English"];
+                                <a href="@BuildCultureSwitchUrl(culture)"
+                                   class="btn @(isCurrent ? "btn-primary" : "btn-outline-secondary") w-100 mb-2"
+                                   data-enhance-nav="false">@languageName (@culture[..2].ToUpperInvariant())</a>
+                            }
+                        </div>
+                    </details>
                 </div>
             </Authorized>
             <NotAuthorized>
@@ -77,30 +89,10 @@
     </nav>
 </div>
 
-@if (languageModalOpen)
-{
-    <div class="modal-backdrop" @onclick="CloseLanguageModal"></div>
-    <div class="modal-dialog" @onclick:stopPropagation="true" style="max-width: 320px;">
-        <h3 class="mb-3">@L["Nav.Language"]</h3>
-        <div class="d-flex flex-column gap-2">
-            @foreach (var culture in SupportedCultures.All)
-            {
-                var isCurrent = string.Equals(CultureInfo.CurrentUICulture.Name, culture, StringComparison.OrdinalIgnoreCase);
-                var languageName = culture == SupportedCultures.Russian ? L["Language.Russian"] : L["Language.English"];
-                <a href="@BuildCultureSwitchUrl(culture)"
-                   class="btn @(isCurrent ? "btn-primary" : "btn-outline-secondary") w-100"
-                   data-enhance-nav="false">@languageName (@culture[..2].ToUpperInvariant())</a>
-            }
-        </div>
-        <div class="mt-3 text-end">
-            <button type="button" class="btn btn-secondary btn-sm" @onclick="CloseLanguageModal">@L["Common.Cancel"]</button>
-        </div>
-    </div>
 }
 
 @code {
     private string? currentUrl;
-    private bool languageModalOpen;
 
     protected override void OnInitialized()
     {
@@ -108,13 +100,6 @@
         NavigationManager.LocationChanged += OnLocationChanged;
     }
 
-    private void OpenLanguageModal() => languageModalOpen = true;
-    private void CloseLanguageModal() => languageModalOpen = false;
-
-    /// <summary>
-    /// Ссылка переключения языка: эндпоинт ставит cookie культуры и возвращает
-    /// на текущую страницу (полная перезагрузка из-за data-enhance-nav="false").
-    /// </summary>
     private string BuildCultureSwitchUrl(string culture)
     {
         var redirectUrl = "/" + NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
