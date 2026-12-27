@@ -64,8 +64,7 @@ else if (userActivity != null)
         new() { Title = L["Column.Email"], Value = u => u.Email, Width = 220 },
         new() { Title = L["Report.TotalBorrowed"], Value = u => u.TotalBorrowedCount, Width = 120, FilterKind = FilterKind.Number },
         new() { Title = L["Report.CurrentBorrowed"], Value = u => u.CurrentBorrowedCount, Width = 150, FilterKind = FilterKind.Number },
-        new() { Title = L["Report.Penalties"], Value = u => u.TotalPenalty, Width = 100, FilterKind = FilterKind.Number },
-        new() { Title = L["Report.HasOverdue"], Value = u => u.HasOverdue, Width = 140, FilterKind = FilterKind.Bool }
+                new() { Title = L["Report.HasOverdue"], Value = u => u.HasOverdue, Width = 140, FilterKind = FilterKind.Bool }
     };
 
     // Период живёт в чип-фильтре и уходит на сервер: строки отчёта — агрегаты,

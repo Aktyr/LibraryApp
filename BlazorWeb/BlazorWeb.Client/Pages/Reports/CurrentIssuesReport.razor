@@ -32,8 +32,6 @@ else if (issues != null)
             <span class="fs-5 fw-semibold @(overdueCount > 0 ? "text-danger" : "")">@overdueCount</span>
         </div>
         <div>
-            <small class="text-muted d-block">@L["CurrentIssuesReport.PenaltiesAccrued"]</small>
-            <span class="fs-5 fw-semibold @(totalPenalty > 0 ? "text-danger" : "")">@totalPenalty.ToString("0.##") ₽</span>
         </div>
     </div>
 
@@ -59,8 +57,7 @@ else if (issues != null)
     private List<CurrentIssueReportDTO>? issues;
 
     private int overdueCount => issues?.Count(r => r.DaysOverdue > 0) ?? 0;
-    private decimal totalPenalty => issues?.Where(r => r.Penalty.HasValue).Sum(r => r.Penalty!.Value) ?? 0m;
-
+    
     private List<DataGridColumn<CurrentIssueReportDTO>>? _columns;
     private List<DataGridColumn<CurrentIssueReportDTO>> columns => _columns ??= new()
     {
@@ -120,24 +117,6 @@ else if (issues != null)
                 b.CloseElement();
             }
         },
-        new()
-        {
-            Title = L["CurrentIssuesReport.Penalty"],
-            Width = 120,
-            FilterKind = FilterKind.Number,
-            Value = r => r.Penalty,
-            FilterText = r => r.Penalty?.ToString("0.##") ?? "",
-            Template = item => b =>
-            {
-                // null и 0 различаем: null означает, что начисления ещё не было.
-                if (!item.Penalty.HasValue) { b.AddContent(0, "—"); return; }
-                if (item.Penalty.Value <= 0) { b.AddContent(0, "0"); return; }
-                b.OpenElement(0, "span");
-                b.AddAttribute(1, "style", "color:#a30000;font-weight:600;");
-                b.AddContent(2, $"{item.Penalty.Value:0.##}");
-                b.CloseElement();
-            }
-        }
     };
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
