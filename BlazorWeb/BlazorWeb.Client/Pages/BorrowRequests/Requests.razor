@@ -39,6 +39,12 @@ else
             <small class="text-muted d-block">@L["Requests.Approved"]</small>
             <span class="fs-5 fw-semibold @(approvedCount > 0 ? "text-info" : "")">@approvedCount</span>
         </div>
+        <div class="ms-auto align-self-end">
+            <button class="btn btn-sm @(hideProcessed ? "btn-primary" : "btn-outline-secondary")"
+                    @onclick="ToggleHideProcessed">
+                @(hideProcessed ? L["Requests.HideProcessed"] : L["Requests.ShowAll"])
+            </button>
+        </div>
     </div>
 
     @* Грид не скрываем при пустом поиске: иначе поле поиска пропадает
@@ -198,6 +204,7 @@ else
     private string search = "";
     private string sortBy = "created";
     private bool sortDescending = true;
+    private bool hideProcessed = true;
     private CancellationTokenSource? loadCts;
 
     // Счётчики по всем заявкам; на пагинацию и поиск не опираются.
@@ -428,6 +435,7 @@ else
                 Query = string.IsNullOrWhiteSpace(search) ? null : search,
                 SortBy = sortBy,
                 SortDescending = sortDescending,
+                HideProcessed = hideProcessed,
                 PageNumber = pageNumber,
                 PageSize = pageSize
             }, cts.Token);
@@ -483,6 +491,13 @@ else
         search = query ?? "";
         pageNumber = 1;
         await LoadAsync(debounce: true);
+    }
+
+    private async Task ToggleHideProcessed()
+    {
+        hideProcessed = !hideProcessed;
+        pageNumber = 1;
+        await LoadAsync();
     }
 
     private async Task OnPageRequest(DataGridPageRequest request)

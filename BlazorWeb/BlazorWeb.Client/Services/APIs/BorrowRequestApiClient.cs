@@ -114,6 +114,8 @@ public class BorrowRequestApiClient(HttpClient http, IStringLocalizer<SharedReso
             q.Add($"bookId={request.BookId.Value}");
         if (request.Status.HasValue)
             q.Add($"status={request.Status.Value}");
+        if (request.HideProcessed)
+            q.Add("hideProcessed=true");
         if (!string.IsNullOrWhiteSpace(request.UserQuery))
             q.Add($"userQuery={Uri.EscapeDataString(request.UserQuery)}");
         if (!string.IsNullOrWhiteSpace(request.BookQuery))

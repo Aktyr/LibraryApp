@@ -1484,6 +1484,12 @@ Email: {1}
   <data name="Requests.Title" xml:space="preserve">
     <value>Заявки на выдачу</value>
   </data>
+  <data name="Requests.HideProcessed" xml:space="preserve">
+    <value>Скрыть обработанные</value>
+  </data>
+  <data name="Requests.ShowAll" xml:space="preserve">
+    <value>Показать все</value>
+  </data>
   <data name="Requests.Pending" xml:space="preserve">
     <value>Ожидают</value>
   </data>

@@ -1484,6 +1484,12 @@ This action is irreversible.</value>
   <data name="Requests.Title" xml:space="preserve">
     <value>Issue requests</value>
   </data>
+  <data name="Requests.HideProcessed" xml:space="preserve">
+    <value>Hide processed</value>
+  </data>
+  <data name="Requests.ShowAll" xml:space="preserve">
+    <value>Show all</value>
+  </data>
   <data name="Requests.Pending" xml:space="preserve">
     <value>Pending</value>
   </data>

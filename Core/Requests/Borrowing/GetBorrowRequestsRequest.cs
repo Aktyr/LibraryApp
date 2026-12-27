@@ -12,6 +12,12 @@ public class GetBorrowRequestsRequest : IGetRequest
     public Guid? BookId { get; set; }
     public BorrowRequestStatus? Status { get; set; }
 
+    /// <summary>
+    /// Скрыть обработанные заявки (Rejected, Cancelled, Expired, Completed).
+    /// Показывать только Pending и Approved.
+    /// </summary>
+    public bool HideProcessed { get; set; }
+
     /// <summary>Поиск по ФИО читателя.</summary>
     public string? UserQuery { get; set; }
 

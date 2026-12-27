@@ -20,6 +20,7 @@ public class BorrowRequestEndpoints : EndpointBase
     [EnumAuthorize(UserRole.Reader, UserRole.Librarian, UserRole.Admin)]
     public async Task<IResult> GetMy(
         [FromQuery] BorrowRequestStatus? status,
+        [FromQuery] bool? hideProcessed,
         [FromQuery] Guid? bookId,
         [FromQuery] Guid? roomId,
         [FromQuery] string? query,
@@ -39,6 +40,7 @@ public class BorrowRequestEndpoints : EndpointBase
         {
             UserId = currentUser.LibraryUserId.Value,
             Status = status,
+            HideProcessed = hideProcessed ?? false,
             BookId = bookId,
             RoomId = roomId,
             Query = query,
@@ -61,6 +63,7 @@ public class BorrowRequestEndpoints : EndpointBase
         [FromQuery] Guid? roomId,
         [FromQuery] Guid? bookId,
         [FromQuery] BorrowRequestStatus? status,
+        [FromQuery] bool? hideProcessed,
         [FromQuery] string? userQuery,
         [FromQuery] string? bookQuery,
         [FromQuery] string? query,
@@ -79,6 +82,7 @@ public class BorrowRequestEndpoints : EndpointBase
             RoomId = roomId,
             BookId = bookId,
             Status = status,
+            HideProcessed = hideProcessed ?? false,
             UserQuery = userQuery,
             BookQuery = bookQuery,
             Query = query,

@@ -120,6 +120,12 @@ public class GetBorrowRequestsCommand(IUnitOfWork unitOfWork)
             query = query.Where(br => br.Status == status);
         }
 
+        if (request.HideProcessed)
+        {
+            query = query.Where(br => br.Status == BorrowRequestStatus.Pending
+                                  || br.Status == BorrowRequestStatus.Approved);
+        }
+
         if (!string.IsNullOrWhiteSpace(request.UserQuery))
         {
             var q = request.UserQuery.ToLower();
