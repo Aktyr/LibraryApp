@@ -846,10 +846,10 @@ Loan and penalty history will be kept.</value>
     <value>Penalties</value>
   </data>
   <data name="MyProfile.PenaltyUnpaid" xml:space="preserve">
-    <value>Current</value>
+    <value>Current penalties</value>
   </data>
   <data name="MyProfile.PenaltyPaid" xml:space="preserve">
-    <value>Paid</value>
+    <value>Penalties paid</value>
   </data>
   <data name="MyPenalty.Title" xml:space="preserve">
     <value>Penalties</value>
@@ -1235,10 +1235,10 @@ The user will disappear from the list and won't be able to sign in, but loan and
     <value>Pay penalty</value>
   </data>
   <data name="UserProfile.PenaltyUnpaid" xml:space="preserve">
-    <value>Current penalty</value>
+    <value>Current penalties</value>
   </data>
   <data name="UserProfile.PenaltyPaid" xml:space="preserve">
-    <value>Penalty paid</value>
+    <value>Penalties paid</value>
   </data>
   <data name="UserProfile.Profile" xml:space="preserve">
     <value>Profile:</value>

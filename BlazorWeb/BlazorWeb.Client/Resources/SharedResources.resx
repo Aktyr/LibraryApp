@@ -846,10 +846,10 @@
     <value>Штрафы</value>
   </data>
   <data name="MyProfile.PenaltyUnpaid" xml:space="preserve">
-    <value>Текущий</value>
+    <value>Текущие</value>
   </data>
   <data name="MyProfile.PenaltyPaid" xml:space="preserve">
-    <value>Оплачен</value>
+    <value>Оплачено</value>
   </data>
   <data name="MyPenalty.Title" xml:space="preserve">
     <value>Штрафы</value>
@@ -1235,10 +1235,10 @@ Email: {1}
     <value>Оплатить штраф</value>
   </data>
   <data name="UserProfile.PenaltyUnpaid" xml:space="preserve">
-    <value>Текущий штраф</value>
+    <value>Текущие штрафы</value>
   </data>
   <data name="UserProfile.PenaltyPaid" xml:space="preserve">
-    <value>Штраф оплачен</value>
+    <value>Штрафы оплачены</value>
   </data>
   <data name="UserProfile.Profile" xml:space="preserve">
     <value>Профиль:</value>
