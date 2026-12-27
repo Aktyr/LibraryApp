@@ -10,73 +10,53 @@
 
 <div class="row g-4 mt-2">
     <div class="col-md-6 col-lg-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body text-center py-5">
-                <div style="font-size: 3rem;">📚</div>
-                <h4 class="card-title mt-3">@L["ReportsHub.PopularBooks.Title"]</h4>
-                <p class="card-text text-muted">@L["ReportsHub.PopularBooks.Description"]</p>
-                <a href="/reports/popular-books" class="btn btn-primary mt-2">@L["ReportsHub.GoToReport"]</a>
-            </div>
-        </div>
+        <a href="/reports/popular-books" class="profile-nav-card text-decoration-none d-block">
+            <div class="profile-nav-icon">📚</div>
+            <div class="profile-nav-title">@L["ReportsHub.PopularBooks.Title"]</div>
+            <div class="profile-nav-hint">@L["ReportsHub.PopularBooks.Description"]</div>
+        </a>
     </div>
 
     <div class="col-md-6 col-lg-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body text-center py-5">
-                <div style="font-size: 3rem;">👥</div>
-                <h4 class="card-title mt-3">@L["ReportsHub.UserActivity.Title"]</h4>
-                <p class="card-text text-muted">@L["ReportsHub.UserActivity.Description"]</p>
-                <a href="/reports/user-activity" class="btn btn-primary mt-2">@L["ReportsHub.GoToReport"]</a>
-            </div>
-        </div>
+        <a href="/reports/user-activity" class="profile-nav-card text-decoration-none d-block">
+            <div class="profile-nav-icon">👥</div>
+            <div class="profile-nav-title">@L["ReportsHub.UserActivity.Title"]</div>
+            <div class="profile-nav-hint">@L["ReportsHub.UserActivity.Description"]</div>
+        </a>
     </div>
 
     <div class="col-md-6 col-lg-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body text-center py-5">
-                <div style="font-size: 3rem;">📖</div>
-                <h4 class="card-title mt-3">@L["ReportsHub.CurrentIssues.Title"]</h4>
-                <p class="card-text text-muted">@L["ReportsHub.CurrentIssues.Description"]</p>
-                <a href="/reports/current-issues" class="btn btn-primary mt-2">@L["ReportsHub.GoToReport"]</a>
-            </div>
-        </div>
+        <a href="/reports/current-issues" class="profile-nav-card text-decoration-none d-block">
+            <div class="profile-nav-icon">📖</div>
+            <div class="profile-nav-title">@L["ReportsHub.CurrentIssues.Title"]</div>
+            <div class="profile-nav-hint">@L["ReportsHub.CurrentIssues.Description"]</div>
+        </a>
     </div>
 
     <div class="col-md-6 col-lg-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body text-center py-5">
-                <div style="font-size: 3rem;">📕</div>
-                <h4 class="card-title mt-3">@L["ReportsHub.Discards.Title"]</h4>
-                <p class="card-text text-muted">
-                    @L["ReportsHub.Discards.Description"]
-                </p>
-                <a href="/reports/discards" class="btn btn-primary mt-2">@L["ReportsHub.GoToReport"]</a>
-            </div>
-        </div>
+        <a href="/reports/discards" class="profile-nav-card text-decoration-none d-block">
+            <div class="profile-nav-icon">📕</div>
+            <div class="profile-nav-title">@L["ReportsHub.Discards.Title"]</div>
+            <div class="profile-nav-hint">@L["ReportsHub.Discards.Description"]</div>
+        </a>
     </div>
 
     <EnumAuthorizeView Roles="[UserRole.Admin]">
 
         <div class="col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body text-center py-5">
-                    <div style="font-size: 3rem;">🗑️</div>
-                    <h4 class="card-title mt-3">@L["ReportsHub.DeletedUsers.Title"]</h4>
-                    <p class="card-text text-muted">@L["ReportsHub.DeletedUsers.Description"]</p>
-                    <a href="/reports/deleted-users" class="btn btn-primary mt-2">@L["ReportsHub.DeletedUsers.Link"]</a>
-                </div>
-            </div>
+            <a href="/reports/deleted-users" class="profile-nav-card text-decoration-none d-block">
+                <div class="profile-nav-icon">🗑️</div>
+                <div class="profile-nav-title">@L["ReportsHub.DeletedUsers.Title"]</div>
+                <div class="profile-nav-hint">@L["ReportsHub.DeletedUsers.Description"]</div>
+            </a>
         </div>
 
         <div class="col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body text-center py-5">
-                    <div style="font-size: 3rem;">📋</div>
-                    <h4 class="card-title mt-3">@L["ReportsHub.Audit.Title"]</h4>
-                    <p class="card-text text-muted">@L["ReportsHub.Audit.Description"]</p>
-                    <a href="/reports/audit" class="btn btn-primary mt-2">@L["ReportsHub.Audit.Link"]</a>
-                </div>
-            </div>
+            <a href="/reports/audit" class="profile-nav-card text-decoration-none d-block">
+                <div class="profile-nav-icon">📋</div>
+                <div class="profile-nav-title">@L["ReportsHub.Audit.Title"]</div>
+                <div class="profile-nav-hint">@L["ReportsHub.Audit.Description"]</div>
+            </a>
         </div>
 
     </EnumAuthorizeView>
