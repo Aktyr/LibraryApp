@@ -1,0 +1,192 @@
+@page "/my-penalty"
+@page "/users/{Id:guid}/penalties"
+@rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+@using BlazorWeb.Components.Shared.DataGrid
+@using BlazorWeb.Client.Services.Interfaces
+@using LibApp.Core.DTO.Borrowing
+@using LibApp.Core.DTO.Entities
+@using Microsoft.AspNetCore.Authorization
+@attribute [EnumAuthorize(UserRole.Reader, UserRole.Librarian, UserRole.Admin)]
+@inject IUserApiClient UserClient
+@inject IBorrowingSettingsService SettingsService
+@inject NavigationManager Nav
+@inject IStringLocalizer<SharedResources> L
+
+<PageTitle>@L["MyPenalty.Title"]</PageTitle>
+
+<PageHeader BackUrl="@(BackLink.Resolve(Nav, Id.HasValue ? $"/users/{Id}" : "/my-profile"))" IsLoading="@isLoading" />
+
+<h2>@L["MyPenalty.Title"]</h2>
+
+@if (isLoading)
+{
+    <p>@L["Common.Loading"]</p>
+}
+else if (user == null)
+{
+    <p class="text-muted">@L["MyPenalty.NotFound"]</p>
+}
+else
+{
+    <div class="mb-4">
+        <h5>@user.FullName()</h5>
+    </div>
+
+    <div class="d-flex gap-4 mb-4 align-items-start flex-wrap">
+        <div>
+            <small class="text-muted d-block">@L["MyProfile.PenaltyUnpaid"]</small>
+            <span class="fs-5 fw-semibold @(unpaidPenalty > 0 ? "text-danger" : "")">
+                @unpaidPenalty.ToString("0.##") ₽
+            </span>
+        </div>
+        <div>
+            <small class="text-muted d-block">@L["MyProfile.PenaltyPaid"]</small>
+            <span class="fs-5 fw-semibold text-success">
+                @paidPenalty.ToString("0.##") ₽
+            </span>
+        </div>
+    </div>
+
+    @if (penaltyBorrows.Count == 0)
+    {
+        <p class="text-muted">@L["MyPenalty.Empty"]</p>
+    }
+    else
+    {
+        <DataGrid TItem="BorrowedBookDTO"
+                  Items="penaltyBorrows"
+                  PageSize="10"
+                  Columns="penaltyColumns"
+                  Hint="@L["MyPenalty.Hint"]"
+                  SelectionMode="DataGridSelectionMode.Multiple" />
+    }
+}
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+
+    private bool isLoading = true;
+    private UserDTO? user;
+    private List<BorrowedBookDTO> allBorrows = new();
+
+
+    private List<BorrowedBookDTO> penaltyBorrows => allBorrows
+        .Where(b => b.Penalty.HasValue && b.Penalty.Value > 0)
+        .OrderByDescending(b => b.Penalty)
+        .ToList();
+
+    private decimal unpaidPenalty => penaltyBorrows.Where(b => !b.IsPenaltyPaid).Sum(b => b.Penalty!.Value);
+    private decimal paidPenalty => penaltyBorrows.Where(b => b.IsPenaltyPaid).Sum(b => b.Penalty!.Value);
+
+    private List<DataGridColumn<BorrowedBookDTO>>? _penaltyColumns;
+    private List<DataGridColumn<BorrowedBookDTO>> penaltyColumns => _penaltyColumns ??= new()
+    {
+        new()
+        {
+            Title = L["Column.Book"],
+            Value = b => b.BookTitle,
+            Width = 280,
+            FilterText = b => b.BookTitle
+        },
+        new()
+        {
+            Title = L["Column.Room"],
+            Value = b => b.RoomName,
+            Width = 140,
+            FilterText = b => b.RoomName
+        },
+        new()
+        {
+            Title = L["MyPenalty.PenaltyAmount"],
+            Value = b => b.Penalty,
+            Width = 120,
+            FilterText = b => b.Penalty?.ToString("0.##") ?? "",
+            Template = item => b =>
+            {
+                if (item.Penalty is > 0)
+                {
+                    b.OpenElement(0, "span");
+                    b.AddAttribute(1, "style", "color:#a30000;font-weight:600;");
+                    b.AddContent(2, $"{item.Penalty.Value:0.##} ₽");
+                    b.CloseElement();
+                }
+                else
+                {
+                    b.AddContent(0, "—");
+                }
+            }
+        },
+        new()
+        {
+            Title = L["MyPenalty.Status"],
+            Value = b => b.IsPenaltyPaid,
+            Width = 120,
+            FilterText = b => b.IsPenaltyPaid ? L["UserBorrows.PenaltyPaid"].Value : L["UserBorrows.PenaltyUnpaid"].Value,
+            Template = item => b =>
+            {
+                var (bg, fg, label) = item.IsPenaltyPaid
+                    ? ("#e6f7eb", "#0a7f2e", L["UserBorrows.PenaltyPaid"])
+                    : ("#fde7e9", "#a30000", L["UserBorrows.PenaltyUnpaid"]);
+                b.OpenElement(0, "span");
+                b.AddAttribute(1, "style", $"background:{bg};color:{fg};padding:2px 8px;border-radius:10px;font-size:12px;");
+                b.AddContent(2, label);
+                b.CloseElement();
+            }
+        },
+        new()
+        {
+            Title = L["MyPenalty.BorrowDate"],
+            Value = b => b.Borrow,
+            Width = 120,
+            FilterText = b => b.Borrow.ToLocalTime().ToString("dd.MM.yyyy"),
+            Template = item => b => b.AddContent(0, item.Borrow.ToLocalTime().ToString("dd.MM.yyyy"))
+        },
+        new()
+        {
+            Title = L["MyPenalty.ReturnDate"],
+            Value = b => b.ReturnDate,
+            Width = 120,
+            FilterText = b => b.ReturnDate?.ToLocalTime().ToString("dd.MM.yyyy") ?? "",
+            Template = item => b => b.AddContent(0, item.ReturnDate.HasValue ? item.ReturnDate.Value.ToLocalTime().ToString("dd.MM.yyyy") : "—")
+        }
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        isLoading = true;
+        try
+        {
+            if (Id.HasValue)
+            {
+                var userResp = await UserClient.GetUserByIdAsync(Id.Value);
+                user = userResp.Users.FirstOrDefault();
+                var booksResp = await UserClient.GetUserBooksAsync(Id.Value);
+                allBorrows = booksResp.Books.ToList();
+            }
+            else
+            {
+                var resp = await UserClient.GetMeAsync();
+                user = resp.Users.FirstOrDefault();
+                if (user != null)
+                {
+                    var booksResp = await UserClient.GetMyBooksAsync();
+                    allBorrows = booksResp.Books.ToList();
+                }
+            }
+        }
+        catch (Exception)
+        {
+            // handle error
+        }
+        finally
+        {
+            isLoading = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+}
