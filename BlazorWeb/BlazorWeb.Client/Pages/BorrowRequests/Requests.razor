@@ -360,8 +360,8 @@ else
     private List<DataGridColumn<BorrowRequestDTO>>? _filterColumns;
     private List<DataGridColumn<BorrowRequestDTO>> filterColumns => _filterColumns ??= new()
     {
-        new() { Id = "status", Title = L["Column.Status"], FilterKind = FilterKind.Enum, EnumType = typeof(BorrowRequestStatus), EnumLabel = v => ((BorrowRequestStatus)v).DisplayName(), AllowedOperators = new[] { FilterOperator.Equals } },
-        new() { Id = "created", Title = L["Column.Created"], FilterKind = FilterKind.Date, DefaultFilterOperator = FilterOperator.Between, AllowedOperators = new[] { FilterOperator.Between, FilterOperator.Equals } }
+        new() { Id = "status", Title = L["Column.Status"], FilterKind = FilterKind.Enum, EnumType = typeof(BorrowRequestStatus), EnumLabel = v => ((BorrowRequestStatus)v).DisplayName() },
+        new() { Id = "created", Title = L["Column.Created"], FilterKind = FilterKind.Date, DefaultFilterOperator = FilterOperator.Between }
     };
 
     #endregion
