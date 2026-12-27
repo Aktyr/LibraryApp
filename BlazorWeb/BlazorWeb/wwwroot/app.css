@@ -97,3 +97,44 @@ h1:focus {
             max-height: calc(100vh - 180px);
         }
 }
+
+/* Общие карточки навигации профиля и хаба отчётов. */
+.profile-nav-card {
+    display: block;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+    height: 100%;
+}
+
+    .profile-nav-card:hover {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+        border-color: #0078d4;
+    }
+
+.profile-nav-icon {
+    font-size: 2rem;
+    margin-bottom: 8px;
+}
+
+.profile-nav-title {
+    font-weight: 600;
+    font-size: 1rem;
+    color: #222;
+    margin-bottom: 4px;
+}
+
+.profile-nav-count {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #0078d4;
+    margin-bottom: 4px;
+}
+
+.profile-nav-hint {
+    font-size: 0.85rem;
+    color: #666;
+}
