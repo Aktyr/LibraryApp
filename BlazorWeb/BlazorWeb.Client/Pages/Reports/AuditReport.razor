@@ -33,18 +33,8 @@ else
 
     @* Период живёт в чип-фильтре DataGrid: строки приходят с сервера
        постранично, поэтому фильтр уходит в запрос, а не применяется локально. *@
-    <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
-        <div>
-            <label class="form-label small mb-1">@L["AuditReport.Action"]</label>
-            <select class="form-select form-select-sm" @bind="actionFilter" @bind:after="ReloadFromFirstPageAsync">
-                <option value="">@L["AuditReport.AllActions"]</option>
-                @foreach (var type in Enum.GetValues<AuditActionType>())
-                {
-                    <option value="@type">@type.DisplayName()</option>
-                }
-            </select>
-        </div>
-    </div>
+    @* Период и действие живут в чип-фильтре DataGrid: строки приходят с сервера
+       постранично, поэтому фильтры уходят в запрос, а не применяются локально. *@
 
     <DataGrid TItem="AuditLogDTO"
               Items="records"
@@ -97,6 +87,16 @@ else
             FilterKind = FilterKind.Date,
             Sortable = false,
             DefaultFilterOperator = FilterOperator.Between
+        },
+        new()
+        {
+            Id = "action",
+            Title = L["Audit.Column.Action"],
+            FilterKind = FilterKind.Enum,
+            EnumType = typeof(AuditActionType),
+            EnumLabel = v => ((AuditActionType)v).DisplayName(),
+            Sortable = false,
+            DefaultFilterOperator = FilterOperator.Equals
         }
     };
 
@@ -180,10 +180,13 @@ else
     private async Task OnFiltersChanged(IReadOnlyList<FilterClause> clauses)
     {
         var (from, to) = clauses.GetDateRange("period");
-        if (from == fromDate && to == toDate) return;
+        var newActionFilter = clauses.GetEnumValue<AuditActionType>("action");
+
+        if (from == fromDate && to == toDate && newActionFilter == actionFilter) return;
 
         fromDate = from;
         toDate = to;
+        actionFilter = newActionFilter;
         await ReloadFromFirstPageAsync();
     }
 

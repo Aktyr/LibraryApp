@@ -56,7 +56,7 @@ public static class AuditLogColumns
             new DataGridColumn<AuditLogDTO>
             {
                 Title = localizer["Audit.Column.Action"],
-                Width = 140,
+                Width = 200,
                 CanFilter = false,
                 Value = l => l.ActionType,
                 FilterKind = FilterKind.Enum,
