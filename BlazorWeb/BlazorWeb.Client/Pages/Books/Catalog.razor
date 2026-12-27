@@ -81,10 +81,9 @@
             <label class="form-check-label" for="availCheck">@L["Catalog.AvailableOnly"]</label>
         </div>
 
-        @if (HasFilters)
-        {
-            <button class="btn btn-outline-secondary filter-reset" @onclick="ResetFiltersAsync">@L["Catalog.ResetFilters"]</button>
-        }
+        <button class="btn filter-reset @(HasFilters ? "btn-danger" : "btn-outline-secondary")"
+                @onclick="ResetFiltersAsync"
+                disabled="@(!HasFilters)">@L["Catalog.ResetFilters"]</button>
     </div>
 </div>
 
