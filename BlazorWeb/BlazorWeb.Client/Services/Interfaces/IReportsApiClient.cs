@@ -7,4 +7,5 @@ public interface IReportsApiClient
 
     /// <summary>Книги на руках сейчас, включая выдачи деактивированных читателей. Фильтрация на клиенте.</summary>
     Task<CurrentIssueReportResponse> GetCurrentIssuesAsync(CancellationToken ct = default);
+    Task<PenaltiesReportResponse> GetPenaltiesAsync(CancellationToken ct = default);
 }

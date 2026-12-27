@@ -35,4 +35,8 @@ public class ReportsApiClient(HttpClient http) : IReportsApiClient
     public async Task<CurrentIssueReportResponse> GetCurrentIssuesAsync(CancellationToken ct = default)
         => await http.GetFromJsonAsync<CurrentIssueReportResponse>($"{BasePath}/current-issues", ct)
             ?? new CurrentIssueReportResponse("Error", "Empty response", []);
+
+    public async Task<PenaltiesReportResponse> GetPenaltiesAsync(CancellationToken ct = default)
+        => await http.GetFromJsonAsync<PenaltiesReportResponse>($"{BasePath}/penalties", ct)
+            ?? new PenaltiesReportResponse("Error", "Empty response", []);
 }

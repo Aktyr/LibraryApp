@@ -17,4 +17,8 @@ public class ReportsEndpoints : EndpointBase
     [HttpGet("/current-issues")]
     public async Task<IResult> CurrentIssues(GetCurrentIssuesReportCommand command, CancellationToken ct)
         => Results.Ok(await command.Execute(new EmptyRequest(), ct));
+
+    [HttpGet("/penalties")]
+    public async Task<IResult> Penalties(GetPenaltiesReportCommand command, CancellationToken ct)
+        => Results.Ok(await command.Execute(new EmptyRequest(), ct));
 }

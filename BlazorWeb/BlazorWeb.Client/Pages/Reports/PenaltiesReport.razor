@@ -16,31 +16,35 @@
 
 <h2>@L["PenaltiesReport.Title"]</h2>
 
-@if (isLoading && issues == null)
+@if (isLoading && penalties == null)
 {
     <p>@L["Common.Loading"]</p>
 }
-else if (issues != null)
+else if (penalties != null)
 {
-    <div class="d-flex gap-4 mb-3" title="@L["PenaltiesReport.SummaryHint"]">
+    <div class="d-flex gap-4 mb-3">
         <div>
             <small class="text-muted d-block">@L["PenaltiesReport.Cases"]</small>
-            <span class="fs-5 fw-semibold">@issues.Count</span>
+            <span class="fs-5 fw-semibold">@penalties.Count</span>
+        </div>
+        <div>
+            <small class="text-muted d-block">@L["PenaltiesReport.Unpaid"]</small>
+            <span class="fs-5 fw-semibold text-danger">@unpaidCount</span>
         </div>
         <div>
             <small class="text-muted d-block">@L["PenaltiesReport.TotalPenalty"]</small>
-            <span class="fs-5 fw-semibold @(totalPenalty > 0 ? "text-danger" : "")">@totalPenalty.ToString("0.##") ₽</span>
+            <span class="fs-5 fw-semibold text-danger">@totalPenalty.ToString("0.##") ₽</span>
         </div>
     </div>
 
-    @if (issues.Count == 0)
+    @if (penalties.Count == 0)
     {
         <p class="text-muted">@L["PenaltiesReport.Empty"]</p>
     }
     else
     {
-        <DataGrid TItem="CurrentIssueReportDTO"
-                  Items="issues"
+        <DataGrid TItem="PenaltyReportDTO"
+                  Items="penalties"
                   PageSize="20"
                   Columns="columns"
                   IsLoading="isLoading"
@@ -52,20 +56,21 @@ else if (issues != null)
 
 @code {
     private bool isLoading = true;
-    private List<CurrentIssueReportDTO>? issues;
+    private List<PenaltyReportDTO>? penalties;
 
-    private decimal totalPenalty => issues?.Sum(r => r.Penalty ?? 0m) ?? 0m;
+    private int unpaidCount => penalties?.Count(r => !r.IsPaid) ?? 0;
+    private decimal totalPenalty => penalties?.Where(r => !r.IsPaid).Sum(r => r.Penalty) ?? 0m;
 
-    private List<DataGridColumn<CurrentIssueReportDTO>>? _columns;
-    private List<DataGridColumn<CurrentIssueReportDTO>> columns => _columns ??= new()
+    private List<DataGridColumn<PenaltyReportDTO>>? _columns;
+    private List<DataGridColumn<PenaltyReportDTO>> columns => _columns ??= new()
     {
-        new() { Title = L["Column.Book"], Width = 260, Value = r => r.BookTitle },
-        new() { Title = L["Column.Author"], Width = 180, Value = r => r.BookAuthor },
-        new() { Title = L["Column.Room"], Width = 140, Value = r => r.RoomName },
+        new() { Title = L["Column.Book"], Width = 220, Value = r => r.BookTitle },
+        new() { Title = L["Column.Author"], Width = 160, Value = r => r.BookAuthor },
+        new() { Title = L["Column.Room"], Width = 120, Value = r => r.RoomName },
         new()
         {
             Title = L["Column.Reader"],
-            Width = 240,
+            Width = 200,
             Value = r => r.UserFullName,
             FilterText = r => r.UserFullName,
             Template = item => b =>
@@ -74,10 +79,8 @@ else if (issues != null)
                 if (item.IsUserDeleted)
                 {
                     b.OpenElement(1, "span");
-                    b.AddAttribute(2, "title", L["CurrentIssuesReport.UserDeactivatedTitle"]);
-                    b.AddAttribute(3, "style",
-                        "background:#f3f3f3;color:#555;padding:2px 8px;border-radius:10px;font-size:11px;margin-left:6px;");
-                    b.AddContent(4, L["CurrentIssuesReport.UserDeactivated"]);
+                    b.AddAttribute(2, "style", "background:#f3f3f3;color:#555;padding:2px 8px;border-radius:10px;font-size:11px;margin-left:6px;");
+                    b.AddContent(3, L["CurrentIssuesReport.UserDeactivated"]);
                     b.CloseElement();
                 }
             }
@@ -94,7 +97,7 @@ else if (issues != null)
         new()
         {
             Title = L["Column.Deadline"],
-            Width = 120,
+            Width = 110,
             FilterKind = FilterKind.Date,
             Value = r => r.Deadline,
             FilterText = r => r.Deadline?.ToLocalTime().ToString("yyyy-MM-dd") ?? "",
@@ -102,41 +105,53 @@ else if (issues != null)
         },
         new()
         {
-            Title = L["CurrentIssuesReport.DaysOverdue"],
-            Width = 130,
+            Title = L["CurrentIssuesReport.Penalty"],
+            Width = 110,
             FilterKind = FilterKind.Number,
-            Value = r => r.DaysOverdue,
+            Value = r => r.Penalty,
             Template = item => b =>
             {
-                if (item.DaysOverdue <= 0) { b.AddContent(0, "0"); return; }
                 b.OpenElement(0, "span");
                 b.AddAttribute(1, "style", "color:#a30000;font-weight:600;");
-                b.AddContent(2, item.DaysOverdue.ToString());
+                b.AddContent(2, $"{item.Penalty:0.##}");
                 b.CloseElement();
             }
         },
         new()
         {
-            Title = L["CurrentIssuesReport.Penalty"],
-            Width = 120,
-            FilterKind = FilterKind.Number,
-            Value = r => r.Penalty,
-            FilterText = r => r.Penalty?.ToString("0.##") ?? "",
+            Title = L["PenaltiesReport.Status"],
+            Width = 140,
+            Value = r => r.IsPaid ? L["PenaltiesReport.Paid"].Value : L["PenaltiesReport.UnpaidStatus"].Value,
             Template = item => b =>
             {
-                if (!item.Penalty.HasValue) { b.AddContent(0, "—"); return; }
-                if (item.Penalty.Value <= 0) { b.AddContent(0, "0"); return; }
-                b.OpenElement(0, "span");
-                b.AddAttribute(1, "style", "color:#a30000;font-weight:600;");
-                b.AddContent(2, $"{item.Penalty.Value:0.##}");
-                b.CloseElement();
+                if (item.IsPaid)
+                {
+                    b.OpenElement(0, "span");
+                    b.AddAttribute(1, "style", "color:#198754;font-weight:600;");
+                    b.AddContent(2, L["PenaltiesReport.Paid"]);
+                    b.CloseElement();
+                    if (item.PaidAt.HasValue)
+                    {
+                        b.OpenElement(3, "div");
+                        b.AddAttribute(4, "style", "font-size:11px;color:#666;");
+                        b.AddContent(5, item.PaidAt.Value.ToLocalTime().ToString("dd.MM.yyyy"));
+                        b.CloseElement();
+                    }
+                }
+                else
+                {
+                    b.OpenElement(0, "span");
+                    b.AddAttribute(1, "style", "color:#a30000;font-weight:600;");
+                    b.AddContent(2, L["PenaltiesReport.UnpaidStatus"]);
+                    b.CloseElement();
+                }
             }
         }
     };
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
 
-    private void OnRowDoubleClick(CurrentIssueReportDTO row)
+    private void OnRowDoubleClick(PenaltyReportDTO row)
         => Nav.NavigateTo(BackLink.Href(Nav, $"/users/{row.UserId}"));
 
     private async Task LoadAsync()
@@ -144,13 +159,13 @@ else if (issues != null)
         isLoading = true;
         try
         {
-            var resp = await ReportsClient.GetCurrentIssuesAsync();
-            issues = resp.Data.Where(r => (r.Penalty ?? 0m) > 0).ToList();
+            var resp = await ReportsClient.GetPenaltiesAsync();
+            penalties = resp.Data.ToList();
         }
         catch (Exception ex)
         {
             Toast.ShowError(L["Common.LoadError", ex.Message]);
-            issues = new();
+            penalties = new();
         }
         finally
         {

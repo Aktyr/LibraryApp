@@ -11,6 +11,7 @@ public static class ReportsProxyEndpoints
         group.MapGet("/popular-books", GetPopularBooksAsync);
         group.MapGet("/user-activity", GetUserActivityAsync);
         group.MapGet("/current-issues", GetCurrentIssuesAsync);
+        group.MapGet("/penalties", GetPenaltiesAsync);
     }
 
     private static Task<IResult> GetPopularBooksAsync(
@@ -43,4 +44,9 @@ public static class ReportsProxyEndpoints
         IHttpClientFactory httpFactory, CancellationToken ct)
             => ProxyForwarder.ForwardAsync(httpFactory, HttpMethod.Get,
                 "/api/reports/current-issues", null, ct);
+
+    private static Task<IResult> GetPenaltiesAsync(
+        IHttpClientFactory httpFactory, CancellationToken ct)
+            => ProxyForwarder.ForwardAsync(httpFactory, HttpMethod.Get,
+                "/api/reports/penalties", null, ct);
 }

@@ -2521,4 +2521,8 @@ Email: {1}
   <data name="AccountRestoreAccount.RestoreFailed" xml:space="preserve">
     <value>Не удалось восстановить аккаунт. Проверьте email и пароль.</value>
   </data>
+  <data name="PenaltiesReport.Unpaid" xml:space="preserve"><value>Не оплачено</value></data>
+  <data name="PenaltiesReport.Paid" xml:space="preserve"><value>Оплачено</value></data>
+  <data name="PenaltiesReport.UnpaidStatus" xml:space="preserve"><value>Не оплачено</value></data>
+  <data name="PenaltiesReport.Status" xml:space="preserve"><value>Статус</value></data>
 </root>

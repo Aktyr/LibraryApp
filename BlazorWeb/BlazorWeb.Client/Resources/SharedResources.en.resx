@@ -2521,4 +2521,8 @@ This action is irreversible.</value>
   <data name="AccountRestoreAccount.RestoreFailed" xml:space="preserve">
     <value>Failed to restore account. Check your email and password.</value>
   </data>
+  <data name="PenaltiesReport.Unpaid" xml:space="preserve"><value>Unpaid</value></data>
+  <data name="PenaltiesReport.Paid" xml:space="preserve"><value>Paid</value></data>
+  <data name="PenaltiesReport.UnpaidStatus" xml:space="preserve"><value>Unpaid</value></data>
+  <data name="PenaltiesReport.Status" xml:space="preserve"><value>Status</value></data>
 </root>
