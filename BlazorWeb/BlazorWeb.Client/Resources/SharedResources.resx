@@ -627,6 +627,18 @@
   <data name="PenaltiesReport.SummaryHint" xml:space="preserve">
     <value>По всем загруженным записям</value>
   </data>
+  <data name="PenaltiesReport.PaidCount" xml:space="preserve">
+    <value>Оплачено случаев</value>
+  </data>
+  <data name="PenaltiesReport.PaidTotal" xml:space="preserve">
+    <value>Сумма оплаченных</value>
+  </data>
+  <data name="PenaltiesReport.UnpaidCount" xml:space="preserve">
+    <value>Не оплачено случаев</value>
+  </data>
+  <data name="PenaltiesReport.UnpaidTotal" xml:space="preserve">
+    <value>Сумма не оплаченных</value>
+  </data>
   <data name="CurrentIssuesReport.SummaryHint" xml:space="preserve">
     <value>По всем загруженным записям, без учёта фильтров таблицы</value>
   </data>
@@ -680,6 +692,15 @@
   </data>
   <data name="DiscardsReport.Compensation" xml:space="preserve">
     <value>Компенсация, ₽</value>
+  </data>
+  <data name="DiscardsReport.PaidCompensation" xml:space="preserve">
+    <value>Оплачено компенсаций</value>
+  </data>
+  <data name="DiscardsReport.UnpaidCompensation" xml:space="preserve">
+    <value>Не оплачено компенсаций</value>
+  </data>
+  <data name="DiscardsReport.CompensationPaid" xml:space="preserve">
+    <value>Компенсация оплачена</value>
   </data>
   <data name="AuditReport.Title" xml:space="preserve">
     <value>Журнал аудита</value>

@@ -627,6 +627,18 @@ Filters and sorting are applied.</value>
   <data name="PenaltiesReport.SummaryHint" xml:space="preserve">
     <value>Across all loaded records</value>
   </data>
+  <data name="PenaltiesReport.PaidCount" xml:space="preserve">
+    <value>Paid cases</value>
+  </data>
+  <data name="PenaltiesReport.PaidTotal" xml:space="preserve">
+    <value>Paid total</value>
+  </data>
+  <data name="PenaltiesReport.UnpaidCount" xml:space="preserve">
+    <value>Unpaid cases</value>
+  </data>
+  <data name="PenaltiesReport.UnpaidTotal" xml:space="preserve">
+    <value>Unpaid total</value>
+  </data>
   <data name="CurrentIssuesReport.SummaryHint" xml:space="preserve">
     <value>For all loaded records, ignoring table filters</value>
   </data>
@@ -680,6 +692,15 @@ Filters and sorting are applied.</value>
   </data>
   <data name="DiscardsReport.Compensation" xml:space="preserve">
     <value>Compensation, ₽</value>
+  </data>
+  <data name="DiscardsReport.PaidCompensation" xml:space="preserve">
+    <value>Paid compensation</value>
+  </data>
+  <data name="DiscardsReport.UnpaidCompensation" xml:space="preserve">
+    <value>Unpaid compensation</value>
+  </data>
+  <data name="DiscardsReport.CompensationPaid" xml:space="preserve">
+    <value>Compensation paid</value>
   </data>
   <data name="AuditReport.Title" xml:space="preserve">
     <value>Audit log</value>

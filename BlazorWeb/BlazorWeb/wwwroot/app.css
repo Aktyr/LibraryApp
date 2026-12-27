@@ -144,3 +144,10 @@ h1:focus {
 .lang-modal { display: none; }
 .lang-toggle-input:checked ~ .lang-backdrop { display: block; }
 .lang-toggle-input:checked ~ .lang-modal { display: flex; flex-direction: column; }
+
+/* Вертикальный разделитель между группами счётчиков в отчётах */
+.report-divider {
+    width: 1px;
+    background: #dee2e6;
+    align-self: stretch;
+}

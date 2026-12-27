@@ -24,18 +24,31 @@
 }
 else if (penalties != null)
 {
-    <div class="d-flex gap-4 mb-3">
+    <div class="d-flex gap-5 mb-3 align-items-center">
         <div>
             <small class="text-muted d-block">@L["PenaltiesReport.Cases"]</small>
-            <span class="fs-5 fw-semibold">@penalties.Count</span>
+            <span class="fs-5 fw-semibold">@totalCases</span>
         </div>
         <div>
-            <small class="text-muted d-block">@L["PenaltiesReport.Unpaid"]</small>
+            <small class="text-muted d-block">@L["PenaltiesReport.PaidCount"]</small>
+            <span class="fs-5 fw-semibold text-success">@paidCount</span>
+        </div>
+        <div>
+            <small class="text-muted d-block">@L["PenaltiesReport.UnpaidCount"]</small>
             <span class="fs-5 fw-semibold text-danger">@unpaidCount</span>
         </div>
+        <div class="report-divider" style="flex: 0 0 1px; align-self: stretch;"></div>
         <div>
             <small class="text-muted d-block">@L["PenaltiesReport.TotalPenalty"]</small>
-            <span class="fs-5 fw-semibold text-danger">@totalPenalty.ToString("0.##") ₽</span>
+            <span class="fs-5 fw-semibold">@totalPenaltyAll.ToString("0.##") ₽</span>
+        </div>
+        <div>
+            <small class="text-muted d-block">@L["PenaltiesReport.PaidTotal"]</small>
+            <span class="fs-5 fw-semibold text-success">@paidTotal.ToString("0.##") ₽</span>
+        </div>
+        <div>
+            <small class="text-muted d-block">@L["PenaltiesReport.UnpaidTotal"]</small>
+            <span class="fs-5 fw-semibold text-danger">@unpaidTotal.ToString("0.##") ₽</span>
         </div>
     </div>
 
@@ -60,8 +73,12 @@ else if (penalties != null)
     private bool isLoading = true;
     private List<PenaltyReportDTO>? penalties;
 
+    private int totalCases => penalties?.Count ?? 0;
     private int unpaidCount => penalties?.Count(r => r.PaymentStatus == PenaltyPaymentStatus.Unpaid) ?? 0;
-    private decimal totalPenalty => penalties?.Where(r => r.PaymentStatus == PenaltyPaymentStatus.Unpaid).Sum(r => r.Penalty) ?? 0m;
+    private int paidCount => penalties?.Count(r => r.PaymentStatus == PenaltyPaymentStatus.Paid) ?? 0;
+    private decimal totalPenaltyAll => penalties?.Sum(r => r.Penalty) ?? 0m;
+    private decimal paidTotal => penalties?.Where(r => r.PaymentStatus == PenaltyPaymentStatus.Paid).Sum(r => r.Penalty) ?? 0m;
+    private decimal unpaidTotal => penalties?.Where(r => r.PaymentStatus == PenaltyPaymentStatus.Unpaid).Sum(r => r.Penalty) ?? 0m;
 
     private List<DataGridColumn<PenaltyReportDTO>>? _columns;
     private List<DataGridColumn<PenaltyReportDTO>> columns => _columns ??= new()
@@ -124,6 +141,10 @@ else if (penalties != null)
             Title = L["PenaltiesReport.Status"],
             Width = 140,
             Value = r => r.PaymentStatus,
+            FilterKind = FilterKind.Enum,
+            EnumType = typeof(PenaltyPaymentStatus),
+            EnumLabel = v => Badges.PaymentStatusName((PenaltyPaymentStatus)v),
+            FilterText = r => Badges.PaymentStatusName(r.PaymentStatus),
             Template = item => Badges.PaymentStatus(item.PaymentStatus, item.PaidAt)
         }
     };
