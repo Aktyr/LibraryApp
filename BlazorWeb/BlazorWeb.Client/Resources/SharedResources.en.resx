@@ -797,6 +797,12 @@ Loan and penalty history will be kept.</value>
   <data name="MyProfile.Penalties" xml:space="preserve">
     <value>Penalties</value>
   </data>
+  <data name="MyProfile.PenaltyUnpaid" xml:space="preserve">
+    <value>Current</value>
+  </data>
+  <data name="MyProfile.PenaltyPaid" xml:space="preserve">
+    <value>Paid</value>
+  </data>
   <data name="MyProfile.RequestsSummary" xml:space="preserve">
     <value>Pending: {0} · Reserved: {1}</value>
   </data>
@@ -1155,6 +1161,9 @@ The user will disappear from the list and won't be able to sign in, but loan and
   </data>
   <data name="UserProfile.PayTitle" xml:space="preserve">
     <value>Pay penalty</value>
+  </data>
+  <data name="UserProfile.PenaltyUnpaid" xml:space="preserve">
+    <value>Current penalty</value>
   </data>
   <data name="UserProfile.PenaltyPaid" xml:space="preserve">
     <value>Penalty paid</value>

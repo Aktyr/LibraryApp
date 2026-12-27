@@ -25,6 +25,12 @@ public static class UserBorrowsQueries
     public static decimal TotalPenalty(this IEnumerable<BorrowedBookDTO> source)
         => source.Where(b => b.Penalty.HasValue).Sum(b => b.Penalty!.Value);
 
+    public static decimal UnpaidPenalty(this IEnumerable<BorrowedBookDTO> source)
+        => source.Where(b => b.Penalty.HasValue && !b.IsPenaltyPaid).Sum(b => b.Penalty!.Value);
+
+    public static decimal PaidPenalty(this IEnumerable<BorrowedBookDTO> source)
+        => source.Where(b => b.Penalty.HasValue && b.IsPenaltyPaid).Sum(b => b.Penalty!.Value);
+
     public static string FullName(this UserDTO? user)
         => user == null ? "—" : $"{user.LastName} {user.FirstName} {user.MiddleName}".Trim();
 }

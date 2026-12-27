@@ -162,8 +162,15 @@ else
         </div>
         <div>
             <small class="text-muted d-block">@L["MyProfile.Penalties"]</small>
-            <span class="fs-5 fw-semibold @(totalPenalty > 0 ? "text-danger" : "")">
-                @totalPenalty.ToString("0.##") ₽
+            <span class="fs-5 fw-semibold @(unpaidPenalty > 0 ? "text-danger" : "")">
+                @unpaidPenalty.ToString("0.##") ₽
+            </span>
+            <small class="text-muted d-block">@L["UserProfile.PenaltyUnpaid"]</small>
+        </div>
+        <div>
+            <small class="text-muted d-block">@L["UserProfile.PenaltyPaid"]</small>
+            <span class="fs-5 fw-semibold text-success">
+                @paidPenalty.ToString("0.##") ₽
             </span>
         </div>
     </div>
@@ -610,6 +617,8 @@ else
     private List<BorrowedBookDTO> returnedBorrows => allBorrows.ReturnedBorrows();
     private int overdueCount => activeBorrows.OverdueCount();
     private decimal totalPenalty => allBorrows.TotalPenalty();
+    private decimal unpaidPenalty => allBorrows.UnpaidPenalty();
+    private decimal paidPenalty => allBorrows.PaidPenalty();
     private string FullName => user.FullName();
 
     private bool CanEdit => user != null && Policy.CanEdit(actorRole, user.Role);

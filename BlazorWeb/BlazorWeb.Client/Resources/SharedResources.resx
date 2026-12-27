@@ -797,6 +797,12 @@
   <data name="MyProfile.Penalties" xml:space="preserve">
     <value>Штрафы</value>
   </data>
+  <data name="MyProfile.PenaltyUnpaid" xml:space="preserve">
+    <value>Текущий</value>
+  </data>
+  <data name="MyProfile.PenaltyPaid" xml:space="preserve">
+    <value>Оплачен</value>
+  </data>
   <data name="MyProfile.RequestsSummary" xml:space="preserve">
     <value>Ожидают: {0} · Забронированы: {1}</value>
   </data>
@@ -1155,6 +1161,9 @@ Email: {1}
   </data>
   <data name="UserProfile.PayTitle" xml:space="preserve">
     <value>Оплатить штраф</value>
+  </data>
+  <data name="UserProfile.PenaltyUnpaid" xml:space="preserve">
+    <value>Текущий штраф</value>
   </data>
   <data name="UserProfile.PenaltyPaid" xml:space="preserve">
     <value>Штраф оплачен</value>
