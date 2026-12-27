@@ -109,8 +109,13 @@ else
             <a href="/my-penalty" class="profile-nav-card text-decoration-none">
                 <div class="profile-nav-icon">💰</div>
                 <div class="profile-nav-title">@L["MyProfile.Penalties"]</div>
-                <div class="profile-nav-count">@unpaidPenalty.ToString("0.##") ₽</div>
+                <div class="profile-nav-count @(unpaidPenalty > 0 ? "text-danger" : "")">@unpaidPenalty.ToString("0.##") ₽</div>
                 <div class="profile-nav-hint">@L["MyProfile.PenaltyUnpaid"]</div>
+                @if (paidPenalty > 0)
+                {
+                    <div class="profile-nav-count text-success">@paidPenalty.ToString("0.##") ₽</div>
+                    <div class="profile-nav-hint">@L["MyProfile.PenaltyPaid"]</div>
+                }
             </a>
         </div>
     </div>
