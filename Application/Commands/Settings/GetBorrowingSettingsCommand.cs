@@ -12,7 +12,8 @@ public class GetBorrowingSettingsCommand(IOptionsSnapshot<BorrowingSettings> set
             s.MinBorrowDays,
             s.MaxBorrowDays,
             s.ReserveHoldHours,
-            s.MaxActiveRequestsPerUser);
+            s.MaxActiveRequestsPerUser,
+            s.PageSize);
 
         return Task.FromResult(
             new BorrowingSettingsResponse("Ok", "Borrowing settings retrieved successfully.", dto));

@@ -25,11 +25,19 @@ public static class BorrowRequestProxyEndpoints
     // userId из query игнорируется: WebAPI берёт его из JWT.
     private static Task<IResult> GetMyAsync(
         BorrowRequestStatus? status,
+        bool? hideProcessed,
         Guid? bookId,
         Guid? roomId,
         string? query,
         DateTime? fromDate,
         DateTime? toDate,
+        DateTime? expiresFrom,
+        DateTime? expiresTo,
+        DateTime? pickedUpFrom,
+        DateTime? pickedUpTo,
+        string? roomQuery,
+        string? processedByQuery,
+        string? commentQuery,
         string? sortBy,
         bool? sortDescending,
         int? pageNumber,
@@ -39,11 +47,19 @@ public static class BorrowRequestProxyEndpoints
     {
         var q = new List<string>();
         if (status.HasValue) q.Add($"status={status.Value}");
+        if (hideProcessed == true) q.Add("hideProcessed=true");
         if (bookId.HasValue) q.Add($"bookId={bookId.Value}");
         if (roomId.HasValue) q.Add($"roomId={roomId.Value}");
         if (!string.IsNullOrWhiteSpace(query)) q.Add($"query={Uri.EscapeDataString(query)}");
         if (fromDate.HasValue) q.Add($"fromDate={fromDate.Value:yyyy-MM-dd}");
         if (toDate.HasValue) q.Add($"toDate={toDate.Value:yyyy-MM-dd}");
+        if (expiresFrom.HasValue) q.Add($"expiresFrom={expiresFrom.Value:yyyy-MM-dd}");
+        if (expiresTo.HasValue) q.Add($"expiresTo={expiresTo.Value:yyyy-MM-dd}");
+        if (pickedUpFrom.HasValue) q.Add($"pickedUpFrom={pickedUpFrom.Value:yyyy-MM-dd}");
+        if (pickedUpTo.HasValue) q.Add($"pickedUpTo={pickedUpTo.Value:yyyy-MM-dd}");
+        if (!string.IsNullOrWhiteSpace(roomQuery)) q.Add($"roomQuery={Uri.EscapeDataString(roomQuery)}");
+        if (!string.IsNullOrWhiteSpace(processedByQuery)) q.Add($"processedByQuery={Uri.EscapeDataString(processedByQuery)}");
+        if (!string.IsNullOrWhiteSpace(commentQuery)) q.Add($"commentQuery={Uri.EscapeDataString(commentQuery)}");
         if (!string.IsNullOrWhiteSpace(sortBy)) q.Add($"sortBy={Uri.EscapeDataString(sortBy)}");
         if (sortDescending == true) q.Add("sortDescending=true");
         if (pageNumber.HasValue) q.Add($"pageNumber={pageNumber.Value}");
@@ -59,11 +75,19 @@ public static class BorrowRequestProxyEndpoints
         Guid? roomId,
         Guid? bookId,
         BorrowRequestStatus? status,
+        bool? hideProcessed,
         string? userQuery,
         string? bookQuery,
         string? query,
         DateTime? fromDate,
         DateTime? toDate,
+        DateTime? expiresFrom,
+        DateTime? expiresTo,
+        DateTime? pickedUpFrom,
+        DateTime? pickedUpTo,
+        string? roomQuery,
+        string? processedByQuery,
+        string? commentQuery,
         string? sortBy,
         bool? sortDescending,
         int? pageNumber,
@@ -76,11 +100,19 @@ public static class BorrowRequestProxyEndpoints
         if (roomId.HasValue) q.Add($"roomId={roomId.Value}");
         if (bookId.HasValue) q.Add($"bookId={bookId.Value}");
         if (status.HasValue) q.Add($"status={status.Value}");
+        if (hideProcessed == true) q.Add("hideProcessed=true");
         if (!string.IsNullOrWhiteSpace(userQuery)) q.Add($"userQuery={Uri.EscapeDataString(userQuery)}");
         if (!string.IsNullOrWhiteSpace(bookQuery)) q.Add($"bookQuery={Uri.EscapeDataString(bookQuery)}");
         if (!string.IsNullOrWhiteSpace(query)) q.Add($"query={Uri.EscapeDataString(query)}");
         if (fromDate.HasValue) q.Add($"fromDate={fromDate.Value:yyyy-MM-dd}");
         if (toDate.HasValue) q.Add($"toDate={toDate.Value:yyyy-MM-dd}");
+        if (expiresFrom.HasValue) q.Add($"expiresFrom={expiresFrom.Value:yyyy-MM-dd}");
+        if (expiresTo.HasValue) q.Add($"expiresTo={expiresTo.Value:yyyy-MM-dd}");
+        if (pickedUpFrom.HasValue) q.Add($"pickedUpFrom={pickedUpFrom.Value:yyyy-MM-dd}");
+        if (pickedUpTo.HasValue) q.Add($"pickedUpTo={pickedUpTo.Value:yyyy-MM-dd}");
+        if (!string.IsNullOrWhiteSpace(roomQuery)) q.Add($"roomQuery={Uri.EscapeDataString(roomQuery)}");
+        if (!string.IsNullOrWhiteSpace(processedByQuery)) q.Add($"processedByQuery={Uri.EscapeDataString(processedByQuery)}");
+        if (!string.IsNullOrWhiteSpace(commentQuery)) q.Add($"commentQuery={Uri.EscapeDataString(commentQuery)}");
         if (!string.IsNullOrWhiteSpace(sortBy)) q.Add($"sortBy={Uri.EscapeDataString(sortBy)}");
         if (sortDescending == true) q.Add("sortDescending=true");
         if (pageNumber.HasValue) q.Add($"pageNumber={pageNumber.Value}");

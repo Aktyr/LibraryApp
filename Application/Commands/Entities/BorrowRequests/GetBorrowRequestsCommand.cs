@@ -138,7 +138,55 @@ public class GetBorrowRequestsCommand(IUnitOfWork unitOfWork)
         if (!string.IsNullOrWhiteSpace(request.BookQuery))
         {
             var q = request.BookQuery.ToLower();
-            query = query.Where(br => br.RoomBook.Book.Title.ToLower().Contains(q));
+            query = query.Where(br =>
+                br.RoomBook.Book.Title.ToLower().Contains(q) ||
+                br.RoomBook.Book.Author.ToLower().Contains(q));
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.RoomQuery))
+        {
+            var q = request.RoomQuery.ToLower();
+            query = query.Where(br => br.RoomBook.Room.Name.ToLower().Contains(q));
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.ProcessedByQuery))
+        {
+            var q = request.ProcessedByQuery.ToLower();
+            query = query.Where(br =>
+                br.ProcessedByUser != null &&
+                (br.ProcessedByUser.LastName.ToLower().Contains(q) ||
+                 br.ProcessedByUser.FirstName.ToLower().Contains(q) ||
+                 (br.ProcessedByUser.MiddleName != null && br.ProcessedByUser.MiddleName.ToLower().Contains(q))));
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.CommentQuery))
+        {
+            var q = request.CommentQuery.ToLower();
+            query = query.Where(br => br.Comment != null && br.Comment.ToLower().Contains(q));
+        }
+
+        if (request.ExpiresFrom.HasValue)
+        {
+            var from = DateTime.SpecifyKind(request.ExpiresFrom.Value, DateTimeKind.Utc);
+            query = query.Where(br => br.ExpiresAt.HasValue && br.ExpiresAt.Value >= from);
+        }
+
+        if (request.ExpiresTo.HasValue)
+        {
+            var to = DateTime.SpecifyKind(request.ExpiresTo.Value, DateTimeKind.Utc).AddDays(1).AddTicks(-1);
+            query = query.Where(br => br.ExpiresAt.HasValue && br.ExpiresAt.Value <= to);
+        }
+
+        if (request.PickedUpFrom.HasValue)
+        {
+            var from = DateTime.SpecifyKind(request.PickedUpFrom.Value, DateTimeKind.Utc);
+            query = query.Where(br => br.PickedUpAt.HasValue && br.PickedUpAt.Value >= from);
+        }
+
+        if (request.PickedUpTo.HasValue)
+        {
+            var to = DateTime.SpecifyKind(request.PickedUpTo.Value, DateTimeKind.Utc).AddDays(1).AddTicks(-1);
+            query = query.Where(br => br.PickedUpAt.HasValue && br.PickedUpAt.Value <= to);
         }
 
         // Общий поиск DataGrid: читатель или книга, чтобы одна строка поиска

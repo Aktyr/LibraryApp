@@ -1,4 +1,6 @@
-﻿namespace LibApp.Core.DTO.Settings;
+﻿using LibApp.Core.Enums;
+
+namespace LibApp.Core.DTO.Settings;
 
 public record BorrowingSettingsDTO(
     int MaxBooksPerUser,
@@ -6,4 +8,5 @@ public record BorrowingSettingsDTO(
     int MinBorrowDays,
     int MaxBorrowDays,
     int ReserveHoldHours,
-    int MaxActiveRequestsPerUser);
+    int MaxActiveRequestsPerUser,
+    PageSize PageSize = PageSize.Medium);

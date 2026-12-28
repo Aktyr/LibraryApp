@@ -8,10 +8,6 @@ public class BookApiClient(HttpClient http, IStringLocalizer<SharedResources> lo
     private readonly IStringLocalizer<SharedResources> localizer = localizer;
     private const string BasePath = "/api/proxy/books";
 
-    public async Task<BookResponse> GetAllBooksAsync(CancellationToken ct = default)
-        => await http.GetFromJsonAsync<BookResponse>(BasePath, ct)
-           ?? new BookResponse("Error", "Empty response", []);
-
     public async Task<BookResponse> GetBookByIdAsync(Guid id, CancellationToken ct = default)
         => await http.GetFromJsonAsync<BookResponse>($"{BasePath}/{id}", ct)
            ?? new BookResponse("Error", "Empty response", []);

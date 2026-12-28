@@ -1,4 +1,6 @@
-﻿namespace LibApp.Application.Configuration;
+﻿using LibApp.Core.Enums;
+
+namespace LibApp.Application.Configuration;
 
 [MinMaxValidator(nameof(MinBorrowDays), nameof(MaxBorrowDays))]
 public class BorrowingSettings : ISettings
@@ -32,6 +34,11 @@ public class BorrowingSettings : ISettings
     [PositiveNumber]
     [MaxRange(50)]
     public int MaxActiveRequestsPerUser { get; set; } = 5;
+
+    /// <summary>
+    /// Размер страницы таблицы: количество отображаемых элементов на одной странице.
+    /// </summary>
+    public PageSize PageSize { get; set; } = PageSize.Medium;
 
     /// <summary>
     /// Периодичность фоновой проверки истечения броней в минутах.

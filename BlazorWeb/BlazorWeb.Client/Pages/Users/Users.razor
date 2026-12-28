@@ -33,7 +33,7 @@ else
 {
     <DataGrid TItem="UserDTO"
               Items="users"
-              PageSize="pageSize"
+              PageSize="PageSizeValue"
               TotalCount="totalCount"
               IsServerSidePaging="true"
               OnPageRequest="OnPageRequest"
@@ -136,6 +136,7 @@ else
 
     private int pageNumber = 1;
     private int pageSize = 10;
+    private int PageSizeValue => settings?.PageSize is PageSize p ? (int)p : 10;
     private int totalCount;
     private string search = "";
     private string sortBy = "name";
@@ -312,7 +313,7 @@ else
             var resp = await ApiClient.GetUsersPageAsync(new GetUsersRequest
             {
                 PageNumber = pageNumber,
-                PageSize = pageSize,
+                PageSize = PageSizeValue,
                 Query = search,
                 Role = roleFilter,
                 Status = statusFilter,

@@ -120,6 +120,20 @@ public class BorrowRequestApiClient(HttpClient http, IStringLocalizer<SharedReso
             q.Add($"userQuery={Uri.EscapeDataString(request.UserQuery)}");
         if (!string.IsNullOrWhiteSpace(request.BookQuery))
             q.Add($"bookQuery={Uri.EscapeDataString(request.BookQuery)}");
+        if (!string.IsNullOrWhiteSpace(request.RoomQuery))
+            q.Add($"roomQuery={Uri.EscapeDataString(request.RoomQuery)}");
+        if (!string.IsNullOrWhiteSpace(request.ProcessedByQuery))
+            q.Add($"processedByQuery={Uri.EscapeDataString(request.ProcessedByQuery)}");
+        if (!string.IsNullOrWhiteSpace(request.CommentQuery))
+            q.Add($"commentQuery={Uri.EscapeDataString(request.CommentQuery)}");
+        if (request.ExpiresFrom.HasValue)
+            q.Add($"expiresFrom={request.ExpiresFrom.Value:yyyy-MM-dd}");
+        if (request.ExpiresTo.HasValue)
+            q.Add($"expiresTo={request.ExpiresTo.Value:yyyy-MM-dd}");
+        if (request.PickedUpFrom.HasValue)
+            q.Add($"pickedUpFrom={request.PickedUpFrom.Value:yyyy-MM-dd}");
+        if (request.PickedUpTo.HasValue)
+            q.Add($"pickedUpTo={request.PickedUpTo.Value:yyyy-MM-dd}");
         if (!string.IsNullOrWhiteSpace(request.Query))
             q.Add($"query={Uri.EscapeDataString(request.Query)}");
         if (request.FromDate.HasValue)

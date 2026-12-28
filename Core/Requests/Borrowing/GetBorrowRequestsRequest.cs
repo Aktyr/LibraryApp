@@ -24,6 +24,27 @@ public class GetBorrowRequestsRequest : IGetRequest
     /// <summary>Поиск по названию книги.</summary>
     public string? BookQuery { get; set; }
 
+    /// <summary>Поиск по названию/имени комнаты.</summary>
+    public string? RoomQuery { get; set; }
+
+    /// <summary>Поиск по ФИО обработавшего.</summary>
+    public string? ProcessedByQuery { get; set; }
+
+    /// <summary>Поиск по комментарию.</summary>
+    public string? CommentQuery { get; set; }
+
+    /// <summary>Нижняя граница ExpiresAt.</summary>
+    public DateTime? ExpiresFrom { get; set; }
+
+    /// <summary>Верхняя граница ExpiresAt.</summary>
+    public DateTime? ExpiresTo { get; set; }
+
+    /// <summary>Нижняя граница PickedUpAt.</summary>
+    public DateTime? PickedUpFrom { get; set; }
+
+    /// <summary>Верхняя граница PickedUpAt.</summary>
+    public DateTime? PickedUpTo { get; set; }
+
     /// <summary>
     /// Общий поиск из панели DataGrid: совпадение по ФИО читателя
     /// или названию книги.

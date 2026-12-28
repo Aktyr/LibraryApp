@@ -19,6 +19,7 @@ public class Program
 
         // Вызов кастомных расширений для разгрузки Program.cs
         builder.Services.AddBlazorWebInfrastructure(builder.Configuration);
+        builder.Services.AddAuthorization();
         builder.Services.AddBlazorWebApplicationLogic();
         builder.Services.AddBlazorWebHttpClients(builder.Configuration);
 
@@ -97,6 +98,9 @@ public class Program
         app.UseStaticFiles();
         app.UseAntiforgery();
         app.MapStaticAssets();
+
+        app.UseAuthentication();
+        app.UseAuthorization();
 
         app.MapRazorComponents<App>()
            .AddInteractiveServerRenderMode()

@@ -39,11 +39,14 @@ else
             <small class="text-muted d-block">@L["Requests.Approved"]</small>
             <span class="fs-5 fw-semibold @(approvedCount > 0 ? "text-info" : "")">@approvedCount</span>
         </div>
-        <div class="ms-auto align-self-end">
-            <button class="btn btn-sm @(hideProcessed ? "btn-primary" : "btn-outline-secondary")"
-                    @onclick="ToggleHideProcessed">
-                @(hideProcessed ? L["Requests.HideProcessed"] : L["Requests.ShowAll"])
-            </button>
+        <div class="ms-auto align-self-end d-flex align-items-center">
+            <input type="checkbox" id="hideProcessedChk"
+                   class="form-check-input m-0 me-2"
+                   checked="@hideProcessed"
+                   @onchange="ToggleHideProcessed" />
+            <label class="form-check-label mb-0 lh-1" for="hideProcessedChk">
+                @L["Requests.HideProcessed"]
+            </label>
         </div>
     </div>
 
@@ -57,7 +60,7 @@ else
     {
         <DataGrid TItem="BorrowRequestDTO"
                   Items="requests"
-                  PageSize="pageSize"
+                  PageSize="PageSizeValue"
                   TotalCount="totalCount"
                   IsServerSidePaging="true"
                   OnPageRequest="OnPageRequest"
@@ -202,7 +205,8 @@ else
     // Серверная страница: в памяти только текущая выборка.
     private int totalCount;
     private int pageNumber = 1;
-    private int pageSize = 20;
+    private int pageSize = 25;
+    private int PageSizeValue => settings?.PageSize is PageSize p ? (int)p : 25;
     private string search = "";
     private string sortBy = "created";
     private bool sortDescending = true;
@@ -213,6 +217,15 @@ else
     private BorrowRequestStatus? statusFilter;
     private DateTime? fromDateFilter;
     private DateTime? toDateFilter;
+    private DateTime? expiresFromFilter;
+    private DateTime? expiresToFilter;
+    private DateTime? pickedUpFromFilter;
+    private DateTime? pickedUpToFilter;
+    private string? readerQueryFilter;
+    private string? bookQueryFilter;
+    private string? roomQueryFilter;
+    private string? processedByQueryFilter;
+    private string? commentQueryFilter;
 
     // Счётчики по всем заявкам; на пагинацию и поиск не опираются.
     private int pendingCount;
@@ -361,7 +374,14 @@ else
     private List<DataGridColumn<BorrowRequestDTO>> filterColumns => _filterColumns ??= new()
     {
         new() { Id = "status", Title = L["Column.Status"], FilterKind = FilterKind.Enum, EnumType = typeof(BorrowRequestStatus), EnumLabel = v => ((BorrowRequestStatus)v).DisplayName() },
-        new() { Id = "created", Title = L["Column.Created"], FilterKind = FilterKind.Date, DefaultFilterOperator = FilterOperator.Between }
+        new() { Id = "created", Title = L["Column.Created"], FilterKind = FilterKind.Date, DefaultFilterOperator = FilterOperator.Between },
+        new() { Id = "reader", Title = L["Column.Reader"], FilterKind = FilterKind.Text },
+        new() { Id = "book", Title = L["Column.Book"], FilterKind = FilterKind.Text },
+        new() { Id = "room", Title = L["Column.Room"], FilterKind = FilterKind.Text },
+        new() { Id = "processedBy", Title = L["Requests.ProcessedBy"], FilterKind = FilterKind.Text },
+        new() { Id = "comment", Title = L["Column.Comment"], FilterKind = FilterKind.Text },
+        new() { Id = "expires", Title = L["Requests.ReserveUntil"], FilterKind = FilterKind.Date, DefaultFilterOperator = FilterOperator.Between },
+        new() { Id = "pickedUp", Title = L["Requests.PickedUp"], FilterKind = FilterKind.Date, DefaultFilterOperator = FilterOperator.Between }
     };
 
     #endregion
@@ -456,11 +476,20 @@ else
                 Status = statusFilter,
                 FromDate = fromDateFilter,
                 ToDate = toDateFilter,
+                ExpiresFrom = expiresFromFilter,
+                ExpiresTo = expiresToFilter,
+                PickedUpFrom = pickedUpFromFilter,
+                PickedUpTo = pickedUpToFilter,
+                UserQuery = readerQueryFilter,
+                BookQuery = bookQueryFilter,
+                RoomQuery = roomQueryFilter,
+                ProcessedByQuery = processedByQueryFilter,
+                CommentQuery = commentQueryFilter,
                 SortBy = sortBy,
                 SortDescending = sortDescending,
                 HideProcessed = hideProcessed,
                 PageNumber = pageNumber,
-                PageSize = pageSize
+                PageSize = PageSizeValue
             }, cts.Token);
 
             if (cts.IsCancellationRequested) return;
@@ -521,13 +550,35 @@ else
     {
         var status = clauses.GetEnumValue<BorrowRequestStatus>("status");
         var (from, to) = clauses.GetDateRange("created");
+        var (expiresFrom, expiresTo) = clauses.GetDateRange("expires");
+        var (pickedUpFrom, pickedUpTo) = clauses.GetDateRange("pickedUp");
 
-        if (status == statusFilter && from == fromDateFilter && to == toDateFilter)
+        var readerQuery = clauses.GetStringValue("reader");
+        var bookQuery = clauses.GetStringValue("book");
+        var roomQuery = clauses.GetStringValue("room");
+        var processedByQuery = clauses.GetStringValue("processedBy");
+        var commentQuery = clauses.GetStringValue("comment");
+
+        if (status == statusFilter && from == fromDateFilter && to == toDateFilter
+            && expiresFrom == expiresFromFilter && expiresTo == expiresToFilter
+            && pickedUpFrom == pickedUpFromFilter && pickedUpTo == pickedUpToFilter
+            && readerQuery == readerQueryFilter && bookQuery == bookQueryFilter
+            && roomQuery == roomQueryFilter && processedByQuery == processedByQueryFilter
+            && commentQuery == commentQueryFilter)
             return;
 
         statusFilter = status;
         fromDateFilter = from;
         toDateFilter = to;
+        expiresFromFilter = expiresFrom;
+        expiresToFilter = expiresTo;
+        pickedUpFromFilter = pickedUpFrom;
+        pickedUpToFilter = pickedUpTo;
+        readerQueryFilter = readerQuery;
+        bookQueryFilter = bookQuery;
+        roomQueryFilter = roomQuery;
+        processedByQueryFilter = processedByQuery;
+        commentQueryFilter = commentQuery;
 
         // Фильтр по обработанному статусу противоречит «скрыть обработанные»:
         // снимаем тогл, иначе список будет пустым.
@@ -544,9 +595,9 @@ else
         or BorrowRequestStatus.Expired
         or BorrowRequestStatus.Completed;
 
-    private async Task ToggleHideProcessed()
+    private async Task ToggleHideProcessed(ChangeEventArgs e)
     {
-        hideProcessed = !hideProcessed;
+        hideProcessed = (bool?)e.Value ?? false;
         pageNumber = 1;
         await LoadAsync();
     }

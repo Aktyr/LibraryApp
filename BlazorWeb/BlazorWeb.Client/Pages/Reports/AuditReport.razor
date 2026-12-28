@@ -4,10 +4,12 @@
 @using BlazorWeb.Client.Shared.Audit
 @using BlazorWeb.Components.Shared.DataGrid
 @using LibApp.Core.DTO.Entities
+@using LibApp.Core.DTO.Settings
 @using LibApp.Core.Enums
 @using Microsoft.AspNetCore.Authorization
 @attribute [EnumAuthorize(UserRole.Admin)]
 @inject IAuditApiClient AuditClient
+@inject IBorrowingSettingsService SettingsService
 @inject IToastService Toast
 @inject NavigationManager Nav
 @inject IStringLocalizer<SharedResources> L
@@ -38,7 +40,7 @@ else
 
     <DataGrid TItem="AuditLogDTO"
               Items="records"
-              PageSize="pageSize"
+              PageSize="PageSizeValue"
               TotalCount="totalCount"
               IsServerSidePaging="true"
               OnPageRequest="OnPageRequest"
@@ -57,11 +59,13 @@ else
 
 @code {
     private bool isLoading = true;
+    private BorrowingSettingsDTO? settings;
     private List<AuditLogDTO>? records;
     private AuditLogDTO? detailsRecord;
 
     private int pageNumber = 1;
     private int pageSize = 25;
+    private int PageSizeValue => settings?.PageSize is PageSize p ? (int)p : 25;
     private int totalCount;
     private string search = "";
     private string? sortBy;
@@ -100,7 +104,11 @@ else
         }
     };
 
-    protected override async Task OnInitializedAsync() => await LoadAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        settings = await SettingsService.GetAsync();
+        await LoadAsync();
+    }
 
     private void OpenDetails(AuditLogDTO item)
     {
@@ -130,7 +138,7 @@ else
                 actionType: actionFilter,
                 query: search,
                 pageNumber: pageNumber,
-                pageSize: pageSize,
+                pageSize: PageSizeValue,
                 sortBy: sortBy,
                 sortDescending: sortDescending,
                 ct: cts.Token);

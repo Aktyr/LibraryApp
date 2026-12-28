@@ -7,11 +7,14 @@
 @using BlazorWeb.Client.Services.Interfaces
 @using BlazorWeb.Components.Shared.DataGrid
 @using LibApp.Core.DTO.Entities
+@using LibApp.Core.DTO.Settings
+@using LibApp.Core.Enums
 @using LibApp.Core.Records
 @using LibApp.Core.Requests.Entities.Book
 @inject IBookApiClient ApiClient
 @inject IConfirmService Confirm
 @inject AuthenticationStateProvider AuthProvider
+@inject IBorrowingSettingsService SettingsService
 @inject IToastService Toast
 @inject IStringLocalizer<SharedResources> L
 
@@ -35,7 +38,7 @@ else
     </div>
     <DataGrid TItem="BookDTO"
               Items="books"
-              PageSize="pageSize"
+              PageSize="PageSizeValue"
               TotalCount="totalCount"
               IsServerSidePaging="true"
               OnPageRequest="OnPageRequest"
@@ -175,13 +178,13 @@ else
 }
 
 @code {
-    private const int DefaultPageSize = 10;
-
+    private BorrowingSettingsDTO? settings;
     private List<BookDTO>? books;
     private bool isLoading = true;
 
     private int pageNumber = 1;
-    private int pageSize = DefaultPageSize;
+    private int pageSize = 10;
+    private int PageSizeValue => settings?.PageSize is PageSize p ? (int)p : 10;
     private int totalCount;
     private string search = "";
     private string sortBy = "title";
@@ -234,6 +237,7 @@ else
         var auth = await AuthProvider.GetAuthenticationStateAsync();
         isEditor = auth.User.IsInRole("Librarian") || auth.User.IsInRole("Admin");
 
+        settings = await SettingsService.GetAsync();
         ConfigureActions();
         await LoadAsync();
     }
@@ -310,7 +314,7 @@ else
                 YearTo = yearToFilter,
                 AvailableOnly = availableOnlyFilter,
                 PageNumber = pageNumber,
-                PageSize = pageSize,
+                PageSize = PageSizeValue,
                 SortBy = sortBy,
                 SortDescending = sortDescending
             }, cts.Token);
