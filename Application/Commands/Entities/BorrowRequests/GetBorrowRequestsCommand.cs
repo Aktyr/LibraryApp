@@ -61,25 +61,26 @@ public class GetBorrowRequestsCommand(IUnitOfWork unitOfWork)
                 });
         }, cancellationToken);
 
-        var dtos = raw.Select(x => new BorrowRequestDTO(
-            Id: x.Id.Value,
-            UserId: x.UserId.Value,
-            UserFullName: JoinName(x.UserLastName, x.UserFirstName, x.UserMiddleName),
-            RoomBookId: x.RoomBookId.Value,
-            BookTitle: x.BookTitle,
-            BookAuthor: x.BookAuthor,
-            RoomName: x.RoomName,
-            Status: x.Status,
-            CreatedAt: x.CreatedAt,
-            ProcessedAt: x.ProcessedAt,
-            ProcessedByUserId: x.ProcessedByUserId?.Value,
-            ProcessedByFullName: x.ProcessedByLastName is null
+        var dtos = raw.Select(x => new BorrowRequestDTO
+        {
+            Id = x.Id.Value,
+            UserId = x.UserId.Value,
+            UserFullName = JoinName(x.UserLastName, x.UserFirstName, x.UserMiddleName),
+            RoomBookId = x.RoomBookId.Value,
+            BookTitle = x.BookTitle,
+            BookAuthor = x.BookAuthor,
+            RoomName = x.RoomName,
+            Status = x.Status,
+            CreatedAt = x.CreatedAt,
+            ProcessedAt = x.ProcessedAt,
+            ProcessedByUserId = x.ProcessedByUserId?.Value,
+            ProcessedByFullName = x.ProcessedByLastName is null
                 ? null
                 : JoinName(x.ProcessedByLastName, x.ProcessedByFirstName, x.ProcessedByMiddleName),
-            ExpiresAt: x.ExpiresAt,
-            PickedUpAt: x.PickedUpAt,
-            Comment: x.Comment
-        )).ToArray();
+            ExpiresAt = x.ExpiresAt,
+            PickedUpAt = x.PickedUpAt,
+            Comment = x.Comment
+        }).ToArray();
 
         // Response напрямую, не через ResponseFactory.Found: TotalCount — общее количество,
         // а не размер страницы. ResponseFactory подставил бы data.Length, что при пагинации неверно.

@@ -9,7 +9,7 @@ public class DtoConstructorTests
         // Arrange
         var status = "Ok";
         var message = "Test";
-        var data = new BookPopularityReportDTO[] { new(Guid.NewGuid(), "Title", "Author", 5, 2) };
+        var data = new BookPopularityReportDTO[] { new() { BookId = Guid.NewGuid(), Title = "Title", Author = "Author", TotalBorrowedCount = 5, CurrentBorrowedCount = 2 } };
 
         // Act
         var response = new BookPopularityReportResponse(status, message, data);
@@ -66,7 +66,14 @@ public class DtoConstructorTests
         var currentBorrowed = 3;
 
         // Act
-        var dto = new BookPopularityReportDTO(bookId, title, author, totalBorrowed, currentBorrowed);
+        var dto = new BookPopularityReportDTO
+        {
+            BookId = bookId,
+            Title = title,
+            Author = author,
+            TotalBorrowedCount = totalBorrowed,
+            CurrentBorrowedCount = currentBorrowed
+        };
 
         // Assert
         Assert.Multiple(() =>

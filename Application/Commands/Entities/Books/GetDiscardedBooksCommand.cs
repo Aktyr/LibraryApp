@@ -54,21 +54,23 @@ public class GetDiscardedBooksCommand(IUnitOfWork unitOfWork)
                 });
         }, ct);
 
-        var dtos = raw.Select(x => new DiscardedBookDTO(
-            x.Id.Value,
-            x.BookId.Value,
-            x.BookTitle,
-            x.RoomId.Value,
-            x.RoomName,
-            x.Amount,
-            x.DiscardedDate,
-            x.DiscardReason,
-            x.ApprovedBy,
-            x.CompensationAmount,
-            x.CompensationIsPaid,
-            x.CompensationPaidAt,
-            x.ReaderId?.Value,
-            x.ReaderName)).ToArray();
+        var dtos = raw.Select(x => new DiscardedBookDTO
+        {
+            Id = x.Id.Value,
+            BookId = x.BookId.Value,
+            BookTitle = x.BookTitle,
+            RoomId = x.RoomId.Value,
+            RoomName = x.RoomName,
+            Amount = x.Amount,
+            DiscardedDate = x.DiscardedDate,
+            DiscardReason = x.DiscardReason,
+            ApprovedBy = x.ApprovedBy,
+            CompensationAmount = x.CompensationAmount,
+            CompensationIsPaid = x.CompensationIsPaid,
+            CompensationPaidAt = x.CompensationPaidAt,
+            ReaderId = x.ReaderId?.Value,
+            ReaderName = x.ReaderName
+        }).ToArray();
 
         return ResponseFactory.Found<DiscardedBook, DiscardedBookDTO, DiscardedBookResponse>(dtos);
     }

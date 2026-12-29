@@ -1,24 +1,20 @@
 ﻿namespace LibApp.Core.DTO.Borrowing;
 
-public record BorrowRequestDTO(
-    Guid Id,
-    Guid UserId,
-    string UserFullName,
-    Guid RoomBookId,
-    string BookTitle,
-    string BookAuthor,
-    string RoomName,
-    BorrowRequestStatus Status,
-    DateTime CreatedAt,
-    DateTime? ProcessedAt,
-    Guid? ProcessedByUserId,
-    string? ProcessedByFullName,
-    DateTime? ExpiresAt,
-    DateTime? PickedUpAt,
-    string? Comment)
+public record BorrowRequestDTO
 {
-    public BorrowRequestDTO() : this(
-        default, default, default!, default, default!, default!, default!,
-        default, default, default, default, default, default, default, default!)
-    { }
+    public Guid Id { get; init; }
+    public Guid UserId { get; init; }
+    public string UserFullName { get; init; } = default!;
+    public Guid RoomBookId { get; init; }
+    public string BookTitle { get; init; } = default!;
+    public string BookAuthor { get; init; } = default!;
+    public string RoomName { get; init; } = default!;
+    public BorrowRequestStatus Status { get; init; }
+    public DateTime CreatedAt { get; init; }
+    public DateTime? ProcessedAt { get; init; }
+    public Guid? ProcessedByUserId { get; init; }
+    public string? ProcessedByFullName { get; init; }
+    public DateTime? ExpiresAt { get; init; }
+    public DateTime? PickedUpAt { get; init; }
+    public string? Comment { get; init; }
 }

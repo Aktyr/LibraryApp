@@ -48,13 +48,15 @@ public class GetAvailableRoomBooksCommand(IUnitOfWork unitOfWork)
                 });
         }, cancellationToken);
 
-        var dtos = raw.Select(x => new AvailableRoomBookDTO(
-            RoomBookId: x.RoomBookId.Value,
-            BookTitle: x.BookTitle,
-            BookAuthor: x.BookAuthor,
-            RoomName: x.RoomName,
-            Available: x.Available,
-            Total: x.Total)).ToArray();
+        var dtos = raw.Select(x => new AvailableRoomBookDTO
+        {
+            RoomBookId = x.RoomBookId.Value,
+            BookTitle = x.BookTitle,
+            BookAuthor = x.BookAuthor,
+            RoomName = x.RoomName,
+            Available = x.Available,
+            Total = x.Total
+        }).ToArray();
 
         return new AvailableRoomBookResponse(
             "Ok",

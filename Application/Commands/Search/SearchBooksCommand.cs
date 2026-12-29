@@ -69,17 +69,34 @@ public class SearchBooksCommand(IUnitOfWork unitOfWork)
             });
         }, ct);
 
-        var dtos = raw.Select(x => new BookDTO(
-            x.Id.Value, x.Title, x.Author, x.Year, x.Publisher, x.Genre,
-            x.RoomBook.Select(rb => new RoomBookDTO(
-                rb.Id.Value, rb.RoomId.Value, rb.BookId.Value,
-                rb.BookCount, rb.BorrowedCount, rb.ReservedCount
-            )).ToList(),
-            x.IsDiscarded, x.Description,
-            x.Images.Select(i => new BookImageDTO(
-                i.Id.Value, i.BookId.Value, i.Url, i.SortOrder, i.IsMain
-            )).ToList()
-        )).ToArray();
+        var dtos = raw.Select(x => new BookDTO
+        {
+            Id = x.Id.Value,
+            Title = x.Title,
+            Author = x.Author,
+            Year = x.Year,
+            Publisher = x.Publisher,
+            Genre = x.Genre,
+            RoomBook = x.RoomBook.Select(rb => new RoomBookDTO
+            {
+                Id = rb.Id.Value,
+                RoomId = rb.RoomId.Value,
+                BookId = rb.BookId.Value,
+                BookCount = rb.BookCount,
+                BorrowedCount = rb.BorrowedCount,
+                ReservedCount = rb.ReservedCount
+            }).ToList(),
+            IsDiscarded = x.IsDiscarded,
+            Description = x.Description,
+            Images = x.Images.Select(i => new BookImageDTO
+            {
+                Id = i.Id.Value,
+                BookId = i.BookId.Value,
+                Url = i.Url,
+                SortOrder = i.SortOrder,
+                IsMain = i.IsMain
+            }).ToList()
+        }).ToArray();
 
         return new BookResponse("Ok", $"Found {dtos.Length} books. Total: {totalCount}.", dtos, totalCount);
     }

@@ -37,18 +37,20 @@ public class GetCurrentIssuesReportCommand(IUnitOfWork unitOfWork, TimeProvider 
         // выдачи без срока уходят в конец и в памяти, и в БД.
         var dtos = raw
             .OrderBy(x => x.Deadline ?? DateTime.MaxValue)
-            .Select(x => new CurrentIssueReportDTO(
-                x.Id.Value,
-                x.UserId.Value,
-                $"{x.LastName} {x.FirstName} {x.MiddleName}".Trim(),
-                x.IsDeleted,
-                x.BookTitle,
-                x.BookAuthor,
-                x.RoomName,
-                x.BorrowDate,
-                x.Deadline,
-                OverdueDays(x.Deadline, now),
-                x.Penalty))
+            .Select(x => new CurrentIssueReportDTO
+            {
+                UserRoomBookId = x.Id.Value,
+                UserId = x.UserId.Value,
+                UserFullName = $"{x.LastName} {x.FirstName} {x.MiddleName}".Trim(),
+                IsUserDeleted = x.IsDeleted,
+                BookTitle = x.BookTitle,
+                BookAuthor = x.BookAuthor,
+                RoomName = x.RoomName,
+                BorrowDate = x.BorrowDate,
+                Deadline = x.Deadline,
+                DaysOverdue = OverdueDays(x.Deadline, now),
+                Penalty = x.Penalty
+            })
             .ToArray();
 
         return ResponseFactory.Found<UserRoomBook, CurrentIssueReportDTO, CurrentIssueReportResponse>(dtos);

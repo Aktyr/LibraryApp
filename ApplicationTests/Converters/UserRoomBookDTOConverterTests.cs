@@ -85,13 +85,14 @@ public class UserRoomBookDTOConverterTests
         var userId = Guid.NewGuid();
         var roomBookId = Guid.NewGuid();
         var dtoId = Guid.NewGuid();
-        var dto = new UserRoomBookDTO(
-            Id: dtoId,
-            Borrow: new DateTime(2024, 1, 1, 10, 0, 0),
-            Deadline: new DateTime(2024, 1, 15, 10, 0, 0),
-            UserId: userId,
-            RoomBookId: roomBookId
-        );
+        var dto = new UserRoomBookDTO
+        {
+            Id = dtoId,
+            Borrow = new DateTime(2024, 1, 1, 10, 0, 0),
+            Deadline = new DateTime(2024, 1, 15, 10, 0, 0),
+            UserId = userId,
+            RoomBookId = roomBookId
+        };
 
         // Act
         var entity = converter.ToEntity(dto);
@@ -113,13 +114,14 @@ public class UserRoomBookDTOConverterTests
     {
         // Arrange
         var converter = new UserRoomBookDTOConverter();
-        var dto = new UserRoomBookDTO(
-            Id: Guid.NewGuid(),
-            Borrow: DateTime.Now,
-            Deadline: null,
-            UserId: Guid.Empty,
-            RoomBookId: Guid.NewGuid()
-        );
+        var dto = new UserRoomBookDTO
+        {
+            Id = Guid.NewGuid(),
+            Borrow = DateTime.Now,
+            Deadline = null,
+            UserId = Guid.Empty,
+            RoomBookId = Guid.NewGuid()
+        };
 
         // Act
         var entity = converter.ToEntity(dto);
@@ -133,13 +135,14 @@ public class UserRoomBookDTOConverterTests
     {
         // Arrange
         var converter = new UserRoomBookDTOConverter();
-        var dto = new UserRoomBookDTO(
-            Id: Guid.NewGuid(),
-            Borrow: DateTime.Now,
-            Deadline: null,
-            UserId: Guid.NewGuid(),
-            RoomBookId: Guid.Empty
-        );
+        var dto = new UserRoomBookDTO
+        {
+            Id = Guid.NewGuid(),
+            Borrow = DateTime.Now,
+            Deadline = null,
+            UserId = Guid.NewGuid(),
+            RoomBookId = Guid.Empty
+        };
 
         // Act
         var entity = converter.ToEntity(dto);

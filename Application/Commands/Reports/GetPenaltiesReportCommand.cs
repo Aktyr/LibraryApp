@@ -33,22 +33,24 @@ public class GetPenaltiesReportCommand(IUnitOfWork unitOfWork)
         var dtos = raw
             .OrderBy(x => x.PenaltyPayments.Count == 0)
             .ThenBy(x => x.BorrowDate)
-            .Select(x => new PenaltyReportDTO(
-                x.Id.Value,
-                x.UserId.Value,
-                $"{x.LastName} {x.FirstName} {x.MiddleName}".Trim(),
-                x.IsDeleted,
-                x.BookTitle,
-                x.BookAuthor,
-                x.RoomName,
-                x.BorrowDate,
-                x.Deadline,
-                x.Penalty!.Value,
-                x.PenaltyPayments.Count > 0 ? PenaltyPaymentStatus.Paid : PenaltyPaymentStatus.Unpaid,
-                x.PenaltyPayments.FirstOrDefault()?.PaidAt,
-                x.PenaltyPayments.FirstOrDefault()?.PaidByUser != null
+            .Select(x => new PenaltyReportDTO
+            {
+                UserRoomBookId = x.Id.Value,
+                UserId = x.UserId.Value,
+                UserFullName = $"{x.LastName} {x.FirstName} {x.MiddleName}".Trim(),
+                IsUserDeleted = x.IsDeleted,
+                BookTitle = x.BookTitle,
+                BookAuthor = x.BookAuthor,
+                RoomName = x.RoomName,
+                BorrowDate = x.BorrowDate,
+                Deadline = x.Deadline,
+                Penalty = x.Penalty!.Value,
+                PaymentStatus = x.PenaltyPayments.Count > 0 ? PenaltyPaymentStatus.Paid : PenaltyPaymentStatus.Unpaid,
+                PaidAt = x.PenaltyPayments.FirstOrDefault()?.PaidAt,
+                PaidBy = x.PenaltyPayments.FirstOrDefault()?.PaidByUser != null
                     ? $"{x.PenaltyPayments.FirstOrDefault()!.PaidByUser.LastName} {x.PenaltyPayments.FirstOrDefault()!.PaidByUser.FirstName}".Trim()
-                    : null))
+                    : null
+            })
             .ToArray();
 
         return ResponseFactory.Found<UserRoomBook, PenaltyReportDTO, PenaltiesReportResponse>(dtos);

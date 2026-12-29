@@ -15,15 +15,25 @@ public class CreateBookCommand(
         var bookRepo = UnitOfWork.GetRepository<Book>();
 
         // Создание
-        var bookDTO = new BookDTO(Guid.NewGuid(),
-                                  request.Title,
-                                  request.Author,
-                                  request.Year,
-                                  request.Publisher,
-                                  request.Genre,
-                                  [],
-                                  Description: request.Description,
-                                  Images: request.ImageUrls.Select((url, idx) => new BookImageDTO(Guid.NewGuid(), Guid.Empty, url, idx, idx == 0)).ToList());
+        var bookDTO = new BookDTO
+        {
+            Id = Guid.NewGuid(),
+            Title = request.Title,
+            Author = request.Author,
+            Year = request.Year,
+            Publisher = request.Publisher,
+            Genre = request.Genre,
+            RoomBook = [],
+            Description = request.Description,
+            Images = request.ImageUrls.Select((url, idx) => new BookImageDTO
+            {
+                Id = Guid.NewGuid(),
+                BookId = Guid.Empty,
+                Url = url,
+                SortOrder = idx,
+                IsMain = idx == 0
+            }).ToList()
+        };
 
         var book = bookConverter.ToEntity(bookDTO);
 

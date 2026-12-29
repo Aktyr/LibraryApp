@@ -43,18 +43,20 @@ public class GetUserRoomBooksCommand(
                 if (urb.ReturnDate == null && !penalty.HasValue)
                     penalty = penaltyCalculator.CalculatePenalty(urb.Deadline);
 
-                return new BorrowedBookDTO(
-                    Id: urb.Id.Value,
-                    BookId: urb.BookId.Value,
-                    BookTitle: urb.BookTitle,
-                    BookAuthor: urb.BookAuthor,
-                    RoomName: urb.RoomName,
-                    Borrow: urb.BorrowDate,
-                    Deadline: urb.Deadline,
-                    ReturnDate: urb.ReturnDate,
-                    Penalty: penalty,
-                    TotalExtendedDays: urb.TotalExtendedDays,
-                    IsPenaltyPaid: urb.HasPenaltyPayment);
+                return new BorrowedBookDTO
+                {
+                    Id = urb.Id.Value,
+                    BookId = urb.BookId.Value,
+                    BookTitle = urb.BookTitle,
+                    BookAuthor = urb.BookAuthor,
+                    RoomName = urb.RoomName,
+                    Borrow = urb.BorrowDate,
+                    Deadline = urb.Deadline,
+                    ReturnDate = urb.ReturnDate,
+                    Penalty = penalty,
+                    TotalExtendedDays = urb.TotalExtendedDays,
+                    IsPenaltyPaid = urb.HasPenaltyPayment
+                };
             })
             .OrderBy(b => b.Deadline)
             .ToArray();

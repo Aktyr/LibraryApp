@@ -1,18 +1,19 @@
 ﻿namespace LibApp.Core.DTO.Entities;
 
-public record DiscardedBookDTO(
-    Guid Id,
-    Guid BookId,
-    string BookTitle,
-    Guid RoomId,
-    string RoomName,
-    int Amount,
-    DateTime DiscardedDate,
-    DiscardReason DiscardReason,
-    string? ApprovedBy,
-    decimal? CompensationAmount,
-    bool CompensationIsPaid = false,
-    DateTime? CompensationPaidAt = null,
-    Guid? ReaderId = null,
-    string? ReaderName = null)
-{ public DiscardedBookDTO() : this(default, default, default!, default, default!, default, default, default, default!, default, false, null, default, default) { } }
+public record DiscardedBookDTO
+{
+    public Guid Id { get; init; }
+    public Guid BookId { get; init; }
+    public string BookTitle { get; init; } = default!;
+    public Guid RoomId { get; init; }
+    public string RoomName { get; init; } = default!;
+    public int Amount { get; init; }
+    public DateTime DiscardedDate { get; init; }
+    public DiscardReason DiscardReason { get; init; }
+    public string? ApprovedBy { get; init; }
+    public decimal? CompensationAmount { get; init; }
+    public bool CompensationIsPaid { get; init; } = false;
+    public DateTime? CompensationPaidAt { get; init; }
+    public Guid? ReaderId { get; init; }
+    public string? ReaderName { get; init; }
+}

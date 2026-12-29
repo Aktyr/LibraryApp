@@ -11,28 +11,30 @@ public class BorrowResponseTests
         var message = "Список книг получен";
         var books = new[]
         {
-            new BorrowedBookDTO(
-                Id: Guid.NewGuid(),
-                BookId: Guid.NewGuid(),
-                BookTitle: "Book 1",
-                BookAuthor: "Author 1",
-                RoomName: "Room A",
-                Borrow: DateTime.Now,
-                Deadline: DateTime.Now.AddDays(7),
-                ReturnDate: null,
-                Penalty: null
-                ),
-            new BorrowedBookDTO(
-                Id: Guid.NewGuid(),
-                BookId: Guid.NewGuid(),
-                BookTitle: "Book 2",
-                BookAuthor: "Author 2",
-                RoomName: "Room B",
-                Borrow: DateTime.Now.AddDays(-5),
-                Deadline: DateTime.Now.AddDays(2),
-                ReturnDate: null,
-                Penalty: 50m
-            )
+            new BorrowedBookDTO
+            {
+                Id = Guid.NewGuid(),
+                BookId = Guid.NewGuid(),
+                BookTitle = "Book 1",
+                BookAuthor = "Author 1",
+                RoomName = "Room A",
+                Borrow = DateTime.Now,
+                Deadline = DateTime.Now.AddDays(7),
+                ReturnDate = null,
+                Penalty = null
+            },
+            new BorrowedBookDTO
+            {
+                Id = Guid.NewGuid(),
+                BookId = Guid.NewGuid(),
+                BookTitle = "Book 2",
+                BookAuthor = "Author 2",
+                RoomName = "Room B",
+                Borrow = DateTime.Now.AddDays(-5),
+                Deadline = DateTime.Now.AddDays(2),
+                ReturnDate = null,
+                Penalty = 50m
+            }
         };
 
         // Act

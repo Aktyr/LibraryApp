@@ -73,15 +73,17 @@ public class GetUserActivityReportCommand(IUnitOfWork unitOfWork)
             .ThenByDescending(x => x.TotalBorrowedCount)
             .ThenBy(x => x.LastName, StringComparer.CurrentCulture)
             .ThenBy(x => x.FirstName, StringComparer.CurrentCulture)
-            .Select(x => new UserActivityReportDTO(
-                x.Id.Value,
-                $"{x.LastName} {x.FirstName} {x.MiddleName}".Trim(),
-                x.Email,
-                x.TotalBorrowedCount,
-                x.CurrentBorrowedCount,
-                x.TotalPenalty,
-                x.HasOverdue
-            )).ToArray();
+            .Select(x => new UserActivityReportDTO
+            {
+                UserId = x.Id.Value,
+                FullName = $"{x.LastName} {x.FirstName} {x.MiddleName}".Trim(),
+                Email = x.Email,
+                TotalBorrowedCount = x.TotalBorrowedCount,
+                CurrentBorrowedCount = x.CurrentBorrowedCount,
+                TotalPenalty = x.TotalPenalty,
+                HasOverdue = x.HasOverdue
+            })
+            .ToArray();
 
         return ResponseFactory.Found<User, UserActivityReportDTO, UserActivityReportResponse>(dtos);
     }

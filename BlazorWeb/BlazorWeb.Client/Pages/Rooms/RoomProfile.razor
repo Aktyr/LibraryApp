@@ -574,7 +574,14 @@ else
     {
         if (!isEditor) return;
         if (roomBooks.Any(rb => rb.BookId == book.Id)) return;
-        roomBooks.Add(new RoomBookDTO(Id: Guid.Empty, RoomId: Id, BookId: book.Id, BookCount: 1, BorrowedCount: 0));
+        roomBooks.Add(new RoomBookDTO
+        {
+            Id = Guid.Empty,
+            RoomId = Id,
+            BookId = book.Id,
+            BookCount = 1,
+            BorrowedCount = 0
+        });
         isDirty = true;
     }
 

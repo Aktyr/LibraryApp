@@ -46,33 +46,42 @@ public class GetBookCommand(IUnitOfWork unitOfWork)
         if (row is null) throw new BookNotFoundException();
 
         var roomBooks = row.RoomBooks
-            .Select(rb => new RoomBookDTO(
-                rb.Id.Value,
-                rb.RoomId.Value,
-                rb.BookId.Value,
-                rb.BookCount,
-                rb.BorrowedCount,
-                rb.ReservedCount)
+            .Select(rb => new RoomBookDTO
             {
+                Id = rb.Id.Value,
+                RoomId = rb.RoomId.Value,
+                BookId = rb.BookId.Value,
+                BookCount = rb.BookCount,
+                BorrowedCount = rb.BorrowedCount,
+                ReservedCount = rb.ReservedCount,
                 RoomName = rb.RoomName
             })
             .ToList();
 
         var images = row.Images
-            .Select(i => new BookImageDTO(i.Id.Value, i.BookId.Value, i.Url, i.SortOrder, i.IsMain))
+            .Select(i => new BookImageDTO
+            {
+                Id = i.Id.Value,
+                BookId = i.BookId.Value,
+                Url = i.Url,
+                SortOrder = i.SortOrder,
+                IsMain = i.IsMain
+            })
             .ToList();
 
-        var dto = new BookDTO(
-            row.Id.Value,
-            row.Title,
-            row.Author,
-            row.Year,
-            row.Publisher,
-            row.Genre,
-            roomBooks,
-            row.IsDiscarded,
-            row.Description,
-            images);
+        var dto = new BookDTO
+        {
+            Id = row.Id.Value,
+            Title = row.Title,
+            Author = row.Author,
+            Year = row.Year,
+            Publisher = row.Publisher,
+            Genre = row.Genre,
+            RoomBook = roomBooks,
+            IsDiscarded = row.IsDiscarded,
+            Description = row.Description,
+            Images = images
+        };
 
         return ResponseFactory.Single<Book, BookDTO, BookResponse>(dto);
     }

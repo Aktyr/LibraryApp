@@ -28,11 +28,14 @@ public class BorrowingSettingsService(HttpClient http) : IBorrowingSettingsServi
         return _cached;
     }
 
-    private static BorrowingSettingsDTO Defaults() => new(
-        MaxBooksPerUser: 5,
-        MaxExtendDeadlineDays: 14,
-        MinBorrowDays: 1,
-        MaxBorrowDays: 30,
-        ReserveHoldHours: 48,
-        MaxActiveRequestsPerUser: 5);
+    private static BorrowingSettingsDTO Defaults() => new()
+    {
+        MaxBooksPerUser = 5,
+        MaxExtendDeadlineDays = 14,
+        MinBorrowDays = 1,
+        MaxBorrowDays = 30,
+        ReserveHoldHours = 48,
+        MaxActiveRequestsPerUser = 5,
+        PageSize = PageSize.Medium
+    };
 }

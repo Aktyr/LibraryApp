@@ -6,10 +6,12 @@ public class GetPenaltySettingsCommand(IOptionsSnapshot<PenaltySettings> setting
     public Task<PenaltySettingsResponse> Execute(EmptyRequest request, CancellationToken cancellationToken)
     {
         var s = settings.Value;
-        var dto = new PenaltySettingsDTO(
-            s.DailyRate,
-            s.MaxPenalty,
-            s.GracePeriodDays);
+        var dto = new PenaltySettingsDTO
+        {
+            DailyRate = s.DailyRate,
+            MaxPenalty = s.MaxPenalty,
+            GracePeriodDays = s.GracePeriodDays
+        };
 
         return Task.FromResult(
             new PenaltySettingsResponse("Ok", "Penalty settings retrieved successfully.", dto));

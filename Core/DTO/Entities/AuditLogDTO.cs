@@ -1,17 +1,13 @@
 ﻿namespace LibApp.Core.DTO.Entities;
 
-public record AuditLogDTO(
-    Guid Id,
-    DateTime Timestamp,
-    Guid? UserId,
-    string UserName,
-    AuditActionType ActionType,
-    string EntityType,
-    Guid? EntityId,
-    string? Details)
+public record AuditLogDTO
 {
-    public AuditLogDTO() : this(
-        default, default, default, default!,
-        default, default!, default, default)
-    { }
+    public Guid Id { get; init; }
+    public DateTime Timestamp { get; init; }
+    public Guid? UserId { get; init; }
+    public string UserName { get; init; } = default!;
+    public AuditActionType ActionType { get; init; }
+    public string EntityType { get; init; } = default!;
+    public Guid? EntityId { get; init; }
+    public string? Details { get; init; }
 }

@@ -1,13 +1,13 @@
 ﻿namespace LibApp.Core.DTO.Entities;
 
-public record RoomBookDTO(Guid Id,
-                          Guid RoomId,
-                          Guid BookId,
-                          int BookCount,
-                          int BorrowedCount = 0,
-                          int ReservedCount = 0)
+public record RoomBookDTO
 {
-    public RoomBookDTO() : this(default, default, default, default, default, default) { }
+    public Guid Id { get; init; }
+    public Guid RoomId { get; init; }
+    public Guid BookId { get; init; }
+    public int BookCount { get; init; }
+    public int BorrowedCount { get; init; }
+    public int ReservedCount { get; init; }
 
     /// <summary>
     /// Название комнаты. Заполняется только там, где комната загружена вместе

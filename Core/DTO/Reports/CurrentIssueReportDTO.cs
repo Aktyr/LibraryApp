@@ -7,15 +7,17 @@
 /// <param name="Deadline">Срок возврата в UTC. null означает, что срок не задан.</param>
 /// <param name="DaysOverdue">Дней просрочки; 0, если срок не наступил или не задан.</param>
 /// <param name="Penalty">Начисленный штраф. null: фоновый сервис ещё не начислял, отчёт штраф не вычисляет.</param>
-public record CurrentIssueReportDTO(
-    Guid UserRoomBookId,
-    Guid UserId,
-    string UserFullName,
-    bool IsUserDeleted,
-    string BookTitle,
-    string BookAuthor,
-    string RoomName,
-    DateTime BorrowDate,
-    DateTime? Deadline,
-    int DaysOverdue,
-    decimal? Penalty);
+public record CurrentIssueReportDTO
+{
+    public Guid UserRoomBookId { get; init; }
+    public Guid UserId { get; init; }
+    public string UserFullName { get; init; } = default!;
+    public bool IsUserDeleted { get; init; }
+    public string BookTitle { get; init; } = default!;
+    public string BookAuthor { get; init; } = default!;
+    public string RoomName { get; init; } = default!;
+    public DateTime BorrowDate { get; init; }
+    public DateTime? Deadline { get; init; }
+    public int DaysOverdue { get; init; }
+    public decimal? Penalty { get; init; }
+}

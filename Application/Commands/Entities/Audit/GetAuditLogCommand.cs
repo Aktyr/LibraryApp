@@ -51,15 +51,17 @@ public class GetAuditLogCommand(IUnitOfWork unitOfWork)
                 });
         }, ct);
 
-        var dtos = raw.Select(x => new AuditLogDTO(
-            x.Id.Value,
-            x.Timestamp,
-            x.UserId?.Value,
-            x.UserName,
-            x.ActionType,
-            x.EntityType,
-            x.EntityId,
-            x.Details)).ToArray();
+        var dtos = raw.Select(x => new AuditLogDTO
+        {
+            Id = x.Id.Value,
+            Timestamp = x.Timestamp,
+            UserId = x.UserId?.Value,
+            UserName = x.UserName,
+            ActionType = x.ActionType,
+            EntityType = x.EntityType,
+            EntityId = x.EntityId,
+            Details = x.Details
+        }).ToArray();
 
         return new AuditLogResponse(
             "Ok",

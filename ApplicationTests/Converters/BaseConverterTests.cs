@@ -73,7 +73,16 @@ public class BaseConverterTests
     {
         // Arrange
         var converter = new TestConverter();
-        var dto = new UserDTO(Guid.NewGuid(), "Test", "User", "", "test@test.com", null, null!);
+        var dto = new UserDTO
+        {
+            Id = Guid.NewGuid(),
+            LastName = "Test",
+            FirstName = "User",
+            MiddleName = "",
+            ContactInfo = "test@test.com",
+            NearestReturnTimeSpan = null,
+            RoomBooks = null!
+        };
 
         // Act
         var entity = converter.ToEntity(dto);
@@ -92,7 +101,16 @@ public class BaseConverterTests
         // Arrange
         var converter = new TestConverter();
         var guid = Guid.NewGuid();
-        var dto = new UserDTO(guid, "Test", "User", "", "test@test.com", null, null!);
+        var dto = new UserDTO
+        {
+            Id = guid,
+            LastName = "Test",
+            FirstName = "User",
+            MiddleName = "",
+            ContactInfo = "test@test.com",
+            NearestReturnTimeSpan = null,
+            RoomBooks = null!
+        };
 
         // Act
         var entity = converter.ToEntity(dto);
@@ -160,7 +178,16 @@ public class BaseConverterTests
         var guid = Guid.NewGuid();
 
         // Создаём DTO с ReadOnly свойством через record (все свойства record — init-only)
-        var dto = new UserDTO(guid, "Test", "User", "", "test@test.com", null, []);
+        var dto = new UserDTO
+        {
+            Id = guid,
+            LastName = "Test",
+            FirstName = "User",
+            MiddleName = "",
+            ContactInfo = "test@test.com",
+            NearestReturnTimeSpan = null,
+            RoomBooks = []
+        };
 
         // Act
         var entity = converter.ToEntity(dto);
@@ -192,7 +219,16 @@ public class BaseConverterTests
             ContactInfo = "test@test.com"
         };
 
-        var dto = new UserDTO(Guid.Empty, "", "", "", "", null, null!);
+        var dto = new UserDTO
+        {
+            Id = Guid.Empty,
+            LastName = "",
+            FirstName = "",
+            MiddleName = "",
+            ContactInfo = "",
+            NearestReturnTimeSpan = null,
+            RoomBooks = null!
+        };
 
         var method = typeof(BaseConverter<User, UserDTO>)
             .GetMethod("MapProperties",
@@ -276,7 +312,12 @@ public class BaseConverterTests
     {
         // Arrange
         var converter = new RoomDTOConverter();
-        var dto = new RoomDTO(Guid.NewGuid(), "Test Room", []);
+        var dto = new RoomDTO
+        {
+            Id = Guid.NewGuid(),
+            Name = "Test Room",
+            RoomBook = []
+        };
 
         // Act
         var entity = converter.ToEntity(dto);

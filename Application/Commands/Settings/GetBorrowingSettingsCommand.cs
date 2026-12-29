@@ -6,14 +6,16 @@ public class GetBorrowingSettingsCommand(IOptionsSnapshot<BorrowingSettings> set
     public Task<BorrowingSettingsResponse> Execute(EmptyRequest request, CancellationToken cancellationToken)
     {
         var s = settings.Value;
-        var dto = new BorrowingSettingsDTO(
-            s.MaxBooksPerUser,
-            s.MaxExtendDeadlineDays,
-            s.MinBorrowDays,
-            s.MaxBorrowDays,
-            s.ReserveHoldHours,
-            s.MaxActiveRequestsPerUser,
-            s.PageSize);
+        var dto = new BorrowingSettingsDTO
+        {
+            MaxBooksPerUser = s.MaxBooksPerUser,
+            MaxExtendDeadlineDays = s.MaxExtendDeadlineDays,
+            MinBorrowDays = s.MinBorrowDays,
+            MaxBorrowDays = s.MaxBorrowDays,
+            ReserveHoldHours = s.ReserveHoldHours,
+            MaxActiveRequestsPerUser = s.MaxActiveRequestsPerUser,
+            PageSize = s.PageSize
+        };
 
         return Task.FromResult(
             new BorrowingSettingsResponse("Ok", "Borrowing settings retrieved successfully.", dto));

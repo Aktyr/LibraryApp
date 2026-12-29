@@ -1,8 +1,10 @@
 ﻿namespace LibApp.Core.DTO.Entities;
 
-public record UserRoomBookDTO(Guid Id,
-                              DateTime Borrow,
-                              DateTime? Deadline,
-                              Guid UserId,
-                              Guid RoomBookId)
-{ public UserRoomBookDTO() : this(default, default, default, default, default) { } }
+public record UserRoomBookDTO
+{
+    public Guid Id { get; init; }
+    public DateTime Borrow { get; init; }
+    public DateTime? Deadline { get; init; }
+    public Guid UserId { get; init; }
+    public Guid RoomBookId { get; init; }
+}

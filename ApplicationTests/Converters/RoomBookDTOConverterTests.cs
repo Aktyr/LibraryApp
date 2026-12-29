@@ -10,12 +10,13 @@ public class RoomBookDTOConverterTests
         var converter = new RoomBookDTOConverter();
         var roomId = Guid.NewGuid();
         var bookId = Guid.NewGuid();
-        var dto = new RoomBookDTO(
-            Id: Guid.NewGuid(),
-            RoomId: roomId,
-            BookId: bookId,
-            BookCount: 10
-        );
+        var dto = new RoomBookDTO
+        {
+            Id = Guid.NewGuid(),
+            RoomId = roomId,
+            BookId = bookId,
+            BookCount = 10
+        };
 
         // Act
         var entity = converter.ToEntity(dto);
@@ -37,12 +38,13 @@ public class RoomBookDTOConverterTests
     {
         // Arrange
         var converter = new RoomBookDTOConverter();
-        var dto = new RoomBookDTO(
-            Id: Guid.NewGuid(),
-            RoomId: Guid.Empty,
-            BookId: Guid.NewGuid(),
-            BookCount: 10
-        );
+        var dto = new RoomBookDTO
+        {
+            Id = Guid.NewGuid(),
+            RoomId = Guid.Empty,
+            BookId = Guid.NewGuid(),
+            BookCount = 10
+        };
 
         // Act
         var entity = converter.ToEntity(dto);
@@ -60,12 +62,13 @@ public class RoomBookDTOConverterTests
     {
         // Arrange
         var converter = new RoomBookDTOConverter();
-        var dto = new RoomBookDTO(
-            Id: Guid.NewGuid(),
-            RoomId: Guid.NewGuid(),
-            BookId: Guid.Empty,
-            BookCount: 10
-        );
+        var dto = new RoomBookDTO
+        {
+            Id = Guid.NewGuid(),
+            RoomId = Guid.NewGuid(),
+            BookId = Guid.Empty,
+            BookCount = 10
+        };
 
         // Act
         var entity = converter.ToEntity(dto);

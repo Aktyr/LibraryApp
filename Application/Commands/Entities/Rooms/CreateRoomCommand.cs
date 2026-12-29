@@ -13,8 +13,12 @@ public class CreateRoomCommand(
         var roomRepo = UnitOfWork.GetRepository<Room>();
 
         // Создание
-        RoomDTO roomDto = new(Guid.NewGuid(),
-                              request.Name, []);
+        RoomDTO roomDto = new()
+        {
+            Id = Guid.NewGuid(),
+            Name = request.Name,
+            RoomBook = []
+        };
         var room = roomConverter.ToEntity(roomDto);
 
         // Валидация

@@ -44,13 +44,14 @@ public class GetPopularBooksReportCommand(IUnitOfWork unitOfWork)
         }, ct);
 
         // Конвертируем в DTO в памяти
-        var dtos = rawData.Select(x => new BookPopularityReportDTO(
-            x.BookId.Value,
-            x.Title,
-            x.Author,
-            x.TotalBorrowedCount,
-            x.CurrentBorrowedCount
-        )).ToArray();
+        var dtos = rawData.Select(x => new BookPopularityReportDTO
+        {
+            BookId = x.BookId.Value,
+            Title = x.Title,
+            Author = x.Author,
+            TotalBorrowedCount = x.TotalBorrowedCount,
+            CurrentBorrowedCount = x.CurrentBorrowedCount
+        }).ToArray();
 
         return ResponseFactory.Found<Book, BookPopularityReportDTO, BookPopularityReportResponse>(dtos);
     }

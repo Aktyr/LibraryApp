@@ -10,7 +10,14 @@ public class BookDTOConverter : BaseConverter<Book, BookDTO>
         dto = dto with
         {
             RoomBook = entity.RoomBook?.Select(rb => _roomBookConverter.ToDto(rb)).ToList() ?? [],
-            Images = entity.Images?.Select(i => new BookImageDTO(i.Id.Value, i.BookId.Value, i.Url, i.SortOrder, i.IsMain)).ToList() ?? []
+            Images = entity.Images?.Select(i => new BookImageDTO
+            {
+                Id = i.Id.Value,
+                BookId = i.BookId.Value,
+                Url = i.Url,
+                SortOrder = i.SortOrder,
+                IsMain = i.IsMain
+            }).ToList() ?? []
         };
         return dto;
     }

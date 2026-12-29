@@ -27,8 +27,10 @@ public class PenaltySettingsService(HttpClient http) : IPenaltySettingsService
         return _cached;
     }
 
-    private static PenaltySettingsDTO Defaults() => new(
-        DailyRate: 10m,
-        MaxPenalty: 500m,
-        GracePeriodDays: 0);
+    private static PenaltySettingsDTO Defaults() => new()
+    {
+        DailyRate = 10m,
+        MaxPenalty = 500m,
+        GracePeriodDays = 0
+    };
 }
