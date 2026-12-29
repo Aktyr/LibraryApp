@@ -63,5 +63,9 @@ public class BorrowRequestConfiguration : IEntityTypeConfiguration<BorrowRequest
         // Частичный — только Approved, иначе полнота индекса раздувается историями.
         builder.HasIndex(br => br.ExpiresAt)
                .HasFilter("\"Status\" = 'Approved'");
+
+        // Индекс для сортировки заявок «новые сверху» и фильтрации по периоду
+        // в чип-фильтре DataGrid (CreatedAt между from и to).
+        builder.HasIndex(br => br.CreatedAt);
     }
 }

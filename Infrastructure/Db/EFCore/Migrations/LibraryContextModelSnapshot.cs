@@ -183,6 +183,8 @@ namespace LibApp.Infrastructure.Db.EFCore.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedAt");
+
                     b.HasIndex("ExpiresAt")
                         .HasFilter("\"Status\" = 'Approved'");
 
