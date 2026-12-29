@@ -1,10 +1,13 @@
+using LibApp.Core.DTO.Entities;
+
 namespace LibApp.Application.Validation.Services;
 
 public class RoomBookSynchronizationValidator : IRoomBookSynchronizationValidator, IValidator
 {
     public Task<ValidationResponse> ValidateAsync(
         Room room,
-        ICollection<RoomBookDTO> dtoList,
+        ICollection<CreateRoomBookDTO> createDtos,
+        ICollection<UpdateRoomBookDTO> updateDtos,
         ICollection<RoomBook> existingRoomBooks,
         CancellationToken cancellationToken = default)
     {
@@ -14,31 +17,32 @@ public class RoomBookSynchronizationValidator : IRoomBookSynchronizationValidato
         if (room == null)
             errors.Add("Комната не может быть null");
 
-        dtoList ??= Array.Empty<RoomBookDTO>();
+        createDtos ??= Array.Empty<CreateRoomBookDTO>();
+        updateDtos ??= Array.Empty<UpdateRoomBookDTO>();
 
         // Проверка отрицательного количества
-        foreach (var dto in dtoList)
+        foreach (var dto in createDtos)
             if (dto.BookCount < 0)
                 errors.Add($"Количество книг не может быть отрицательным (BookId: {dto.BookId})");
+        foreach (var dto in updateDtos)
+            if (dto.BookCount < 0)
+                errors.Add($"Количество книг не может быть отрицательным (Id: {dto.Id})");
 
-        // Проверка дубликатов BookId в запросе
-        var duplicateBookIds = dtoList
+        // Проверка дубликатов BookId среди новых записей
+        var duplicateBookIds = createDtos
             .GroupBy(d => d.BookId)
             .Where(g => g.Count() > 1)
             .Select(g => g.Key)
             .ToList();
         foreach (var dup in duplicateBookIds)
-            errors.Add($"Книга с Id {dup} указана несколько раз в списке");
+            errors.Add($"Книга с Id {dup} указана несколько раз в списке новых записей");
 
-        // Для существующих записей проверяем, что BookId не меняется
+        // Для существующих записей проверяем BookCount (книга не меняется, только количество)
         var existingDict = existingRoomBooks.ToDictionary(rb => rb.Id.Value);
-        foreach (var dto in dtoList.Where(d => d.Id != Guid.Empty))
+        foreach (var dto in updateDtos)
         {
             if (existingDict.TryGetValue(dto.Id, out var existing))
             {
-                if (existing.Book.Id.Value != dto.BookId)
-                    errors.Add($"Нельзя изменить книгу для существующей записи RoomBook (Id: {dto.Id})");
-
                 var minBookCount = existing.BorrowedCount + existing.ReservedCount;
                 if (dto.BookCount < minBookCount)
                     policyErrors.Add(RoomBookErrors.BookCountLessThanBorrowedAndReserved(
@@ -46,12 +50,9 @@ public class RoomBookSynchronizationValidator : IRoomBookSynchronizationValidato
             }
         }
 
-        // Для новых записей (Id == Guid.Empty) запрещаем добавлять книгу, которая уже есть в комнате
+        // Для новых записей запрещаем добавлять книгу, которая уже есть в комнате
         var existingBookIds = existingRoomBooks.Select(rb => rb.Book.Id.Value).ToHashSet();
-        var newBookIds = dtoList
-            .Where(d => d.Id == Guid.Empty)
-            .Select(d => d.BookId)
-            .ToHashSet();
+        var newBookIds = createDtos.Select(d => d.BookId).ToHashSet();
 
         foreach (var bookId in newBookIds)
         {

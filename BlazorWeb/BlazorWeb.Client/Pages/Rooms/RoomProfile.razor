@@ -666,7 +666,17 @@ else
         isSaving = true;
         try
         {
-            await RoomClient.UpdateRoomAsync(new UpdateRoomRequest { Id = new Id(Id), Name = room.Name, RoomBookDTO = roomBooks.ToList() });
+            var createDtos = roomBooks.Where(rb => rb.Id == Guid.Empty)
+                .Select(rb => new CreateRoomBookDTO(rb.BookId, rb.BookCount)).ToList();
+            var updateDtos = roomBooks.Where(rb => rb.Id != Guid.Empty)
+                .Select(rb => new UpdateRoomBookDTO(rb.Id, rb.BookCount)).ToList();
+            await RoomClient.UpdateRoomAsync(new UpdateRoomRequest
+            {
+                Id = new Id(Id),
+                Name = room.Name,
+                CreateRoomBookDTO = createDtos,
+                UpdateRoomBookDTO = updateDtos
+            });
             Toast.ShowSuccess(L["RoomProfile.Saved"]);
             isDirty = false;
             await LoadAsync();
@@ -807,7 +817,17 @@ else
         renameDialogError = null;
         try
         {
-            await RoomClient.UpdateRoomAsync(new UpdateRoomRequest { Id = new Id(Id), Name = newRoomName, RoomBookDTO = roomBooks.ToList() });
+            var createDtos = roomBooks.Where(rb => rb.Id == Guid.Empty)
+                .Select(rb => new CreateRoomBookDTO(rb.BookId, rb.BookCount)).ToList();
+            var updateDtos = roomBooks.Where(rb => rb.Id != Guid.Empty)
+                .Select(rb => new UpdateRoomBookDTO(rb.Id, rb.BookCount)).ToList();
+            await RoomClient.UpdateRoomAsync(new UpdateRoomRequest
+            {
+                Id = new Id(Id),
+                Name = newRoomName,
+                CreateRoomBookDTO = createDtos,
+                UpdateRoomBookDTO = updateDtos
+            });
             room = room with { Name = newRoomName };
             Toast.ShowSuccess(L["RoomProfile.Renamed"]);
             CloseRenameDialog();

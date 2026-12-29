@@ -1,4 +1,5 @@
 using LibApp.Application.Validation.Services;
+using LibApp.Core.DTO.Entities;
 
 namespace LibApp.Application.Services;
 
@@ -20,13 +21,15 @@ public class RoomBookSynchronizer : IRoomBookSynchronizer, IService
 
     public async Task SynchronizeAsync(
         Room room,
-        ICollection<RoomBookDTO> dtoList,
+        ICollection<CreateRoomBookDTO> createDtos,
+        ICollection<UpdateRoomBookDTO> updateDtos,
         CancellationToken cancellationToken = default)
     {
         if (room == null)
             throw new ArgumentNullException(nameof(room));
 
-        dtoList ??= Array.Empty<RoomBookDTO>();
+        createDtos ??= Array.Empty<CreateRoomBookDTO>();
+        updateDtos ??= Array.Empty<UpdateRoomBookDTO>();
 
         var roomBookRepo = _unitOfWork.GetRepository<RoomBook>();
 
@@ -43,7 +46,8 @@ public class RoomBookSynchronizer : IRoomBookSynchronizer, IService
         var existingRoomBooks = room.RoomBooks.ToList();
 
         // Выполняем валидацию
-        var validationResult = await _validator.ValidateAsync(room, dtoList, existingRoomBooks, cancellationToken);
+        var validationResult = await _validator.ValidateAsync(
+            room, createDtos, updateDtos, existingRoomBooks, cancellationToken);
         if (!validationResult.IsValid)
             throw new LibValidationException { ExceptionDetails = validationResult.Errors };
 
@@ -51,10 +55,10 @@ public class RoomBookSynchronizer : IRoomBookSynchronizer, IService
         var bookRepo = _unitOfWork.GetRepository<Book>();
         var existingDict = existingRoomBooks.ToDictionary(rb => rb.Id.Value);
 
-        // Id записей, которые должны остаться
-        var requestedIds = dtoList.Where(d => d.Id != Guid.Empty).Select(d => d.Id).ToHashSet();
+        // Id записей, которые должны остаться (из UpdateRoomBookDTO)
+        var requestedIds = updateDtos.Select(dto => dto.Id).ToHashSet();
 
-        // Удаление записей, отсутствующих в запросе
+        // Удаление записей, отсутствующих в запросе на обновление
         var toRemove = existingRoomBooks.Where(rb => !requestedIds.Contains(rb.Id.Value)).ToList();
         foreach (var rb in toRemove)
         {
@@ -63,57 +67,61 @@ public class RoomBookSynchronizer : IRoomBookSynchronizer, IService
             _logger.LogDebug($"Удалена запись RoomBook с Id {rb.Id.Value} из комнаты {room.Id.Value}");
         }
 
-        // Загрузка книг, упомянутых в DTO
-        var allBookIds = dtoList.Select(d => new Id(d.BookId)).Distinct().ToList();
-        var books = await bookRepo.GetAsync(b => allBookIds.Contains(b.Id), cancellationToken);
+        // Загрузка книг для новых записей (CreateRoomBookDTO)
+        var createBookIds = createDtos.Select(d => new Id(d.BookId)).Distinct().ToList();
+        var books = await bookRepo.GetAsync(b => createBookIds.Contains(b.Id), cancellationToken);
         var bookDict = books.ToDictionary(b => b.Id.Value);
 
-        // Проверка, что все книги найдены
-        var missing = allBookIds.Select(id => id.Value).Except(bookDict.Keys).ToList();
+        // Проверка, что все книги для новых записей найдены
+        var missing = createBookIds.Select(id => id.Value).Except(bookDict.Keys).ToList();
         if (missing.Any())
             throw new LibValidationException
             {
                 ExceptionDetails = missing.Select(id => $"Книга с Id {id} не найдена").ToList()
             };
 
-        // Обработка каждого DTO
-        foreach (var dto in dtoList)
+        // Обновление существующих записей
+        foreach (var dto in updateDtos)
+        {
+            if (!existingDict.TryGetValue(dto.Id, out var existing))
+                continue;
+
+            var book = existing.Book;
+
+            // Уменьшать BookCount можно только до суммы Borrowed + Reserved:
+            // иначе инвариант Borrowed + Reserved <= BookCount нарушится и БД отклонит
+            // UPDATE с 500-й ошибкой. Проверяем здесь, чтобы вернуть понятное 400.
+            var minBookCount = existing.BorrowedCount + existing.ReservedCount;
+            if (dto.BookCount < minBookCount)
+                throw new LibValidationException
+                {
+                    ExceptionDetails =
+                    [
+                        PolicyErrorFormatter.Format(RoomBookErrors.BookCountLessThanBorrowedAndReserved(
+                            dto.BookCount, existing.BorrowedCount, existing.ReservedCount, dto.Id))
+                    ]
+                };
+
+            existing.BookCount = dto.BookCount;
+            existing.Book = book;
+            _logger.LogDebug($"Обновлена RoomBook {existing.Id.Value} с количеством {dto.BookCount}");
+        }
+
+        // Создание новых записей
+        foreach (var dto in createDtos)
         {
             var book = bookDict[dto.BookId];
 
-            if (dto.Id != Guid.Empty && existingDict.TryGetValue(dto.Id, out var existing))
+            var newRoomBook = new RoomBook
             {
-                // Уменьшать BookCount можно только до суммы Borrowed + Reserved:
-                // иначе инвариант Borrowed + Reserved <= BookCount нарушится и БД отклонит
-                // UPDATE с 500-й ошибкой. Проверяем здесь, чтобы вернуть понятное 400.
-                var minBookCount = existing.BorrowedCount + existing.ReservedCount;
-                if (dto.BookCount < minBookCount)
-                    throw new LibValidationException
-                    {
-                        ExceptionDetails =
-                        [
-                            PolicyErrorFormatter.Format(RoomBookErrors.BookCountLessThanBorrowedAndReserved(
-                                dto.BookCount, existing.BorrowedCount, existing.ReservedCount, dto.Id))
-                        ]
-                    };
-
-                existing.BookCount = dto.BookCount;
-                existing.Book = book;
-                _logger.LogDebug($"Обновлена RoomBook {existing.Id.Value} с количеством {dto.BookCount}");
-            }
-            else
-            {
-                var newRoomBook = new RoomBook
-                {
-                    Id = new Id(Guid.NewGuid()),
-                    Book = book,
-                    Room = room,
-                    BookCount = dto.BookCount,
-                    BorrowedCount = 0
-                };
-                room.RoomBooks.Add(newRoomBook);
-                _logger.LogDebug($"Создана новая RoomBook {newRoomBook.Id.Value} для книги {book.Id.Value}");
-            }
+                Id = new Id(Guid.NewGuid()),
+                Book = book,
+                Room = room,
+                BookCount = dto.BookCount,
+                BorrowedCount = 0
+            };
+            room.RoomBooks.Add(newRoomBook);
+            _logger.LogDebug($"Создана новая RoomBook {newRoomBook.Id.Value} для книги {book.Id.Value}");
         }
     }
 }

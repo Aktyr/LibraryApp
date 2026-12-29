@@ -1,5 +1,7 @@
 namespace LibApp.ApplicationTests.Validation;
 
+using LibApp.Core.DTO.Entities;
+
 [TestFixture]
 public class RoomBookSynchronizationValidatorTests
 {
@@ -10,11 +12,10 @@ public class RoomBookSynchronizationValidatorTests
     {
         // Arrange
         var validator = CreateValidator();
-        var dtoList = new List<RoomBookDTO>();
         var existing = new List<RoomBook>();
 
         // Act
-        var result = await validator.ValidateAsync(null!, dtoList, existing);
+        var result = await validator.ValidateAsync(null!, [], [], existing);
 
         // Assert
         Assert.Multiple(() =>
@@ -25,87 +26,73 @@ public class RoomBookSynchronizationValidatorTests
     }
 
     [Test]
-    public async Task ValidateAsync_WhenDtoListHasNegativeBookCount_ReturnsError()
+    public async Task ValidateAsync_WhenCreateDtoHasNegativeBookCount_ReturnsError()
     {
         // Arrange
         var validator = CreateValidator();
         var room = new Room { Id = new Id(Guid.NewGuid()), Name = "Test" };
-        var dtoList = new List<RoomBookDTO>
+        var createDtos = new List<CreateRoomBookDTO>
         {
-            new(Guid.NewGuid(), room.Id.Value, Guid.NewGuid(), -5)
+            new(Guid.NewGuid(), -5)
         };
         var existing = new List<RoomBook>();
 
         // Act
-        var result = await validator.ValidateAsync(room, dtoList, existing);
+        var result = await validator.ValidateAsync(room, createDtos, [], existing);
 
         // Assert
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item("Количество книг не может быть отрицательным (BookId: " + dtoList[0].BookId + ")"));
+            Assert.That(result.Errors, Contains.Item("Количество книг не может быть отрицательным (BookId: " + createDtos[0].BookId + ")"));
         });
     }
 
     [Test]
-    public async Task ValidateAsync_WhenDuplicateBookIdsInDto_ReturnsError()
+    public async Task ValidateAsync_WhenUpdateDtoHasNegativeBookCount_ReturnsError()
+    {
+        // Arrange
+        var validator = CreateValidator();
+        var room = new Room { Id = new Id(Guid.NewGuid()), Name = "Test" };
+        var updateDtos = new List<UpdateRoomBookDTO>
+        {
+            new(Guid.NewGuid(), -5)
+        };
+        var existing = new List<RoomBook>();
+
+        // Act
+        var result = await validator.ValidateAsync(room, [], updateDtos, existing);
+
+        // Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.IsValid, Is.False);
+            Assert.That(result.Errors, Contains.Item("Количество книг не может быть отрицательным (Id: " + updateDtos[0].Id + ")"));
+        });
+    }
+
+    [Test]
+    public async Task ValidateAsync_WhenDuplicateBookIdsInCreateDtos_ReturnsError()
     {
         // Arrange
         var validator = CreateValidator();
         var room = new Room { Id = new Id(Guid.NewGuid()), Name = "Test" };
         var bookId = Guid.NewGuid();
-        var dtoList = new List<RoomBookDTO>
+        var createDtos = new List<CreateRoomBookDTO>
         {
-            new(Guid.NewGuid(), room.Id.Value, bookId, 5),
-            new(Guid.NewGuid(), room.Id.Value, bookId, 3)
+            new(bookId, 5),
+            new(bookId, 3)
         };
         var existing = new List<RoomBook>();
 
         // Act
-        var result = await validator.ValidateAsync(room, dtoList, existing);
+        var result = await validator.ValidateAsync(room, createDtos, [], existing);
 
         // Assert
         Assert.Multiple(() =>
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item($"Книга с Id {bookId} указана несколько раз в списке"));
-        });
-    }
-
-    [Test]
-    public async Task ValidateAsync_WhenUpdatingExistingRoomBookWithDifferentBookId_ReturnsError()
-    {
-        // Arrange
-        var validator = CreateValidator();
-        var roomId = new Id(Guid.NewGuid());
-        var bookId1 = Guid.NewGuid();
-        var bookId2 = Guid.NewGuid();
-        var existingRoomBookId = Guid.NewGuid();
-
-        var existing = new List<RoomBook>
-        {
-            new() {
-                Id = new Id(existingRoomBookId),
-                Book = new Book { Id = new Id(bookId1) },
-                Room = new Room { Id = roomId },
-                BookCount = 10,
-                BorrowedCount = 0
-            }
-        };
-
-        var dtoList = new List<RoomBookDTO>
-        {
-            new(existingRoomBookId, roomId.Value, bookId2, 10)
-        };
-
-        // Act
-        var result = await validator.ValidateAsync(new Room { Id = roomId, Name = "Test" }, dtoList, existing);
-
-        // Assert
-        Assert.Multiple(() =>
-        {
-            Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors, Contains.Item($"Нельзя изменить книгу для существующей записи RoomBook (Id: {existingRoomBookId})"));
+            Assert.That(result.Errors, Contains.Item($"Книга с Id {bookId} указана несколько раз в списке новых записей"));
         });
     }
 
@@ -120,7 +107,8 @@ public class RoomBookSynchronizationValidatorTests
 
         var existing = new List<RoomBook>
         {
-            new() {
+            new()
+            {
                 Id = new Id(existingRoomBookId),
                 Book = new Book { Id = new Id(bookId) },
                 Room = new Room { Id = roomId },
@@ -129,13 +117,13 @@ public class RoomBookSynchronizationValidatorTests
             }
         };
 
-        var dtoList = new List<RoomBookDTO>
+        var updateDtos = new List<UpdateRoomBookDTO>
         {
-            new(existingRoomBookId, roomId.Value, bookId, 5)
+            new(existingRoomBookId, 5)
         };
 
         // Act
-        var result = await validator.ValidateAsync(new Room { Id = roomId, Name = "Test" }, dtoList, existing);
+        var result = await validator.ValidateAsync(new Room { Id = roomId, Name = "Test" }, [], updateDtos, existing);
 
         // Assert
         Assert.Multiple(() =>
@@ -156,7 +144,8 @@ public class RoomBookSynchronizationValidatorTests
 
         var existing = new List<RoomBook>
         {
-            new() {
+            new()
+            {
                 Id = new Id(Guid.NewGuid()),
                 Book = new Book { Id = new Id(bookId) },
                 Room = new Room { Id = roomId },
@@ -165,13 +154,13 @@ public class RoomBookSynchronizationValidatorTests
             }
         };
 
-        var dtoList = new List<RoomBookDTO>
+        var createDtos = new List<CreateRoomBookDTO>
         {
-            new(Guid.Empty, roomId.Value, bookId, 3)
+            new(bookId, 3)
         };
 
         // Act
-        var result = await validator.ValidateAsync(new Room { Id = roomId, Name = "Test" }, dtoList, existing);
+        var result = await validator.ValidateAsync(new Room { Id = roomId, Name = "Test" }, createDtos, [], existing);
 
         // Assert
         Assert.Multiple(() =>
@@ -192,7 +181,8 @@ public class RoomBookSynchronizationValidatorTests
 
         var existing = new List<RoomBook>
         {
-            new() {
+            new()
+            {
                 Id = new Id(Guid.NewGuid()),
                 Book = new Book { Id = new Id(bookId1) },
                 Room = new Room { Id = roomId },
@@ -201,14 +191,17 @@ public class RoomBookSynchronizationValidatorTests
             }
         };
 
-        var dtoList = new List<RoomBookDTO>
+        var createDtos = new List<CreateRoomBookDTO>
         {
-            new(existing[0].Id.Value, roomId.Value, bookId1, 12),
-            new(Guid.Empty, roomId.Value, bookId2, 5)
+            new(bookId2, 5)
+        };
+        var updateDtos = new List<UpdateRoomBookDTO>
+        {
+            new(existing[0].Id.Value, 12)
         };
 
         // Act
-        var result = await validator.ValidateAsync(new Room { Id = roomId, Name = "Test" }, dtoList, existing);
+        var result = await validator.ValidateAsync(new Room { Id = roomId, Name = "Test" }, createDtos, updateDtos, existing);
 
         // Assert
         Assert.Multiple(() =>

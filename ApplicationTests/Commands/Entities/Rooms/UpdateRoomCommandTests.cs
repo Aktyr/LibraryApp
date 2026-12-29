@@ -1,5 +1,7 @@
 ﻿namespace LibApp.ApplicationTests.Commands.Entities.Rooms;
 
+using LibApp.Core.DTO.Entities;
+
 [TestFixture]
 public class UpdateRoomCommandTests
 {
@@ -25,7 +27,8 @@ public class UpdateRoomCommandTests
         {
             Id = roomToUpdate.Id,
             Name = "Updated Room Name",
-            RoomBookDTO = []
+            CreateRoomBookDTO = [],
+            UpdateRoomBookDTO = []
         };
 
         // Act
@@ -50,21 +53,35 @@ public class UpdateRoomCommandTests
     // Простейшая фейковая реализация IRoomBookSynchronizer для тестов
     private class FakeRoomBookSynchronizer : IRoomBookSynchronizer
     {
-        public Task SynchronizeAsync(Room room, ICollection<RoomBookDTO> dtoList, CancellationToken cancellationToken = default)
+        public Task SynchronizeAsync(Room room, ICollection<CreateRoomBookDTO> createDtos, ICollection<UpdateRoomBookDTO> updateDtos, CancellationToken cancellationToken = default)
         {
-            if (dtoList == null)
+            if (createDtos == null && updateDtos == null)
             {
                 room.RoomBooks = [];
                 return Task.CompletedTask;
             }
 
-            var list = dtoList.Select(dto => new RoomBook
+            var list = new List<RoomBook>();
+            foreach (var dto in createDtos ?? [])
             {
-                Id = new Id(dto.Id),
-                BookCount = dto.BookCount,
-                Book = new Book { Id = new Id(dto.BookId) },
-                Room = new Room { Id = new Id(dto.RoomId) }
-            }).ToList();
+                list.Add(new RoomBook
+                {
+                    Id = new Id(Guid.NewGuid()),
+                    BookCount = dto.BookCount,
+                    Book = new Book { Id = new Id(dto.BookId) },
+                    Room = new Room { Id = room.Id }
+                });
+            }
+            foreach (var dto in updateDtos ?? [])
+            {
+                list.Add(new RoomBook
+                {
+                    Id = new Id(dto.Id),
+                    BookCount = dto.BookCount,
+                    Book = new Book { Id = new Id(Guid.NewGuid()) },
+                    Room = new Room { Id = room.Id }
+                });
+            }
 
             room.RoomBooks = list;
             return Task.CompletedTask;
@@ -82,7 +99,8 @@ public class UpdateRoomCommandTests
         {
             Id = new Id(Guid.NewGuid()),
             Name = "Room Name",
-            RoomBookDTO = []
+            CreateRoomBookDTO = [],
+            UpdateRoomBookDTO = []
         };
 
         // Act & Assert
@@ -102,7 +120,8 @@ public class UpdateRoomCommandTests
         {
             Id = new Id(Guid.NewGuid()),
             Name = "Room Name",
-            RoomBookDTO = []
+            CreateRoomBookDTO = [],
+            UpdateRoomBookDTO = []
         };
 
         // Act & Assert
@@ -128,7 +147,8 @@ public class UpdateRoomCommandTests
         {
             Id = room.Id,
             Name = "Original Name", // То же имя
-            RoomBookDTO = []
+            CreateRoomBookDTO = [],
+            UpdateRoomBookDTO = []
         };
 
         // Act
@@ -164,7 +184,8 @@ public class UpdateRoomCommandTests
         {
             Id = room.Id,
             Name = "", // Пустое имя - невалидно
-            RoomBookDTO = []
+            CreateRoomBookDTO = [],
+            UpdateRoomBookDTO = []
         };
 
         // Act & Assert
@@ -195,11 +216,12 @@ public class UpdateRoomCommandTests
         {
             Id = roomId,
             Name = "Updated Room",
-            RoomBookDTO =
+            CreateRoomBookDTO =
                 [
-                new(Guid.NewGuid(), roomId.Value, bookId1.Value, 5),
-                new(Guid.NewGuid(), roomId.Value, bookId2.Value, 3)
-                ]
+                    new(bookId1.Value, 5),
+                    new(bookId2.Value, 3)
+                ],
+            UpdateRoomBookDTO = []
         };
 
         // Act
@@ -253,7 +275,8 @@ public class UpdateRoomCommandTests
         {
             Id = room.Id,
             Name = "Updated Room",
-            RoomBookDTO = null // null коллекция
+            CreateRoomBookDTO = null, // null коллекция
+            UpdateRoomBookDTO = null
         };
 
         // Act
@@ -309,9 +332,10 @@ public class UpdateRoomCommandTests
         {
             Id = roomId,
             Name = "Updated Room",
-            RoomBookDTO =
+            CreateRoomBookDTO = [],
+            UpdateRoomBookDTO =
             [
-                new RoomBookDTO(Guid.NewGuid(), roomId.Value, newBookId.Value, 7)
+                new(room.RoomBooks.First().Id.Value, 7)
             ]
         };
 
@@ -353,7 +377,8 @@ public class UpdateRoomCommandTests
         {
             Id = room.Id,
             Name = "R", // Минимально допустимое имя
-            RoomBookDTO = []
+            CreateRoomBookDTO = [],
+            UpdateRoomBookDTO = []
         };
 
         // Act
@@ -381,7 +406,7 @@ public class UpdateRoomCommandTests
         await roomRepo.AddRangeAsync([room1, room2], CancellationToken.None);
 
         var command = new UpdateRoomCommand(unitOfWork, new RoomValidatorAsync(), new FakeRoomBookSynchronizer(), Mock.Of<IAuditService>(), NullLogger<UpdateRoomCommand>.Instance);
-        var request = new UpdateRoomRequest { Id = room2.Id, Name = "Existing", RoomBookDTO = [] };
+        var request = new UpdateRoomRequest { Id = room2.Id, Name = "Existing", CreateRoomBookDTO = [], UpdateRoomBookDTO = [] };
 
         // Act & Assert
         await Assert.ThrowsAsync<RoomExistsException>(() => command.Execute(request, CancellationToken.None));
@@ -397,11 +422,11 @@ public class UpdateRoomCommandTests
         await roomRepo.AddRangeAsync([room], CancellationToken.None);
 
         var syncMock = new Mock<IRoomBookSynchronizer>();
-        syncMock.Setup(s => s.SynchronizeAsync(It.IsAny<Room>(), It.IsAny<ICollection<RoomBookDTO>>(), It.IsAny<CancellationToken>()))
+        syncMock.Setup(s => s.SynchronizeAsync(It.IsAny<Room>(), It.IsAny<ICollection<CreateRoomBookDTO>>(), It.IsAny<ICollection<UpdateRoomBookDTO>>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new InvalidOperationException("Sync error"));
 
         var command = new UpdateRoomCommand(unitOfWork, new RoomValidatorAsync(), syncMock.Object, Mock.Of<IAuditService>(), NullLogger<UpdateRoomCommand>.Instance);
-        var request = new UpdateRoomRequest { Id = room.Id, Name = "NewName", RoomBookDTO = [] };
+        var request = new UpdateRoomRequest { Id = room.Id, Name = "NewName", CreateRoomBookDTO = [], UpdateRoomBookDTO = [] };
 
         // Act & Assert
         await Assert.ThrowsAsync<InvalidOperationException>(() => command.Execute(request, CancellationToken.None));
@@ -426,7 +451,7 @@ public class UpdateRoomCommandTests
             new FakeRoomBookSynchronizer(),
             auditMock.Object,
             NullLogger<UpdateRoomCommand>.Instance);
-        var request = new UpdateRoomRequest { Id = room.Id, Name = "NewName", RoomBookDTO = [] };
+        var request = new UpdateRoomRequest { Id = room.Id, Name = "NewName", CreateRoomBookDTO = [], UpdateRoomBookDTO = [] };
 
         // Act & Assert
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(
@@ -450,23 +475,26 @@ public class UpdateRoomCommandTests
         var addedBook = new Book { Id = new Id(Guid.NewGuid()), Title = "Domain-Driven Design" };
 
         var room = new Room { Id = roomId, Name = "Читальный зал", RoomBooks = [] };
+        var keptRoomBookId = new Id(Guid.NewGuid());
         var keptRoomBook = new RoomBook
         {
-            Id = new Id(Guid.NewGuid()),
+            Id = keptRoomBookId,
             BookCount = 5,
             Book = keptBook,
             Room = room
         };
+        var untouchedRoomBookId = new Id(Guid.NewGuid());
         var untouchedRoomBook = new RoomBook
         {
-            Id = new Id(Guid.NewGuid()),
+            Id = untouchedRoomBookId,
             BookCount = 3,
             Book = untouchedBook,
             Room = room
         };
+        var removedRoomBookId = new Id(Guid.NewGuid());
         var removedRoomBook = new RoomBook
         {
-            Id = new Id(Guid.NewGuid()),
+            Id = removedRoomBookId,
             BookCount = 2,
             Book = removedBook,
             Room = room
@@ -489,11 +517,14 @@ public class UpdateRoomCommandTests
         {
             Id = roomId,
             Name = room.Name,
-            RoomBookDTO =
+            CreateRoomBookDTO =
             [
-                new RoomBookDTO(keptRoomBook.Id.Value, roomId.Value, keptBook.Id.Value, 7),
-                new RoomBookDTO(untouchedRoomBook.Id.Value, roomId.Value, untouchedBook.Id.Value, 3),
-                new RoomBookDTO(Guid.Empty, roomId.Value, addedBook.Id.Value, 3)
+                new(addedBook.Id.Value, 3)
+            ],
+            UpdateRoomBookDTO =
+            [
+                new(keptRoomBookId.Value, 7),
+                new(untouchedRoomBookId.Value, 3)
             ]
         };
 

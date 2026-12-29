@@ -1,5 +1,7 @@
 ﻿namespace LibApp.ApplicationTests.Services;
 
+using LibApp.Core.DTO.Entities;
+
 [TestFixture]
 public class RoomBookSynchronizerTests
 {
@@ -8,8 +10,8 @@ public class RoomBookSynchronizerTests
         IRoomBookSynchronizationValidator validator = null!)
     {
         validator ??= Mock.Of<IRoomBookSynchronizationValidator>(v =>
-            v.ValidateAsync(It.IsAny<Room>(), It.IsAny<ICollection<RoomBookDTO>>(),
-                It.IsAny<ICollection<RoomBook>>(), It.IsAny<CancellationToken>())
+            v.ValidateAsync(It.IsAny<Room>(), It.IsAny<ICollection<CreateRoomBookDTO>>(),
+                It.IsAny<ICollection<UpdateRoomBookDTO>>(), It.IsAny<ICollection<RoomBook>>(), It.IsAny<CancellationToken>())
                 == Task.FromResult(new ValidationResponse(true, new List<string>())));
 
         return new RoomBookSynchronizer(
@@ -47,10 +49,9 @@ public class RoomBookSynchronizerTests
         await roomRepo.AddRangeAsync([room], CancellationToken.None);
 
         var synchronizer = CreateSynchronizer(unitOfWork);
-        var dtoList = new List<RoomBookDTO>(); // пустой список – удалить всё
 
-        // Act
-        await synchronizer.SynchronizeAsync(room, dtoList, CancellationToken.None);
+        // Act — пустые create/update списки — удалить всё
+        await synchronizer.SynchronizeAsync(room, [], [], CancellationToken.None);
 
         // Assert
         await Assert.MultipleAsync(async () =>
@@ -88,14 +89,14 @@ public class RoomBookSynchronizerTests
 
         var synchronizer = CreateSynchronizer(unitOfWork);
 
-        var dtoList = new List<RoomBookDTO>
-        {
-            new(Guid.NewGuid(), roomId.Value, existingBook.Id.Value, 5), // обновляем количество
-            new(Guid.NewGuid(), roomId.Value, newBook.Id.Value, 3)       // новая запись
-        };
+        // existingBook — обновление (UpdateRoomBookDTO), newBook — создание (CreateRoomBookDTO)
+        var existingRoomBookId = room.RoomBooks.First().Id.Value;
 
-        // Act
-        await synchronizer.SynchronizeAsync(room, dtoList, CancellationToken.None);
+        await synchronizer.SynchronizeAsync(
+            room,
+            [new CreateRoomBookDTO(newBook.Id.Value, 3)], // новая запись
+            [new UpdateRoomBookDTO(existingRoomBookId, 5)], // обновляем количество
+            CancellationToken.None);
 
         // Assert
         await Assert.MultipleAsync(async () =>
@@ -137,16 +138,15 @@ public class RoomBookSynchronizerTests
         var synchronizer = CreateSynchronizer(unitOfWork);
 
         var missingBookId = Guid.NewGuid();
-        var dtoList = new List<RoomBookDTO>
-        {
-            new(Guid.NewGuid(), roomId.Value, missingBookId, 1)
-        };
 
         // Act & Assert
         await Assert.MultipleAsync(async () =>
         {
             var ex = await Assert.ThrowsAsync<LibValidationException>(() =>
-                synchronizer.SynchronizeAsync(room, dtoList, CancellationToken.None));
+                synchronizer.SynchronizeAsync(room,
+                    [new CreateRoomBookDTO(missingBookId, 1)],
+                    [],
+                    CancellationToken.None));
             Assert.That(ex.ExceptionDetails, Contains.Item($"Книга с Id {missingBookId} не найдена"));
         });
     }
@@ -173,8 +173,8 @@ public class RoomBookSynchronizerTests
 
         var validatorMock = new Mock<IRoomBookSynchronizationValidator>();
         validatorMock
-            .Setup(v => v.ValidateAsync(It.IsAny<Room>(), It.IsAny<ICollection<RoomBookDTO>>(),
-                It.IsAny<ICollection<RoomBook>>(), It.IsAny<CancellationToken>()))
+            .Setup(v => v.ValidateAsync(It.IsAny<Room>(), It.IsAny<ICollection<CreateRoomBookDTO>>(),
+                It.IsAny<ICollection<UpdateRoomBookDTO>>(), It.IsAny<ICollection<RoomBook>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ValidationResponse(false, ["Validation error"]));
 
         var synchronizer = new RoomBookSynchronizer(
@@ -182,16 +182,14 @@ public class RoomBookSynchronizerTests
             NullLogger<RoomBookSynchronizer>.Instance,
             validatorMock.Object);
 
-        var dtoList = new List<RoomBookDTO>
-        {
-            new(Guid.NewGuid(), roomId.Value, book.Id.Value, 1)
-        };
-
         // Act & Assert
         await Assert.MultipleAsync(async () =>
         {
             var ex = await Assert.ThrowsAsync<LibValidationException>(() =>
-                synchronizer.SynchronizeAsync(room, dtoList, CancellationToken.None));
+                synchronizer.SynchronizeAsync(room,
+                    [new CreateRoomBookDTO(book.Id.Value, 1)],
+                    [],
+                    CancellationToken.None));
             Assert.That(ex.ExceptionDetails, Contains.Item("Validation error"));
         });
     }
@@ -217,13 +215,12 @@ public class RoomBookSynchronizerTests
         await roomBookRepo.AddRangeAsync([rb], CancellationToken.None);
 
         var synchronizer = CreateSynchronizer(unitOfWork);
-        var dtoList = new List<RoomBookDTO>
-    {
-        new(rb.Id.Value, roomId.Value, book.Id.Value, 5)
-    };
 
-        // Act
-        await synchronizer.SynchronizeAsync(room, dtoList, CancellationToken.None);
+        // Act — обновляем существующую запись
+        await synchronizer.SynchronizeAsync(room,
+            [],
+            [new UpdateRoomBookDTO(rb.Id.Value, 5)],
+            CancellationToken.None);
 
         // Assert
         await Assert.MultipleAsync(async () =>
@@ -260,13 +257,12 @@ public class RoomBookSynchronizerTests
         await roomBookRepo.AddRangeAsync([rb1, rb2], CancellationToken.None);
 
         var synchronizer = CreateSynchronizer(unitOfWork);
-        var dtoList = new List<RoomBookDTO>
-    {
-        new(rb1.Id.Value, roomId.Value, book1.Id.Value, 5)
-    };
 
-        // Act
-        await synchronizer.SynchronizeAsync(room, dtoList, CancellationToken.None);
+        // Оставляем только rb1 в списке обновления — rb2 должен быть удалён
+        await synchronizer.SynchronizeAsync(room,
+            [],
+            [new UpdateRoomBookDTO(rb1.Id.Value, 5)],
+            CancellationToken.None);
 
         // Assert
         await Assert.MultipleAsync(async () =>
@@ -285,10 +281,9 @@ public class RoomBookSynchronizerTests
         // Arrange
         var unitOfWork = new FakeUnitOfWork();
         var synchronizer = CreateSynchronizer(unitOfWork);
-        var dtoList = new List<RoomBookDTO>();
 
         // Act & Assert
         await Assert.ThrowsAsync<ArgumentNullException>(() =>
-            synchronizer.SynchronizeAsync(null!, dtoList, CancellationToken.None));
+            synchronizer.SynchronizeAsync(null!, [], [], CancellationToken.None));
     }
 }

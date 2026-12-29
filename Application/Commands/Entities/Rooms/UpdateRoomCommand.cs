@@ -1,5 +1,7 @@
 ﻿namespace LibApp.Application.Commands.Entities.Rooms;
 
+using LibApp.Core.DTO.Entities;
+
 public class UpdateRoomCommand(
     IUnitOfWork unitOfWork,
     RoomValidatorAsync roomValidator,
@@ -11,9 +13,8 @@ public class UpdateRoomCommand(
     protected override async Task<(BasicCreateDeleteResponse Response, AuditEntry? Audit)> ExecuteCore(
         UpdateRoomRequest request, CancellationToken cancellationToken)
     {
-        // Клиент может прислать null вместо [] (удаление всех книг из комнаты).
-        // Нормализуем, чтобы не падать на .Where/.All в diff-секции.
-        request.RoomBookDTO ??= [];
+        request.CreateRoomBookDTO ??= [];
+        request.UpdateRoomBookDTO ??= [];
 
         var roomRepo = UnitOfWork.GetRepository<Room>();
 
@@ -37,39 +38,43 @@ public class UpdateRoomCommand(
 
         var bookRepo = UnitOfWork.GetRepository<Book>();
 
-        // Удалённые книги (были в комнате, но отсутствуют в запросе)
-        var removed = room.RoomBooks.Where(rb => request.RoomBookDTO.All(dto => dto.Id != rb.Id.Value)).ToList();
+        // Удалённые книги (есть в комнате, но нет в UpdateRoomBookDTO)
+        var updateIds = request.UpdateRoomBookDTO.Select(dto => dto.Id).ToHashSet();
+        var removed = room.RoomBooks.Where(rb => !updateIds.Contains(rb.Id.Value)).ToList();
         foreach (var rb in removed)
             diffLines.Add($"Удалена книга «{rb.Book.Title}»");
 
-        // Добавленные книги (есть в запросе, но отсутствовали в комнате)
-        var addedDtos = request.RoomBookDTO.Where(dto => room.RoomBooks.All(rb => rb.Id.Value != dto.Id)).ToList();
-        if (addedDtos.Count > 0)
+        // Добавленные книги (CreateRoomBookDTO — новые связи)
+        if (request.CreateRoomBookDTO.Count > 0)
         {
-            var addedBookGuids = addedDtos.Select(d => d.BookId).ToList();
+            var addedBookGuids = request.CreateRoomBookDTO.Select(dto => dto.BookId).ToList();
             var addedBooks = await bookRepo.GetAsync(b => addedBookGuids.Contains(b.Id.Value), cancellationToken);
             var bookDict = addedBooks.ToDictionary(b => b.Id.Value);
 
-            foreach (var dto in addedDtos)
+            foreach (var dto in request.CreateRoomBookDTO)
             {
                 var title = bookDict.TryGetValue(dto.BookId, out var b) ? b.Title : $"[{dto.BookId}]";
                 diffLines.Add($"Добавлена книга «{title}»: {dto.BookCount} экз.");
             }
         }
 
-        // Изменённые количества (книга осталась в комнате, но изменилось BookCount)
-        var updated = room.RoomBooks
-            .Where(rb => request.RoomBookDTO.Any(dto => dto.Id == rb.Id.Value && dto.BookCount != rb.BookCount))
-            .ToList();
-        foreach (var rb in updated)
+        // Изменённые количества (UpdateRoomBookDTO с отличным BookCount)
+        foreach (var dto in request.UpdateRoomBookDTO)
         {
-            var dto = request.RoomBookDTO.First(d => d.Id == rb.Id.Value);
-            diffLines.Add($"Изменено количество «{rb.Book.Title}»: {rb.BookCount} → {dto.BookCount}");
+            var rb = room.RoomBooks.FirstOrDefault(r => r.Id.Value == dto.Id);
+            if (rb != null && rb.BookCount != dto.BookCount)
+            {
+                diffLines.Add($"Изменено количество «{rb.Book.Title}»: {rb.BookCount} → {dto.BookCount}");
+            }
         }
 
         // Синхронизация — до финального SaveChanges в базе. Новые/удалённые RoomBook
         // попадают в один SaveChanges вместе с переименованием и аудитом.
-        await roomBookSynchronizer.SynchronizeAsync(room, request.RoomBookDTO, cancellationToken);
+        await roomBookSynchronizer.SynchronizeAsync(
+            room,
+            request.CreateRoomBookDTO,
+            request.UpdateRoomBookDTO,
+            cancellationToken);
 
         var details = diffLines.Count > 0
             ? string.Join("\n", diffLines)
