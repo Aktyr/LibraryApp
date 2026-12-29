@@ -5,11 +5,6 @@ namespace WebAPI.Endpoints.HybridAPI.Groups;
 [EnumAuthorize(UserRole.Admin, UserRole.Librarian)]
 public class BookEndpoints : EndpointBase
 {
-    [HttpGet]
-    [EnumAuthorize(UserRole.Reader)]
-    public async Task<IResult> GetAll(GetAllBooksCommand command, CancellationToken ct) 
-        => Results.Ok(await command.Execute(new EmptyRequest(), ct));
-
     [HttpGet("{id:guid}")]
     [EnumAuthorize(UserRole.Reader)]
     public async Task<IResult> GetById(Guid id, GetBookCommand command, CancellationToken ct) 

@@ -6,14 +6,6 @@ public class BookEndpoints : BaseApiController
 {
     public BookEndpoints(IServiceProvider serviceProvider) : base(serviceProvider) { }
 
-    [HttpGet]
-    [EnumAuthorize(UserRole.Reader)]
-    public async Task<ActionResult<BookResponse>> GetAll(CancellationToken cancellationToken)
-    {
-        var result = await ExecuteQuery<GetAllBooksCommand, EmptyRequest, BookResponse>(new EmptyRequest(), cancellationToken);
-        return Ok(result);
-    }
-
     [HttpGet("{id}")]
     [EnumAuthorize(UserRole.Reader)]
     public async Task<ActionResult<BookResponse>> GetById(Guid id, CancellationToken cancellationToken)

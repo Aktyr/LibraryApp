@@ -29,11 +29,6 @@ public static class Endpoints
 
         #region Books
         var books = app.MapGroup("/api/books").RequireRoles(UserRole.Admin, UserRole.Librarian).WithTags(_booksGroup);
-        books.MapGet("/", async (IServiceProvider sp, CancellationToken ct) =>
-        {
-            var result = await MinimalApiController.ExecuteAsync<GetAllBooksCommand, EmptyRequest, BookResponse>(sp, new EmptyRequest(), ct);
-            return Results.Ok(result);
-        }).RequireRoles(UserRole.Reader);
         books.MapGet("/{id}", async (Guid id, IServiceProvider sp, CancellationToken ct) =>
         {
             var request = new GetBookRequest { Id = new Id(id) };
