@@ -28,4 +28,18 @@ public interface IUnitOfWork : IDisposable
     /// примитивными свойствами, т.к. SqlQueryRaw не поддерживает value-object Id.
     /// </summary>
     Task<List<OutboxMessage>> ExecuteOutboxQueryAsync(string sql, CancellationToken cancellationToken = default, params object[] parameters);
+
+    /// <summary>
+    /// Пытается capturar блокировку лидера для фонового сервиса через
+    /// <c>SELECT ... FOR UPDATE SKIP LOCKED</c>. Возвращает <c>true</c>, если
+    /// блокировка получена (этот инстанс — лидер), иначе <c>false</c>.
+    /// Блокировка удерживается до вызова <see cref="ReleaseLeaderLock"/> или
+    /// завершения транзакции (падение инстанса освобождает блокировку).
+    /// </summary>
+    Task<bool> TryAcquireLeaderLock(string serviceName, string instanceId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Освобождает блокировку лидера для сервиса.
+    /// </summary>
+    Task ReleaseLeaderLock(string serviceName, CancellationToken ct = default);
 }

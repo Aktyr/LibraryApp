@@ -144,6 +144,100 @@ public class UnitOfWork : IUnitOfWork
         }
     }
 
+    public async Task<bool> TryAcquireLeaderLock(string serviceName, string instanceId, CancellationToken ct = default)
+    {
+        await BeginTransactionAsync(ct);
+        try
+        {
+            var connection = _context.Database.GetDbConnection();
+            if (connection.State != ConnectionState.Open)
+                await connection.OpenAsync(ct);
+
+            using var cmd = connection.CreateCommand();
+            cmd.Transaction = _transaction!.GetDbTransaction();
+            cmd.CommandText = @"
+                SELECT id FROM library.""ServiceLeader""
+                WHERE ""ServiceName"" = @p0
+                FOR UPDATE SKIP LOCKED";
+            var p0 = cmd.CreateParameter();
+            p0.ParameterName = "@p0";
+            p0.Value = serviceName;
+            cmd.Parameters.Add(p0);
+
+            var result = await cmd.ExecuteScalarAsync(ct);
+            if (result == null)
+            {
+                await RollbackTransactionAsync(ct);
+                return false;
+            }
+
+            // Обновляем LockedAt и LockedBy (heartbeat)
+            using var updateCmd = connection.CreateCommand();
+            updateCmd.Transaction = _transaction!.GetDbTransaction();
+            updateCmd.CommandText = @"
+                UPDATE library.""ServiceLeader""
+                SET ""LockedAt"" = @p0, ""LockedBy"" = @p1
+                WHERE ""ServiceName"" = @p2";
+            var up0 = updateCmd.CreateParameter();
+            up0.ParameterName = "@p0";
+            up0.Value = DateTime.UtcNow;
+            updateCmd.Parameters.Add(up0);
+            var up1 = updateCmd.CreateParameter();
+            up1.ParameterName = "@p1";
+            up1.Value = instanceId;
+            updateCmd.Parameters.Add(up1);
+            var up2 = updateCmd.CreateParameter();
+            up2.ParameterName = "@p2";
+            up2.Value = serviceName;
+            updateCmd.Parameters.Add(up2);
+            await updateCmd.ExecuteNonQueryAsync(ct);
+
+            await SaveChangesAsync(ct);
+            await CommitTransactionAsync(ct);
+            return true;
+        }
+        catch
+        {
+            await RollbackTransactionAsync(ct);
+            throw;
+        }
+    }
+
+    public async Task ReleaseLeaderLock(string serviceName, CancellationToken ct = default)
+    {
+        await BeginTransactionAsync(ct);
+        try
+        {
+            var connection = _context.Database.GetDbConnection();
+            if (connection.State != ConnectionState.Open)
+                await connection.OpenAsync(ct);
+
+            using var cmd = connection.CreateCommand();
+            cmd.Transaction = _transaction!.GetDbTransaction();
+            cmd.CommandText = @"
+                UPDATE library.""ServiceLeader""
+                SET ""LockedAt"" = @p0, ""LockedBy"" = NULL
+                WHERE ""ServiceName"" = @p1";
+            var p0 = cmd.CreateParameter();
+            p0.ParameterName = "@p0";
+            p0.Value = DateTime.MinValue;
+            cmd.Parameters.Add(p0);
+            var p1 = cmd.CreateParameter();
+            p1.ParameterName = "@p1";
+            p1.Value = serviceName;
+            cmd.Parameters.Add(p1);
+            await cmd.ExecuteNonQueryAsync(ct);
+
+            await SaveChangesAsync(ct);
+            await CommitTransactionAsync(ct);
+        }
+        catch
+        {
+            await RollbackTransactionAsync(ct);
+            throw;
+        }
+    }
+
     public void Dispose()
     {
         _transaction?.Dispose();

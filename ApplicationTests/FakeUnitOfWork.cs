@@ -58,6 +58,12 @@ public class FakeUnitOfWork : IUnitOfWork
     public Task<List<OutboxMessage>> ExecuteOutboxQueryAsync(string sql, CancellationToken cancellationToken = default, params object[] parameters)
         => Task.FromResult(new List<OutboxMessage>());
 
+    public Task<bool> TryAcquireLeaderLock(string serviceName, string instanceId, CancellationToken ct = default)
+        => Task.FromResult(true);
+
+    public Task ReleaseLeaderLock(string serviceName, CancellationToken ct = default)
+        => Task.CompletedTask;
+
     public void Dispose()
     {
         _disposed = true;
