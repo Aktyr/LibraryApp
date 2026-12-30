@@ -1,5 +1,7 @@
 ﻿using BlazorWeb.Client.Resources;
 using BlazorWeb.Client.Services.Interfaces;
+using LibApp.Core.Requests.Entities.Room;
+using LibApp.Core.Responses.Entities;
 using Microsoft.Extensions.Localization;
 
 namespace BlazorWeb.Client.Services.APIs;
@@ -9,9 +11,19 @@ public class RoomApiClient(HttpClient http, IStringLocalizer<SharedResources> lo
     private readonly IStringLocalizer<SharedResources> localizer = localizer;
     private const string BasePath = "/api/proxy/rooms";
 
-    public async Task<RoomResponse> GetAllRoomsAsync(CancellationToken ct = default)
-        => await http.GetFromJsonAsync<RoomResponse>(BasePath, ct)
-           ?? new RoomResponse("Error", "Empty response", []);
+    public async Task<RoomListResponse> GetAllRoomsAsync(
+        GetAllRoomsRequest request, CancellationToken ct = default)
+    {
+        var q = new List<string>();
+        if (!string.IsNullOrWhiteSpace(request.Query))
+            q.Add($"query={Uri.EscapeDataString(request.Query)}");
+        q.Add($"pageNumber={request.PageNumber}");
+        q.Add($"pageSize={request.PageSize}");
+
+        return await http.GetFromJsonAsync<RoomListResponse>(
+                $"{BasePath}?{string.Join("&", q)}", ct)
+           ?? new RoomListResponse("Error", "Empty response", [], 0);
+    }
 
     public async Task<AvailableRoomBookResponse> GetAvailableRoomBooksAsync(
         GetAvailableRoomBooksRequest request, CancellationToken ct = default)

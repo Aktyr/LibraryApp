@@ -16,7 +16,7 @@
 
 <PageTitle>@L["Rooms.Title"]</PageTitle>
 
-<PageHeader OnRefresh="LoadAsync" IsLoading="@isLoading" />
+<PageHeader OnRefresh="RefreshAsync" IsLoading="@isLoading" />
 
 <h1>@L["Rooms.Title"]</h1>
 
@@ -24,11 +24,31 @@
 {
     <p>@L["Common.Loading"]</p>
 }
-else if (rooms != null)
+else
 {
-    <DataGrid TItem="RoomDTO"
+    <div class="d-flex gap-2 mb-3 align-items-end">
+        <div class="d-flex align-items-center">
+            <label class="form-label mb-0 me-2">@L["Rooms.Search"]</label>
+            <input type="text" class="form-control"
+                   style="max-width: 250px;"
+                   @bind="search"
+                   @bind:event="oninput"
+                   placeholder="@L["Rooms.SearchPlaceholder"]" />
+        </div>
+        <div class="text-muted small">
+            @L["Rooms.Showing"] <strong>@(((pageNumber - 1) * pageSize) + 1)</strong>
+            @L["Rooms.To"] <strong>@Math.Min(pageNumber * pageSize, totalCount)</strong>
+            @L["Rooms.Of"] <strong>@totalCount</strong>.
+        </div>
+    </div>
+
+    <DataGrid TItem="RoomListDTO"
               Items="rooms"
-              PageSize="10"
+              PageSize="pageSize"
+              TotalCount="totalCount"
+              IsServerSidePaging="true"
+              OnPageRequest="OnPageRequest"
+              OnSearch="OnSearch"
               Columns="Columns"
               Actions="actions"
               OnRowDoubleClick="OnRoomDoubleClick" />
@@ -49,7 +69,8 @@ else if (rooms != null)
                 </div>
                 <InputTextLive @bind-Value="draft.Name" class="form-control" />
                 <ValidationMessage For="() => draft.Name" class="text-danger" />
-            </div>            @if (!string.IsNullOrWhiteSpace(dialogError))
+            </div>
+            @if (!string.IsNullOrWhiteSpace(dialogError))
             {
                 <div class="alert alert-danger mb-3" style="white-space: pre-line;">@dialogError</div>
             }
@@ -60,7 +81,11 @@ else if (rooms != null)
 }
 
 @code {
-    private List<RoomDTO>? rooms;
+    private List<RoomListDTO>? rooms;
+    private int totalCount;
+    private int pageNumber = 1;
+    private int pageSize = 20;
+    private string search = "";
     private bool isLoading = true;
 
     private enum DialogMode { None, Create }
@@ -68,26 +93,26 @@ else if (rooms != null)
     private RoomDraft draft = new();
     private string? dialogError;
 
-    private List<DataGridColumn<RoomDTO>>? _columns;
-    private List<DataGridColumn<RoomDTO>> Columns => _columns ??= new()
+    private List<DataGridColumn<RoomListDTO>>? _columns;
+    private List<DataGridColumn<RoomListDTO>> Columns => _columns ??= new()
     {
         new() { Title = L["Column.Room"], Value = r => r.Name, Width = 300 },
         new()
         {
             Title = L["Column.TotalBooks"],
-            Value = r => r.RoomBook?.Sum(rb => rb.BookCount) ?? 0,
+            Value = r => r.TotalBooks,
             FilterKind = FilterKind.Number,
             Width = 120
         },
         new()
         {
             Title = L["Rooms.Borrowed"],
-            Value = r => r.RoomBook?.Sum(rb => rb.BorrowedCount) ?? 0,
+            Value = r => r.BorrowedCount,
             FilterKind = FilterKind.Number,
             Width = 100,
             Template = item => b =>
             {
-                var borrowed = item.RoomBook?.Sum(rb => rb.BorrowedCount) ?? 0;
+                var borrowed = item.BorrowedCount;
                 if (borrowed > 0) {
                     b.OpenElement(0, "span");
                     b.AddAttribute(1, "style", "color:#a85b00;font-weight:600;");
@@ -101,14 +126,13 @@ else if (rooms != null)
         new()
         {
             Title = L["Rooms.Available"],
-            Value = r => (r.RoomBook?.Sum(rb => rb.BookCount) ?? 0) - (r.RoomBook?.Sum(rb => rb.BorrowedCount) ?? 0),
+            Value = r => r.AvailableCount,
             FilterKind = FilterKind.Number,
             Width = 120,
             Template = item => b =>
             {
-                var total = item.RoomBook?.Sum(rb => rb.BookCount) ?? 0;
-                var borrowed = item.RoomBook?.Sum(rb => rb.BorrowedCount) ?? 0;
-                var available = total - borrowed;
+                var available = item.AvailableCount;
+                var total = item.TotalBooks;
                 var color = available == 0 ? "#a30000" : available < total ? "#a85b00" : "#0a7f2e";
                 b.OpenElement(0, "span");
                 b.AddAttribute(1, "style", $"color:{color};font-weight:600;");
@@ -118,7 +142,7 @@ else if (rooms != null)
         }
     };
 
-    private List<DataGridAction<RoomDTO>> actions = new();
+    private List<DataGridAction<RoomListDTO>> actions = new();
     private bool isEditor;
 
     protected override async Task OnInitializedAsync()
@@ -145,15 +169,30 @@ else if (rooms != null)
         };
     }
 
-    private void OnRoomDoubleClick(RoomDTO room) => Nav.NavigateTo($"/rooms/{room.Id}");
+    private void OnRoomDoubleClick(RoomListDTO room) => Nav.NavigateTo($"/rooms/{room.Id}");
+
+    private Task RefreshAsync() => RefreshCoreAsync();
+
+    private async Task RefreshCoreAsync()
+    {
+        await LoadAsync();
+        await InvokeAsync(StateHasChanged);
+    }
 
     private async Task LoadAsync()
     {
         isLoading = true;
         try
         {
-            var resp = await ApiClient.GetAllRoomsAsync();
-            rooms = resp.Room.ToList();
+            var resp = await ApiClient.GetAllRoomsAsync(new GetAllRoomsRequest
+            {
+                Query = string.IsNullOrWhiteSpace(search) ? null : search,
+                PageNumber = pageNumber,
+                PageSize = pageSize
+            });
+
+            rooms = resp.Rooms.ToList();
+            totalCount = resp.TotalCount;
         }
         catch (Exception ex)
         {
@@ -162,9 +201,22 @@ else if (rooms != null)
         finally
         {
             isLoading = false;
+            await InvokeAsync(StateHasChanged);
         }
+    }
 
-        await InvokeAsync(StateHasChanged);
+    private async Task OnSearch(string query)
+    {
+        search = query ?? "";
+        pageNumber = 1;
+        await LoadAsync();
+    }
+
+    private async Task OnPageRequest(DataGridPageRequest request)
+    {
+        pageNumber = request.PageNumber;
+        pageSize = request.PageSize;
+        await LoadAsync();
     }
 
     private async Task OpenCreateDialogAsync()

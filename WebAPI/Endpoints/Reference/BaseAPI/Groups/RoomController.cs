@@ -8,10 +8,20 @@ public class RoomController : BaseApiController
 
     [HttpGet]
     [EnumAuthorize(UserRole.Reader)]
-    public async Task<ActionResult<RoomResponse>> GetAll(CancellationToken cancellationToken)
+    public async Task<ActionResult<RoomListResponse>> GetAll(
+        [FromQuery] string? query,
+        [FromQuery] int? pageNumber,
+        [FromQuery] int? pageSize,
+        CancellationToken cancellationToken)
     {
-        var result = await ExecuteQuery<GetAllRoomsCommand, EmptyRequest, RoomResponse>(
-            new EmptyRequest(), cancellationToken);
+        var request = new GetAllRoomsRequest
+        {
+            Query = query,
+            PageNumber = pageNumber ?? 1,
+            PageSize = pageSize ?? 20
+        };
+        var result = await ExecuteQuery<GetAllRoomsCommand, GetAllRoomsRequest, RoomListResponse>(
+            request, cancellationToken);
         return Ok(result);
     }
 
