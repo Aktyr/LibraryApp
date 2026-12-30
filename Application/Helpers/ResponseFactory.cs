@@ -37,7 +37,17 @@ public static class ResponseFactory
         var count = data?.Length ?? 0;
         var message = $"List of {entityName}s retrieved successfully. Total: {count}.";
 
-        return CreateResponse<TResponse, TDto>(message, data ?? Array.Empty<TDto>());
+        return CreateResponse<TResponse, TDto>(message, data ?? Array.Empty<TDto>(), count);
+    }
+
+    public static TResponse List<TEntity, TDto, TResponse>(TDto[] data, int totalCount)
+        where TResponse : IGetResponse
+    {
+        var entityName = GetEntityName<TEntity>();
+        var count = data?.Length ?? 0;
+        var message = $"List of {entityName}s retrieved successfully. Showing {count} of {totalCount}.";
+
+        return CreateResponse<TResponse, TDto>(message, data ?? Array.Empty<TDto>(), totalCount);
     }
 
     public static TResponse Single<TEntity, TDto, TResponse>(TDto data)
@@ -46,7 +56,7 @@ public static class ResponseFactory
         var entityName = GetEntityName<TEntity>();
         var message = $"{entityName} retrieved successfully.";
 
-        return CreateResponse<TResponse, TDto>(message, new[] { data });
+        return CreateResponse<TResponse, TDto>(message, new[] { data }, 1);
     }
 
     public static TResponse Found<TEntity, TDto, TResponse>(TDto[] data)
@@ -56,7 +66,17 @@ public static class ResponseFactory
         var count = data?.Length ?? 0;
         var message = $"Found {count} {entityName.ToLower()}{(count != 1 ? "s" : "")}.";
 
-        return CreateResponse<TResponse, TDto>(message, data ?? Array.Empty<TDto>());
+        return CreateResponse<TResponse, TDto>(message, data ?? Array.Empty<TDto>(), count);
+    }
+
+    public static TResponse Found<TEntity, TDto, TResponse>(TDto[] data, int totalCount)
+        where TResponse : IGetResponse
+    {
+        var entityName = GetEntityName<TEntity>();
+        var count = data?.Length ?? 0;
+        var message = $"Found {count} of {totalCount} {entityName.ToLower()}{(totalCount != 1 ? "s" : "")}.";
+
+        return CreateResponse<TResponse, TDto>(message, data ?? Array.Empty<TDto>(), totalCount);
     }
 
     public static TResponse Empty<TEntity, TDto, TResponse>()
@@ -65,25 +85,25 @@ public static class ResponseFactory
         var entityName = GetEntityName<TEntity>();
         var message = $"No {entityName.ToLower()}s found.";
 
-        return CreateResponse<TResponse, TDto>(message, Array.Empty<TDto>());
+        return CreateResponse<TResponse, TDto>(message, Array.Empty<TDto>(), 0);
     }
 
     #endregion
 
     #region Helper Methods
 
-    private static TResponse CreateResponse<TResponse, TDto>(string message, TDto[] data)
+    private static TResponse CreateResponse<TResponse, TDto>(string message, TDto[] data, int totalCount)
         where TResponse : IGetResponse
     {
-        // Ищем конструктор с параметрами (string, string, TDto[])
-        var ctor = typeof(TResponse).GetConstructor([typeof(string), typeof(string), typeof(TDto[])]);
-        if (ctor != null)        
-            return (TResponse)ctor.Invoke(["Ok", message, data]);        
-
         // Ищем конструктор с TotalCount (string, string, TDto[], int)
         var ctorWithCount = typeof(TResponse).GetConstructor([typeof(string), typeof(string), typeof(TDto[]), typeof(int)]);
         if (ctorWithCount != null)        
-            return (TResponse)ctorWithCount.Invoke(["Ok", message, data, data.Length]);        
+            return (TResponse)ctorWithCount.Invoke(["Ok", message, data, totalCount]);        
+
+        // Ищем конструктор без TotalCount (string, string, TDto[])
+        var ctor = typeof(TResponse).GetConstructor([typeof(string), typeof(string), typeof(TDto[])]);
+        if (ctor != null)        
+            return (TResponse)ctor.Invoke(["Ok", message, data]);        
 
         throw new InvalidOperationException(
             $"Cannot create response of type {typeof(TResponse).Name}. " +

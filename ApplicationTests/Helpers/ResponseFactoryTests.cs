@@ -49,7 +49,7 @@ public class ResponseFactoryTests
         Assert.Multiple(() =>
         {
             var ex = Assert.Throws<TargetInvocationException>(() =>
-                method.Invoke(null, ["Message", Array.Empty<BookDTO>()]));
+                method.Invoke(null, ["Message", Array.Empty<BookDTO>(), 0]));
             Assert.That(ex.InnerException, Is.InstanceOf<InvalidOperationException>());
         });
     }
