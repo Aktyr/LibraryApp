@@ -83,11 +83,19 @@ public class DeadlineCheckServiceTests
             GracePeriodDays = 0
         });
 
+        // IServiceScopeFactory: CreateScope() возвращает scope, в котором
+        // IUnitOfWork резолвится в переданный FakeUnitOfWork.
+        var scopeFactoryMock = new Mock<IServiceScopeFactory>();
+        var scopeMock = new Mock<IServiceScope>();
+        scopeMock.Setup(s => s.ServiceProvider).Returns(serviceProvider.Object);
+        scopeFactoryMock.Setup(f => f.CreateScope()).Returns(scopeMock.Object);
+
         return new DeadlineCheckService(
             serviceProvider.Object,
             logger,
             deadlineMonitor.Object,
-            penaltyMonitor.Object);
+            penaltyMonitor.Object,
+            scopeFactoryMock.Object);
     }
 
 
@@ -383,11 +391,17 @@ public class DeadlineCheckServiceTests
                 ReturnReminderInDays = 3
             });
 
+        var scopeFactoryMock = new Mock<IServiceScopeFactory>();
+        var scopeMock = new Mock<IServiceScope>();
+        scopeMock.Setup(s => s.ServiceProvider).Returns(CreateServiceProvider(unitOfWork).Object);
+        scopeFactoryMock.Setup(f => f.CreateScope()).Returns(scopeMock.Object);
+
         var service = new DeadlineCheckService(
             CreateServiceProvider(unitOfWork).Object,
             new Logger<DeadlineCheckService>(new LoggerFactory()),
             deadlineMonitorMock.Object,
-            CreatePenaltySettingsMonitor().Object);
+            CreatePenaltySettingsMonitor().Object,
+            scopeFactoryMock.Object);
 
         // Assert — просто проверяем что конструктор не упал
         Assert.That(service, Is.Not.Null);
@@ -421,11 +435,17 @@ public class DeadlineCheckServiceTests
             .Setup(x => x.GetService(typeof(IServiceScopeFactory)))
             .Returns(() => throw new InvalidOperationException("Test exception"));
 
+        var scopeFactoryMock = new Mock<IServiceScopeFactory>();
+        var scopeMock = new Mock<IServiceScope>();
+        scopeMock.Setup(s => s.ServiceProvider).Returns(serviceProviderMock.Object);
+        scopeFactoryMock.Setup(f => f.CreateScope()).Returns(scopeMock.Object);
+
         var service = new DeadlineCheckService(
             serviceProviderMock.Object,
             new Logger<DeadlineCheckService>(new LoggerFactory()),
             deadlineMonitorMock.Object,
-            penaltyMonitorMock.Object);
+            penaltyMonitorMock.Object,
+            scopeFactoryMock.Object);
 
         var cts = new CancellationTokenSource();
 
@@ -652,11 +672,17 @@ public class DeadlineCheckServiceTests
                                action(newSettings, "");
                            });
 
+        var scopeFactoryMock = new Mock<IServiceScopeFactory>();
+        var scopeMock = new Mock<IServiceScope>();
+        scopeMock.Setup(s => s.ServiceProvider).Returns(CreateServiceProvider(unitOfWork).Object);
+        scopeFactoryMock.Setup(f => f.CreateScope()).Returns(scopeMock.Object);
+
         var service = new DeadlineCheckService(
             CreateServiceProvider(unitOfWork).Object,
             new Logger<DeadlineCheckService>(new LoggerFactory()),
             deadlineMonitorMock.Object,
-            CreatePenaltySettingsMonitor().Object);
+            CreatePenaltySettingsMonitor().Object,
+            scopeFactoryMock.Object);
 
         // Act – вызываем OnChange через рефлексию или просто проверяем, что поле _checkInterval обновилось.
         // В конструкторе подписка происходит, но мы не можем проверить приватное поле напрямую.

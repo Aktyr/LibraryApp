@@ -1,5 +1,7 @@
-﻿using LibApp.Core.Entities;
+﻿using LibApp.Application.Interfaces;
+using LibApp.Core.Entities;
 using LibApp.Core.Records;
+using System.Diagnostics;
 
 namespace LibApp.Application.Services;
 
@@ -15,16 +17,21 @@ public class ExpireBorrowRequestsService : BackgroundService, IService
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<ExpireBorrowRequestsService> _logger;
     private readonly IOptionsMonitor<BorrowingSettings> _settingsMonitor;
+    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly string _instanceId;
     private TimeSpan _checkInterval;
 
     public ExpireBorrowRequestsService(
         IServiceProvider serviceProvider,
         ILogger<ExpireBorrowRequestsService> logger,
-        IOptionsMonitor<BorrowingSettings> settingsMonitor)
+        IOptionsMonitor<BorrowingSettings> settingsMonitor,
+        IServiceScopeFactory scopeFactory)
     {
         _serviceProvider = serviceProvider;
         _logger = logger;
         _settingsMonitor = settingsMonitor;
+        _scopeFactory = scopeFactory;
+        _instanceId = $"{Environment.MachineName}:{Process.GetCurrentProcess().Id}";
         _checkInterval = TimeSpan.FromMinutes(_settingsMonitor.CurrentValue.ReserveExpiryCheckIntervalMinutes);
 
         _settingsMonitor.OnChange(newSettings =>
@@ -53,7 +60,28 @@ public class ExpireBorrowRequestsService : BackgroundService, IService
         {
             try
             {
-                await ExpireAsync(cancellationToken);
+                using var scope = _scopeFactory.CreateScope();
+                var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+
+                // Leader election: выполняем проверку только если обнаружим блокировку.
+                var isLeader = await unitOfWork.TryAcquireLeaderLock(
+                    nameof(ExpireBorrowRequestsService), _instanceId, cancellationToken);
+                if (!isLeader)
+                {
+                    _logger.LogDebug("Не лидер для ExpireBorrowRequestsService, пропускаем цикл");
+                    await Task.Delay(_checkInterval, cancellationToken);
+                    continue;
+                }
+
+                try
+                {
+                    await ExpireAsync(cancellationToken);
+                }
+                finally
+                {
+                    await unitOfWork.ReleaseLeaderLock(nameof(ExpireBorrowRequestsService), cancellationToken);
+                }
+
                 await Task.Delay(_checkInterval, cancellationToken);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

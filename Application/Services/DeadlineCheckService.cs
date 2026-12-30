@@ -1,4 +1,7 @@
-﻿namespace LibApp.Application.Services;
+﻿using LibApp.Application.Interfaces;
+using System.Diagnostics;
+
+namespace LibApp.Application.Services;
 
 public class DeadlineCheckService : BackgroundService, IService
 {
@@ -6,17 +9,22 @@ public class DeadlineCheckService : BackgroundService, IService
     private readonly ILogger<DeadlineCheckService> _logger;
     private readonly IOptionsMonitor<DeadlineCheckSettings> _settingsMonitor;
     private readonly IOptionsMonitor<PenaltySettings> _penaltySettingsMonitor;
+    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly string _instanceId;
     private TimeSpan _checkInterval;
 
     public DeadlineCheckService(IServiceProvider serviceProvider,
                                 ILogger<DeadlineCheckService> logger,
                                 IOptionsMonitor<DeadlineCheckSettings> settingsMonitor,
-                                IOptionsMonitor<PenaltySettings> penaltySettingsMonitor)
+                                IOptionsMonitor<PenaltySettings> penaltySettingsMonitor,
+                                IServiceScopeFactory scopeFactory)
     {
         _serviceProvider = serviceProvider;
         _logger = logger;
         _settingsMonitor = settingsMonitor;
         _penaltySettingsMonitor = penaltySettingsMonitor;
+        _scopeFactory = scopeFactory;
+        _instanceId = $"{Environment.MachineName}:{Process.GetCurrentProcess().Id}";
         _checkInterval = TimeSpan.FromHours(_settingsMonitor.CurrentValue.CheckIntervalInHours);
 
         // Подписываемся на изменения настроек
@@ -44,7 +52,29 @@ public class DeadlineCheckService : BackgroundService, IService
         {
             try
             {
-                await CheckDeadlines(cancellationToken);
+                using var scope = _scopeFactory.CreateScope();
+                var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+
+                // Leader election: выполняем проверку только если обнаружим блокировку.
+                // Не lider — пропускаем цикл и ждём следующего интервала.
+                var isLeader = await unitOfWork.TryAcquireLeaderLock(
+                    nameof(DeadlineCheckService), _instanceId, cancellationToken);
+                if (!isLeader)
+                {
+                    _logger.LogDebug("Не лидер для DeadlineCheckService, пропускаем цикл");
+                    await Task.Delay(_checkInterval, cancellationToken);
+                    continue;
+                }
+
+                try
+                {
+                    await CheckDeadlines(cancellationToken);
+                }
+                finally
+                {
+                    await unitOfWork.ReleaseLeaderLock(nameof(DeadlineCheckService), cancellationToken);
+                }
+
                 await Task.Delay(_checkInterval, cancellationToken);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

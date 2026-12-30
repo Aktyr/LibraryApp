@@ -20,8 +20,9 @@ public class ExpireBorrowRequestsServiceTests
         public TestableExpireService(
             IServiceProvider serviceProvider,
             ILogger<ExpireBorrowRequestsService> logger,
-            IOptionsMonitor<BorrowingSettings> settingsMonitor)
-            : base(serviceProvider, logger, settingsMonitor)
+            IOptionsMonitor<BorrowingSettings> settingsMonitor,
+            IServiceScopeFactory scopeFactory)
+            : base(serviceProvider, logger, settingsMonitor, scopeFactory)
         {
         }
 
@@ -128,7 +129,12 @@ public class ExpireBorrowRequestsServiceTests
 
         var logger = new Mock<ILogger<ExpireBorrowRequestsService>>();
 
-        var service = new TestableExpireService(sp, logger.Object, settingsMonitor.Object);
+        var scopeFactoryMock = new Mock<IServiceScopeFactory>();
+        var scopeMock = new Mock<IServiceScope>();
+        scopeMock.Setup(s => s.ServiceProvider).Returns(sp);
+        scopeFactoryMock.Setup(f => f.CreateScope()).Returns(scopeMock.Object);
+
+        var service = new TestableExpireService(sp, logger.Object, settingsMonitor.Object, scopeFactoryMock.Object);
         return (service, requestRepo, outboxRepo, audit, unitOfWork);
     }
 
