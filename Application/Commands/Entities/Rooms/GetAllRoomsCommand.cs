@@ -1,5 +1,5 @@
-﻿using LibApp.Core.DTO.Entities;
-using LibApp.Core.Responses.Entities;
+﻿using LibApp.Application.Helpers;
+using LibApp.Core.DTO.Entities;
 using LibApp.Core.Requests.Entities.Room;
 
 namespace LibApp.Application.Commands.Entities.Rooms;
@@ -62,10 +62,7 @@ public class GetAllRoomsCommand(IUnitOfWork unitOfWork)
             };
         }).ToArray();
 
-        return new RoomListResponse(
-            "Ok",
-            $"Found {roomListDtos.Length} rooms. Total: {totalCount}.",
-            roomListDtos,
-            totalCount);
+        return ResponseFactory.List<Room, RoomListDTO, RoomListResponse>(
+            roomListDtos, totalCount);
     }
 }
