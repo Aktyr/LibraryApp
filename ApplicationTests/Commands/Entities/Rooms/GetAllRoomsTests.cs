@@ -3,8 +3,6 @@
 [TestFixture]
 public class GetAllRoomsTests
 {
-    private static IConverter<Room, RoomDTO> Converter => new RoomDTOConverter();
-
     [Test]
     public async Task Execute_GetAllRoomsFromRepositoryWithRooms_ReturnsAllRooms()
     {
@@ -19,22 +17,25 @@ public class GetAllRoomsTests
             .ToList();
         await roomRepo.AddRangeAsync(rooms.AsEnumerable(), CancellationToken.None);
 
-        var getAllRooms = new GetAllRoomsCommand(unitOfWork, Converter);
-        var emptyRequest = new EmptyRequest();
+        var getAllRooms = new GetAllRoomsCommand(unitOfWork);
+        var request = new GetAllRoomsRequest { PageNumber = 1, PageSize = 20 };
 
         // Act
-        var result = await getAllRooms.Execute(emptyRequest, CancellationToken.None);
+        var result = await getAllRooms.Execute(request, CancellationToken.None);
+
         // Assert
         Assert.Multiple(() =>
         {
             Assert.That(result, Is.Not.Null);
-            Assert.That(result.Room, Has.Length.EqualTo(7));
+            Assert.That(result.Rooms, Has.Length.EqualTo(7));
+            Assert.That(result.TotalCount, Is.EqualTo(7));
+            Assert.That(result.Status, Is.EqualTo("Ok"));
 
-            for (int i = 0; i < rooms.Count; i++)
+            // Без RoomBook в списке — счётчики нулевые
+            foreach (var dto in result.Rooms)
             {
-                Assert.That(result.Room[i].Id, Is.EqualTo(rooms[i].Id.Value));
-                Assert.That(result.Room[i].Name, Is.EqualTo(rooms[i].Name));
-                Assert.That(result.Status, Is.EqualTo("Ok"));
+                Assert.That(dto.TotalBooks, Is.EqualTo(0));
+                Assert.That(dto.BorrowedCount, Is.EqualTo(0));
             }
         });
     }
@@ -44,28 +45,29 @@ public class GetAllRoomsTests
     {
         // Arrange
         var unitOfWork = new FakeUnitOfWork();
-        var roomRepo = (FakeRepository<Room>)unitOfWork.GetRepository<Room>();
-        var getAllRooms = new GetAllRoomsCommand(unitOfWork, Converter);
-        var emptyRequest = new EmptyRequest();
+        var getAllRooms = new GetAllRoomsCommand(unitOfWork);
+        var request = new GetAllRoomsRequest { PageNumber = 1, PageSize = 20 };
 
         // Act
-        var result = await getAllRooms.Execute(emptyRequest, CancellationToken.None);
+        var result = await getAllRooms.Execute(request, CancellationToken.None);
 
         // Assert
         Assert.Multiple(() =>
         {
             Assert.That(result, Is.Not.Null);
-            Assert.That(result.Room, Is.Not.Null);
-            Assert.That(result.Room, Has.Length.EqualTo(0));
+            Assert.That(result.Rooms, Is.Not.Null);
+            Assert.That(result.Rooms, Has.Length.EqualTo(0));
+            Assert.That(result.TotalCount, Is.EqualTo(0));
         });
     }
 
     [Test]
-    public async Task Execute_GetAllRoomsWithRoomBooks_ReturnsRoomsWithBookData()
+    public async Task Execute_GetAllRoomsWithRoomBooks_ReturnsAggregatedCounts()
     {
         // Arrange
         var unitOfWork = new FakeUnitOfWork();
         var roomRepo = (FakeRepository<Room>)unitOfWork.GetRepository<Room>();
+        var roomBookRepo = (FakeRepository<RoomBook>)unitOfWork.GetRepository<RoomBook>();
         var roomId = new Id(Guid.NewGuid());
         var bookId1 = new Id(Guid.NewGuid());
         var bookId2 = new Id(Guid.NewGuid());
@@ -76,17 +78,17 @@ public class GetAllRoomsTests
             Name = "Test Room",
             RoomBooks =
             [
-                new() {
+                new()
+                {
                     Id = new Id(Guid.NewGuid()),
                     BookCount = 5,
-                    // FK обязательны: RoomBookDTOConverter через BaseConverter мапит
-                    // по имени и без FK оставляет Guid.Empty (Id — record, null пропускается).
                     RoomId = roomId,
                     BookId = bookId1,
                     Book = new Book { Id = bookId1, Title = "Book 1" },
                     Room = new Room { Id = roomId, Name = "Test Room" }
                 },
-                new() {
+                new()
+                {
                     Id = new Id(Guid.NewGuid()),
                     BookCount = 3,
                     RoomId = roomId,
@@ -97,59 +99,85 @@ public class GetAllRoomsTests
             ]
         };
         await roomRepo.AddRangeAsync([room], CancellationToken.None);
+        await roomBookRepo.AddRangeAsync(room.RoomBooks.ToList(), CancellationToken.None);
 
-        var getAllRooms = new GetAllRoomsCommand(unitOfWork, Converter);
-        var emptyRequest = new EmptyRequest();
+        var getAllRooms = new GetAllRoomsCommand(unitOfWork);
+        var request = new GetAllRoomsRequest { PageNumber = 1, PageSize = 20 };
 
         // Act
-        var result = await getAllRooms.Execute(emptyRequest, CancellationToken.None);
+        var result = await getAllRooms.Execute(request, CancellationToken.None);
 
         // Assert
         Assert.Multiple(() =>
         {
-            Assert.That(result.Room, Has.Length.EqualTo(1));
-
-            var roomBookList = result.Room[0].RoomBook.ToList();
-            Assert.That(roomBookList[0].RoomId, Is.EqualTo(roomId.Value));
-            Assert.That(roomBookList[0].BookId, Is.EqualTo(bookId1.Value));
-            Assert.That(roomBookList[1].RoomId, Is.EqualTo(roomId.Value));
-            Assert.That(roomBookList[1].BookId, Is.EqualTo(bookId2.Value));
+            Assert.That(result.Rooms, Has.Length.EqualTo(1));
+            var roomDto = result.Rooms[0];
+            Assert.That(roomDto.Id, Is.EqualTo(roomId.Value));
+            Assert.That(roomDto.Name, Is.EqualTo("Test Room"));
+            // TotalBooks = 5 + 3 = 8
+            Assert.That(roomDto.TotalBooks, Is.EqualTo(8));
+            // BorrowedCount = 0 (оба новых)
+            Assert.That(roomDto.BorrowedCount, Is.EqualTo(0));
+            Assert.That(result.Status, Is.EqualTo("Ok"));
         });
     }
 
     [Test]
-    public async Task Execute_GetAllRoomsWithEmptyRoomBooks_ReturnsRoomsWithEmptyCollections()
+    public async Task Execute_GetAllRoomsWithPagination_ReturnsPage()
+    {
+        // Arrange
+        var unitOfWork = new FakeUnitOfWork();
+        var roomRepo = (FakeRepository<Room>)unitOfWork.GetRepository<Room>();
+        var rooms = new Bogus.Faker<Room>()
+            .RuleFor(x => x.Id, f => new Id(Guid.NewGuid()))
+            .RuleFor(x => x.Name, f => f.Name.FirstName())
+            .RuleFor(x => x.RoomBooks, f => [])
+            .Generate(25)
+            .ToList();
+        await roomRepo.AddRangeAsync(rooms.AsEnumerable(), CancellationToken.None);
+
+        var getAllRooms = new GetAllRoomsCommand(unitOfWork);
+
+        // Страница 2, размер 10
+        var request = new GetAllRoomsRequest { PageNumber = 2, PageSize = 10 };
+
+        // Act
+        var result = await getAllRooms.Execute(request, CancellationToken.None);
+
+        // Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.TotalCount, Is.EqualTo(25));
+            Assert.That(result.Rooms, Has.Length.EqualTo(10)); // стр. 2: строки 11-20
+        });
+    }
+
+    [Test]
+    public async Task Execute_GetAllRoomsWithSearch_FiltersByName()
     {
         // Arrange
         var unitOfWork = new FakeUnitOfWork();
         var roomRepo = (FakeRepository<Room>)unitOfWork.GetRepository<Room>();
         var rooms = new List<Room>
         {
-            new() {
-                Id = new Id(Guid.NewGuid()),
-                Name = "Room 1",
-                RoomBooks = []
-            },
-            new() {
-                Id = new Id(Guid.NewGuid()),
-                Name = "Room 2",
-                RoomBooks = []
-            }
+            new() { Id = new Id(Guid.NewGuid()), Name = "Читальный зал", RoomBooks = [] },
+            new() { Id = new Id(Guid.NewGuid()), Name = "Холл", RoomBooks = [] },
+            new() { Id = new Id(Guid.NewGuid()), Name = "Архив", RoomBooks = [] }
         };
         await roomRepo.AddRangeAsync(rooms.AsEnumerable(), CancellationToken.None);
 
-        var getAllRooms = new GetAllRoomsCommand(unitOfWork, Converter);
-        var emptyRequest = new EmptyRequest();
+        var getAllRooms = new GetAllRoomsCommand(unitOfWork);
+        var request = new GetAllRoomsRequest { Query = "зал", PageNumber = 1, PageSize = 20 };
 
         // Act
-        var result = await getAllRooms.Execute(emptyRequest, CancellationToken.None);
+        var result = await getAllRooms.Execute(request, CancellationToken.None);
 
         // Assert
         Assert.Multiple(() =>
         {
-            Assert.That(result.Room, Has.Length.EqualTo(2));
-            Assert.That(result.Room[0].RoomBook, Is.Empty);
-            Assert.That(result.Room[1].RoomBook, Is.Empty);
+            Assert.That(result.TotalCount, Is.EqualTo(1));
+            Assert.That(result.Rooms, Has.Length.EqualTo(1));
+            Assert.That(result.Rooms[0].Name, Is.EqualTo("Читальный зал"));
         });
     }
 
@@ -165,19 +193,19 @@ public class GetAllRoomsTests
             .RuleFor(x => x.RoomBooks, f => [])
             .Generate(3)
             .ToList();
-        await roomRepo.AddRangeAsync(rooms.AsEnumerable());
+        await roomRepo.AddRangeAsync(rooms.AsEnumerable(), CancellationToken.None);
 
-        var getAllRooms = new GetAllRoomsCommand(unitOfWork, Converter);
-        var emptyRequest = new EmptyRequest();
+        var getAllRooms = new GetAllRoomsCommand(unitOfWork);
+        var request = new GetAllRoomsRequest { PageNumber = 1, PageSize = 20 };
 
         // Act
-        var result = await getAllRooms.Execute(emptyRequest, CancellationToken.None);
+        var result = await getAllRooms.Execute(request, CancellationToken.None);
 
         // Assert
         Assert.Multiple(() =>
         {
-            Assert.That(result.Room, Has.Length.EqualTo(3));
-            // Косвенная проверка: если GetWithoutTracking работает, данные возвращаются
+            Assert.That(result.Rooms, Has.Length.EqualTo(3));
+            Assert.That(result.TotalCount, Is.EqualTo(3));
         });
     }
 }

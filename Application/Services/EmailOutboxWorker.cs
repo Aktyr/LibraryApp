@@ -56,7 +56,7 @@ public class EmailOutboxWorker(
         var sql = $$"""
             SELECT id, "CreatedAt", "ProcessedAt", "Status", "EmailTo", "Subject", "Body",
                    "IsHtml", "Attempts", "MaxAttempts", "LastError", "NextAttemptAt", "MessageType"
-            FROM library."OutboxMessage"
+            FROM library."OutboxMessages"
             WHERE "Status" = 'Pending'
               AND ("NextAttemptAt" IS NULL OR "NextAttemptAt" <= @p0)
             ORDER BY "CreatedAt"

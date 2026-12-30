@@ -17,8 +17,21 @@ public static class RoomsProxyEndpoints
     }
 
     private static Task<IResult> GetAllAsync(
+        string? query,
+        int? pageNumber,
+        int? pageSize,
         IHttpClientFactory httpFactory, CancellationToken ct)
-        => ProxyForwarder.ForwardAsync(httpFactory, HttpMethod.Get, "/api/rooms", null, ct);
+    {
+        var qs = new List<string>();
+        if (!string.IsNullOrWhiteSpace(query))
+            qs.Add($"query={Uri.EscapeDataString(query)}");
+        if (pageNumber.HasValue) qs.Add($"pageNumber={pageNumber.Value}");
+        if (pageSize.HasValue) qs.Add($"pageSize={pageSize.Value}");
+
+        var qsStr = qs.Count > 0 ? "?" + string.Join("&", qs) : "";
+        return ProxyForwarder.ForwardAsync(httpFactory, HttpMethod.Get,
+            $"/api/rooms{qsStr}", null, ct);
+    }
 
     private static Task<IResult> GetAvailableBooksAsync(
         Guid? userId,

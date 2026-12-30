@@ -1,8 +1,11 @@
-﻿namespace BlazorWeb.Client.Services.Interfaces;
+﻿using LibApp.Core.Requests.Entities.Room;
+using LibApp.Core.Responses.Entities;
+
+namespace BlazorWeb.Client.Services.Interfaces;
 
 public interface IRoomApiClient
 {
-    Task<RoomResponse> GetAllRoomsAsync(CancellationToken ct = default);
+    Task<RoomListResponse> GetAllRoomsAsync(GetAllRoomsRequest request, CancellationToken ct = default);
     Task<AvailableRoomBookResponse> GetAvailableRoomBooksAsync(GetAvailableRoomBooksRequest request, CancellationToken ct = default);
     Task<RoomResponse> GetRoomByIdAsync(Guid id, CancellationToken ct = default);
     Task<BasicCreateDeleteResponse> CreateRoomAsync(CreateRoomRequest request, CancellationToken ct = default);

@@ -7,7 +7,20 @@ public class RoomEndpoints : EndpointBase
 {
     [HttpGet]
     [EnumAuthorize(UserRole.Reader)]
-    public async Task<IResult> GetAll(GetAllRoomsCommand command, CancellationToken ct) => Results.Ok(await command.Execute(new EmptyRequest(), ct));
+    public async Task<IResult> GetAll(
+        [FromQuery] string? query,
+        [FromQuery] int? pageNumber,
+        [FromQuery] int? pageSize,
+        GetAllRoomsCommand command, CancellationToken ct)
+    {
+        var request = new GetAllRoomsRequest
+        {
+            Query = query,
+            PageNumber = pageNumber ?? 1,
+            PageSize = pageSize ?? 20
+        };
+        return Results.Ok(await command.Execute(request, ct));
+    }
 
     /// <summary>
     /// Страница экземпляров, доступных для выдачи. Используется модалкой

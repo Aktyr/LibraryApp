@@ -1,4 +1,7 @@
-﻿namespace WebAPI.Endpoints.MinimalAPI;
+﻿using LibApp.Core.Requests.Entities.Room;
+using LibApp.Core.Responses.Entities;
+
+namespace WebAPI.Endpoints.MinimalAPI;
 
 [Obsolete("This class is deprecated. Use the HybridAPI.")]
 public static class Endpoints
@@ -106,9 +109,17 @@ public static class Endpoints
 
         #region Rooms 
         var rooms = app.MapGroup("/api/rooms").RequireRoles(UserRole.Admin, UserRole.Librarian).WithTags(_roomsGroup);
-        rooms.MapGet("/", async (IServiceProvider sp, CancellationToken ct) =>
+        rooms.MapGet("/", async (
+            string? query, int? pageNumber, int? pageSize,
+            IServiceProvider sp, CancellationToken ct) =>
         {
-            var result = await MinimalApiController.ExecuteAsync<GetAllRoomsCommand, EmptyRequest, RoomResponse>(sp, new EmptyRequest(), ct);
+            var request = new GetAllRoomsRequest
+            {
+                Query = query,
+                PageNumber = pageNumber ?? 1,
+                PageSize = pageSize ?? 20
+            };
+            var result = await MinimalApiController.ExecuteAsync<GetAllRoomsCommand, GetAllRoomsRequest, RoomListResponse>(sp, request, ct);
             return Results.Ok(result);
         }).RequireRoles(UserRole.Reader);
         rooms.MapGet("/{id}", async (Guid id, IServiceProvider sp, CancellationToken ct) =>
