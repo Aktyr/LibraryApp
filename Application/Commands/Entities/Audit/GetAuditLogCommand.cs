@@ -63,11 +63,8 @@ public class GetAuditLogCommand(IUnitOfWork unitOfWork)
             Details = x.Details
         }).ToArray();
 
-        return new AuditLogResponse(
-            "Ok",
-            $"Found {dtos.Length} audit records. Total: {totalCount}.",
-            dtos,
-            totalCount);
+        return ResponseFactory.List<AuditLog, AuditLogDTO, AuditLogResponse>(
+            dtos, totalCount);
     }
 
     private static IQueryable<AuditLog> ApplyFilters(

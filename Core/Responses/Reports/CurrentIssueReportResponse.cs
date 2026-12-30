@@ -4,4 +4,5 @@
 public record CurrentIssueReportResponse(
     string Status,
     string Message,
-    CurrentIssueReportDTO[] Data) : IGetResponse;
+    CurrentIssueReportDTO[] Data,
+    int TotalCount = 0) : IGetResponse;

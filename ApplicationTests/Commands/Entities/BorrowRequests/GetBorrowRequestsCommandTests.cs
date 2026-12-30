@@ -73,7 +73,7 @@ public class GetBorrowRequestsCommandTests
         Assert.Multiple(() =>
         {
             Assert.That(result.Status, Is.EqualTo("Ok"));
-            Assert.That(result.Message, Does.Contain("Found 0 borrow requests. Total: 0."));
+            Assert.That(result.Message, Does.Contain("Showing 0 of 0"));
             Assert.That(result.Data, Is.Empty);
             Assert.That(result.TotalCount, Is.Zero);
         });

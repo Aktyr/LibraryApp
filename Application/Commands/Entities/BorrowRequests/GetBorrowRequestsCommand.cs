@@ -84,11 +84,8 @@ public class GetBorrowRequestsCommand(IUnitOfWork unitOfWork)
 
         // Response напрямую, не через ResponseFactory.Found: TotalCount — общее количество,
         // а не размер страницы. ResponseFactory подставил бы data.Length, что при пагинации неверно.
-        return new BorrowRequestResponse(
-            "Ok",
-            $"Found {dtos.Length} borrow requests. Total: {totalCount}.",
-            dtos,
-            totalCount);
+        return ResponseFactory.List<BorrowRequest, BorrowRequestDTO, BorrowRequestResponse>(
+            dtos, totalCount);
     }
 
     private static string JoinName(string lastName, string firstName, string? middleName)
