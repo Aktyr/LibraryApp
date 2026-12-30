@@ -3,5 +3,5 @@
 public record BookPopularityReportResponse(
     string Status,
     string Message,
-    BookPopularityReportDTO[] Data
-) : IGetResponse;
+    BookPopularityReportDTO[] Data,
+    int TotalCount = 0) : IGetResponse;
