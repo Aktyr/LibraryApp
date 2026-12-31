@@ -49,12 +49,6 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     /// <summary>Событие, вызываемое при вводе текста в поиск (для серверного поиска).</summary>
     [Parameter] public EventCallback<string> OnSearch { get; set; }
 
-    /// <summary>
-    /// Дополнительные колонки, доступные только в окне фильтра и не отображаемые в таблице.
-    /// Нужны для серверных фильтров, которым нет соответствия среди колонок данных, например периода.
-    /// </summary>
-    [Parameter] public IReadOnlyList<DataGridColumn<TItem>> FilterColumns { get; set; } = Array.Empty<DataGridColumn<TItem>>();
-
     /// <summary>Событие изменения набора чип-фильтров: добавление, изменение, удаление или очистка.</summary>
     [Parameter] public EventCallback<IReadOnlyList<FilterClause>> OnFiltersChanged { get; set; }
 
@@ -65,7 +59,6 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     [Parameter] public bool ShowClearSelection { get; set; } = true;
     [Parameter] public bool ShowResetSort { get; set; } = true;
     [Parameter] public bool ShowResetColumnWidths { get; set; } = true;
-    [Parameter] public bool ShowFilterMenu { get; set; } = true;
     [Parameter] public bool ShowExport { get; set; } = true;
     [Parameter] public string ExportFileName { get; set; } = "export";
 
@@ -274,7 +267,8 @@ public partial class DataGrid<TItem> : IAsyncDisposable
 
     private bool EvalClause(TItem item, FilterClause c)
     {
-        var col = Columns.FirstOrDefault(x => x.Id == c.ColumnId);
+        var col = Columns.FirstOrDefault(x => x.Id == c.ColumnId
+                                          || x.ServerSortKey == c.ColumnId);
         if (col is null) return true;
 
         object? raw = col.Value?.Invoke(item);
@@ -393,7 +387,11 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         currentPage = 1;
 
         if (IsServerSidePaging) await RequestPageAsync();
-        else RefreshFiltered();
+        else
+        {
+            RefreshFiltered();
+            StateHasChanged();
+        }
     }
 
     private async Task ResetSort()
@@ -819,7 +817,8 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         }
 
         return OnPageRequest.InvokeAsync(
-            new DataGridPageRequest(currentPage, _pageSize, sortColumn, sortDescending));
+            new DataGridPageRequest(currentPage, _pageSize, sortColumn, sortDescending,
+                filterClauses.Select(c => c.Clone()).ToList()));
     }
 
     private async Task OnPageSizeChanged(ChangeEventArgs e)
@@ -850,9 +849,10 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     private void OpenNewFilter()
     {
         editingIndex = -1;
+        var firstCol = FilterableColumns().FirstOrDefault();
         editingClause = new FilterClause
         {
-            ColumnId = FilterableColumns().FirstOrDefault()?.Id ?? "",
+            ColumnId = GetFilterKey(firstCol) ?? "",
             Operator = FilterOperator.Contains
         };
         NormalizeOperatorForColumn(); operatorMenuOpen = false; filterMenuVisible = true;
@@ -868,7 +868,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         filterClauses.Remove(c);
         currentPage = 1;
         RefreshFiltered();
-        await NotifyFiltersChangedAsync();
+        await NotifyFiltersOrPageRequestAsync();
     }
 
     private async Task ClearFilters()
@@ -876,7 +876,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         filterClauses.Clear();
         currentPage = 1;
         RefreshFiltered();
-        await NotifyFiltersChangedAsync();
+        await NotifyFiltersOrPageRequestAsync();
     }
 
     private async Task ApplyFilter()
@@ -893,7 +893,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         if (editingIndex >= 0 && editingIndex < filterClauses.Count) filterClauses[editingIndex] = editingClause.Clone();
         else filterClauses.Add(editingClause.Clone());
         CloseFilterMenu(); currentPage = 1; RefreshFiltered(); StateHasChanged();
-        await NotifyFiltersChangedAsync();
+        await NotifyFiltersOrPageRequestAsync();
     }
 
     private void OnColumnChanged(ChangeEventArgs e) { editingClause.ColumnId = e.Value?.ToString() ?? ""; NormalizeOperatorForColumn(); }
@@ -905,11 +905,28 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     #region Вспомогательные методы фильтра
 
     private IEnumerable<DataGridColumn<TItem>> FilterableColumns()
-        => Columns.Concat(FilterColumns).Where(c => c.CanFilter);
+        => Columns.Where(c => c.CanFilter);
 
     private DataGridColumn<TItem>? CurrentEditingColumn()
-        => FilterableColumns().FirstOrDefault(c => c.Id == editingClause.ColumnId)
-           ?? Columns.FirstOrDefault(c => c.Id == editingClause.ColumnId);
+        => FilterableColumns().FirstOrDefault(c => c.Id == editingClause.ColumnId
+                                              || c.ServerSortKey == editingClause.ColumnId)
+           ?? Columns.FirstOrDefault(c => c.Id == editingClause.ColumnId
+                                        || c.ServerSortKey == editingClause.ColumnId);
+
+    private string? GetFilterKey(DataGridColumn<TItem>? col)
+        => col is null ? null : col.ServerSortKey ?? col.Id;
+
+    private async Task NotifyFiltersOrPageRequestAsync()
+    {
+        if (IsServerSidePaging)
+        {
+            await RequestPageAsync();
+        }
+        else
+        {
+            await NotifyFiltersChangedAsync();
+        }
+    }
 
     private async Task NotifyFiltersChangedAsync()
         => await OnFiltersChanged.InvokeAsync(filterClauses.Select(c => c.Clone()).ToList());
@@ -984,8 +1001,10 @@ public partial class DataGrid<TItem> : IAsyncDisposable
 
     private string FormatChip(FilterClause c)
     {
-        var col = FilterableColumns().FirstOrDefault(x => x.Id == c.ColumnId)
-                  ?? Columns.FirstOrDefault(x => x.Id == c.ColumnId);
+        var col = FilterableColumns().FirstOrDefault(x => x.Id == c.ColumnId
+                                                       || x.ServerSortKey == c.ColumnId)
+                  ?? Columns.FirstOrDefault(x => x.Id == c.ColumnId
+                                               || x.ServerSortKey == c.ColumnId);
         var title = col?.Title ?? "?";
         if (IsValueless(c.Operator)) return $"{title} {OperatorMenuLabel(c.Operator)}";
         if (c.Operator == FilterOperator.Between)

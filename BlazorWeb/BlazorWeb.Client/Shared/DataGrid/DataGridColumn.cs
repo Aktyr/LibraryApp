@@ -8,11 +8,26 @@ namespace BlazorWeb.Components.Shared.DataGrid;
 /// </summary>
 public class DataGridColumn<TItem>
 {
+    private string? _id;
+
     /// <summary>
     /// Уникальный идентификатор колонки.
     /// Используется для хранения ширины, состояния сортировки и фильтров.
+    /// Если не задан явно, генерируется стабильно из <see cref="Title"/>.
     /// </summary>
-    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    public string Id
+    {
+        get => _id ?? MakeStableId(Title);
+        set => _id = value;
+    }
+
+    private static string MakeStableId(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            return Guid.NewGuid().ToString("N");
+        var clean = string.Concat(title.Where(c => char.IsLetterOrDigit(c) || c == '_'));
+        return clean.Length > 0 ? clean : Guid.NewGuid().ToString("N");
+    }
 
     /// <summary>Заголовок колонки.</summary>
     public string Title { get; set; } = "";
