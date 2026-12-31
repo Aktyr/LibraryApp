@@ -45,19 +45,24 @@ public static class FilterClauseExtensions
 
     /// <summary>
     /// Извлекает строковое значение из условия по колонке (для фильтров с литералом).
+    /// Принимает как операторы с литералом (Contains/StartsWith/EndsWith/Equals/...),
+    /// так и «без оператора» (как для дат) — несуществующий/пустой оператор даёт null.
     /// </summary>
     public static string? GetStringValue(this IReadOnlyList<FilterClause> clauses, string columnId)
     {
         var clause = clauses.FirstOrDefault(c => c.ColumnId == columnId);
         if (clause is null) return null;
-        if (clause.Operator is FilterOperator.Contains or FilterOperator.StartsWith or FilterOperator.EndsWith
-            or FilterOperator.Equals or FilterOperator.NotEquals
-            or FilterOperator.Greater or FilterOperator.GreaterOrEqual
-            or FilterOperator.Less or FilterOperator.LessOrEqual)
-        {
-            return string.IsNullOrWhiteSpace(clause.Value) ? null : clause.Value;
-        }
-        return null;
+
+        // Если оператор «не требует значения» — фильтр не применяется.
+        if (clause.Operator is FilterOperator.IsEmpty or FilterOperator.IsNotEmpty
+            or FilterOperator.IsTrue or FilterOperator.IsFalse)
+            return null;
+
+        // Для операторов сравнения/потомка строк нужно текст, иначе null.
+        if (clause.Operator is FilterOperator.In or FilterOperator.NotIn)
+            return null;
+
+        return string.IsNullOrWhiteSpace(clause.Value) ? null : clause.Value;
     }
 
     /// <summary>
@@ -67,6 +72,17 @@ public static class FilterClauseExtensions
     {
         var text = clauses.GetStringValue(columnId);
         if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
+            return value;
+        return null;
+    }
+
+    /// <summary>
+    /// Извлекает Guid из условия по колонке. Нет значения — null.
+    /// </summary>
+    public static Guid? GetGuidValue(this IReadOnlyList<FilterClause> clauses, string columnId)
+    {
+        var text = clauses.GetStringValue(columnId);
+        if (Guid.TryParse(text, out var value))
             return value;
         return null;
     }

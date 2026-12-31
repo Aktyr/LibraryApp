@@ -816,6 +816,9 @@ public partial class DataGrid<TItem> : IAsyncDisposable
             sortDescending = !sort.Ascending;
         }
 
+        // DIAGNOSTICA (на время отладки): реальные фильтры, которые уходят в OnPageRequest.
+        Console.WriteLine($"[DataGrid] RequestPage page={currentPage} size={_pageSize} sort={sortColumn} desc={sortDescending} filters={filterClauses.Count}: [{string.Join("; ", filterClauses.Select(c => $"{c.ColumnId}:{c.Operator}:{c.Value}"))}]");
+
         return OnPageRequest.InvokeAsync(
             new DataGridPageRequest(currentPage, _pageSize, sortColumn, sortDescending,
                 filterClauses.Select(c => c.Clone()).ToList()));
@@ -881,6 +884,8 @@ public partial class DataGrid<TItem> : IAsyncDisposable
 
     private async Task ApplyFilter()
     {
+        // DIAGNOSTICA (на время отладки): что реально приходит в фильтр.
+        Console.WriteLine($"[DataGrid] ApplyFilter col={editingClause.ColumnId} op={editingClause.Operator} value=[{editingClause.Value}] value2=[{editingClause.Value2}]");
         if (string.IsNullOrEmpty(editingClause.ColumnId)) { CloseFilterMenu(); return; }
         if (editingClause.Operator == FilterOperator.Between)
         {
@@ -897,6 +902,13 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     }
 
     private void OnColumnChanged(ChangeEventArgs e) { editingClause.ColumnId = e.Value?.ToString() ?? ""; NormalizeOperatorForColumn(); }
+
+    private void OnInputValue(ChangeEventArgs e)
+    {
+        // DIAGNOSTICA (на время отладки): реально приходит ли текст из input.
+        Console.WriteLine($"[DataGrid] Input col={editingClause.ColumnId} type={InputType()} value=[{e.Value}]");
+        editingClause.Value = e.Value?.ToString();
+    }
     private void SelectOperator(FilterOperator op) { editingClause.Operator = op; if (IsValueless(op)) { editingClause.Value = null; editingClause.Value2 = null; } if (op != FilterOperator.Between) editingClause.Value2 = null; operatorMenuOpen = false; }
     private void ToggleOperatorMenu() => operatorMenuOpen = !operatorMenuOpen;
 
@@ -920,6 +932,10 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     {
         if (IsServerSidePaging)
         {
+            // В серверном режиме данные подгружает страница через OnPageRequest,
+            // который получает filterClauses. Сразу же уведомляем и OnFiltersChanged,
+            // чтобы страницы, которые читают фильтры самому (как /users), тоже успели обновиться.
+            await OnFiltersChanged.InvokeAsync(filterClauses.Select(c => c.Clone()).ToList());
             await RequestPageAsync();
         }
         else
