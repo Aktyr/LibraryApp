@@ -357,6 +357,118 @@ public class GetAllUsersQueryTests
         });
     }
 
+    [Test]
+    public async Task Execute_SortByNearestReturnAsc_DeadlinesFirstThenName()
+    {
+        // Arrange
+        var unitOfWork = new FakeUnitOfWork();
+        var userRepo = (FakeRepository<User>)unitOfWork.GetRepository<User>();
+
+        var now = DateTime.UtcNow;
+        var noLoans = NewUser("Зайцев", "З", "z@test.ru"); // без активных выдач -> нет дедлайна
+        var soon = NewUser("Смирнов", "С", "s@test.ru");
+        soon.RoomBooks = [new UserRoomBook { Id = new Id(Guid.NewGuid()), Deadline = now.AddDays(5), ReturnDate = null }];
+        var earlier = NewUser("Кузнецов", "К", "k@test.ru");
+        earlier.RoomBooks = [new UserRoomBook { Id = new Id(Guid.NewGuid()), Deadline = now.AddDays(1), ReturnDate = null }];
+
+        await userRepo.AddRangeAsync(new[] { noLoans, soon, earlier }, CancellationToken.None);
+
+        var getAllUsersQuery = new GetAllUsersCommand(unitOfWork, Converter);
+        var request = new GetUsersRequest { SortBy = "nearestReturn", SortDescending = false };
+
+        // Act
+        var result = await getAllUsersQuery.Execute(request, CancellationToken.None);
+
+        // Assert
+        // В LINQ-to-Objects null sorts first in ascending order
+        Assert.That(result.Users.Select(u => u.LastName),
+            Is.EqualTo(new[] { "Зайцев", "Кузнецов", "Смирнов" }));
+    }
+
+    [Test]
+    public async Task Execute_SortByNearestReturnDesc_Reverse()
+    {
+        // Arrange
+        var unitOfWork = new FakeUnitOfWork();
+        var userRepo = (FakeRepository<User>)unitOfWork.GetRepository<User>();
+
+        var now = DateTime.UtcNow;
+        var noLoans = NewUser("Зайцев", "З", "z@test.ru");
+        var soon = NewUser("Смирнов", "С", "s@test.ru");
+        soon.RoomBooks = [new UserRoomBook { Id = new Id(Guid.NewGuid()), Deadline = now.AddDays(5), ReturnDate = null }];
+        var earlier = NewUser("Кузнецов", "К", "k@test.ru");
+        earlier.RoomBooks = [new UserRoomBook { Id = new Id(Guid.NewGuid()), Deadline = now.AddDays(1), ReturnDate = null }];
+
+        await userRepo.AddRangeAsync(new[] { noLoans, soon, earlier }, CancellationToken.None);
+
+        var getAllUsersCommand = new GetAllUsersCommand(unitOfWork, Converter);
+        var request = new GetUsersRequest { SortBy = "nearestReturn", SortDescending = true };
+
+        // Act
+        var result = await getAllUsersCommand.Execute(request, CancellationToken.None);
+
+        // Assert
+        // В LINQ-to-Objects null sorts last in descending order
+        Assert.That(result.Users.Select(u => u.LastName),
+            Is.EqualTo(new[] { "Смирнов", "Кузнецов", "Зайцев" }));
+    }
+
+    [Test]
+    public async Task Execute_SortByActiveLoansAsc_CountFirst()
+    {
+        // Arrange
+        var unitOfWork = new FakeUnitOfWork();
+        var userRepo = (FakeRepository<User>)unitOfWork.GetRepository<User>();
+
+        var noLoans = NewUser("Нет", "А", "a@test.ru"); // active = 0
+        var one = NewUser("Один", "Б", "b@test.ru");
+        one.RoomBooks = [new UserRoomBook { Id = new Id(Guid.NewGuid()), Deadline = DateTime.UtcNow.AddDays(5), ReturnDate = null }];
+        var two = NewUser("Два", "В", "c@test.ru");
+        two.RoomBooks = [
+            new UserRoomBook { Id = new Id(Guid.NewGuid()), Deadline = DateTime.UtcNow.AddDays(5), ReturnDate = null },
+            new UserRoomBook { Id = new Id(Guid.NewGuid()), Deadline = DateTime.UtcNow.AddDays(5), ReturnDate = null }];
+
+        await userRepo.AddRangeAsync(new[] { two, noLoans, one }, CancellationToken.None);
+
+        var getAllUsersQuery = new GetAllUsersCommand(unitOfWork, Converter);
+        var request = new GetUsersRequest { SortBy = "activeLoans", SortDescending = false };
+
+        // Act
+        var result = await getAllUsersQuery.Execute(request, CancellationToken.None);
+
+        // Assert
+        Assert.That(result.Users.Select(u => u.LastName),
+            Is.EqualTo(new[] { "Нет", "Один", "Два" }));
+    }
+
+    [Test]
+    public async Task Execute_SortByActiveLoansDesc_Reverse()
+    {
+        // Arrange
+        var unitOfWork = new FakeUnitOfWork();
+        var userRepo = (FakeRepository<User>)unitOfWork.GetRepository<User>();
+
+        var noLoans = NewUser("Нет", "А", "a@test.ru");
+        var one = NewUser("Один", "Б", "b@test.ru");
+        one.RoomBooks = [new UserRoomBook { Id = new Id(Guid.NewGuid()), Deadline = DateTime.UtcNow.AddDays(5), ReturnDate = null }];
+        var two = NewUser("Два", "В", "c@test.ru");
+        two.RoomBooks = [
+            new UserRoomBook { Id = new Id(Guid.NewGuid()), Deadline = DateTime.UtcNow.AddDays(5), ReturnDate = null },
+            new UserRoomBook { Id = new Id(Guid.NewGuid()), Deadline = DateTime.UtcNow.AddDays(5), ReturnDate = null }];
+
+        await userRepo.AddRangeAsync(new[] { noLoans, one, two }, CancellationToken.None);
+
+        var getAllUsersCommand = new GetAllUsersCommand(unitOfWork, Converter);
+        var request = new GetUsersRequest { SortBy = "activeLoans", SortDescending = true };
+
+        // Act
+        var result = await getAllUsersCommand.Execute(request, CancellationToken.None);
+
+        // Assert
+        Assert.That(result.Users.Select(u => u.LastName),
+            Is.EqualTo(new[] { "Два", "Один", "Нет" }));
+    }
+
     private static User NewUser(string lastName, string firstName, string email) => new()
     {
         Id = new Id(Guid.NewGuid()),

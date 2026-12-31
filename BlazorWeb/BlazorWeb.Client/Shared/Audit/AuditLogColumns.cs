@@ -29,7 +29,7 @@ public static class AuditLogColumns
                 Title = localizer["Audit.Column.Date"],
                 Width = 170,
                 FilterKind = FilterKind.Date,
-                CanFilter = false,
+                CanFilter = true,
                 Value = l => l.Timestamp,
                 FilterText = l => l.Timestamp.ToLocalTime().ToString("yyyy-MM-dd"),
                 ServerSortKey = "timestamp",
@@ -44,7 +44,7 @@ public static class AuditLogColumns
             {
                 Title = localizer["Audit.Column.User"],
                 Width = 220,
-                CanFilter = false,
+                CanFilter = true,
                 Value = l => l.UserName,
                 FilterText = l => l.UserName,
                 ServerSortKey = "user"
@@ -57,7 +57,7 @@ public static class AuditLogColumns
             {
                 Title = localizer["Audit.Column.Action"],
                 Width = 200,
-                CanFilter = false,
+                CanFilter = true,
                 Value = l => l.ActionType,
                 FilterKind = FilterKind.Enum,
                 EnumType = typeof(AuditActionType),
@@ -78,7 +78,7 @@ public static class AuditLogColumns
             {
                 Title = localizer["Audit.Column.Entity"],
                 Width = 130,
-                CanFilter = false,
+                CanFilter = true,
                 Value = l => l.EntityType,
                 ServerSortKey = "entity"
             },
@@ -87,7 +87,7 @@ public static class AuditLogColumns
                 Title = localizer["Audit.Column.EntityId"],
                 Width = 130,
                 Sortable = false,
-                CanFilter = false,
+                CanFilter = true,
                 Value = l => l.EntityId,
                 FilterText = l => l.EntityId?.ToString() ?? "",
                 Template = item => b => b.AddContent(0, item.EntityId.HasValue
@@ -99,7 +99,7 @@ public static class AuditLogColumns
                 Title = localizer["Audit.Column.Details"],
                 Width = 500,
                 Sortable = false,
-                CanFilter = false,
+                CanFilter = true,
                 Value = l => l.Details,
                 FilterText = l => l.Details ?? "",
                 // Template вместо Value: нужен title с полным текстом и CSS-ellipsis.
