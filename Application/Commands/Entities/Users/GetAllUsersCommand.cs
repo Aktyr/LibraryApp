@@ -52,19 +52,29 @@ public class GetAllUsersCommand(IUnitOfWork unitOfWork, IConverter<User, UserDTO
         if (!hasQuery && !role.HasValue && !status.HasValue && !nearestReturn.HasValue)
             return null;
 
+        // Пороговая дата вычисляется один раз вне лямбды-выражения.
         var thresholdDate = nearestReturn.HasValue
             ? DateTime.UtcNow.AddDays(nearestReturn.Value)
             : (DateTime?)null;
 
         return u =>
+            // Текстовый поиск по ФИО, email и контактной информации
             (!hasQuery ||
                 u.LastName.ToLower().Contains(query!) ||
                 u.FirstName.ToLower().Contains(query!) ||
                 u.MiddleName.ToLower().Contains(query!) ||
                 u.Email.ToLower().Contains(query!) ||
                 u.ContactInfo.ToLower().Contains(query!)) &&
+
+            // Фильтр по роли
             (!role.HasValue || u.Role == role.Value) &&
+
+            // Фильтр по статусу подписки
             (!status.HasValue || u.SubscriptionStatus == status.Value) &&
+
+            // Фильтр по ближайшему возврату: у пользователя должна быть
+            // хотя бы одна активная выдача с дедлайном, и все такие дедлайны
+            // должны удовлетворять выбранному оператору сравнения
             (!nearestReturn.HasValue ||
                 (u.RoomBooks.Any(rb => rb.ReturnDate == null && rb.Deadline.HasValue) &&
                  (
@@ -92,32 +102,26 @@ public class GetAllUsersCommand(IUnitOfWork unitOfWork, IConverter<User, UserDTO
 
         return request.SortBy?.ToLowerInvariant() switch
         {
-            "email" => desc
-                ? q => q.OrderByDescending(u => u.Email)
-                : q => q.OrderBy(u => u.Email),
-            "role" => desc
-                ? q => q.OrderByDescending(u => u.Role)
-                : q => q.OrderBy(u => u.Role),
-            "status" => desc
-                ? q => q.OrderByDescending(u => u.SubscriptionStatus)
-                : q => q.OrderBy(u => u.SubscriptionStatus),
-            "nearestreturn" => desc
-                ? q => q.OrderByDescending(u => u.RoomBooks
+            "email" => OrderBy(u => u.Email, desc),
+            "role" => OrderBy(u => u.Role, desc),
+            "status" => OrderBy(u => u.SubscriptionStatus, desc),
+            "nearestreturn" => OrderBy(
+                u => u.RoomBooks
                     .Where(rb => rb.ReturnDate == null && rb.Deadline.HasValue)
-                    .Select(rb => (DateTime?)rb.Deadline).Min())
-                    .ThenBy(u => u.LastName).ThenBy(u => u.FirstName)
-                : q => q.OrderBy(u => u.RoomBooks
-                    .Where(rb => rb.ReturnDate == null && rb.Deadline.HasValue)
-                    .Select(rb => (DateTime?)rb.Deadline).Min())
-                    .ThenBy(u => u.LastName).ThenBy(u => u.FirstName),
-            "activeloans" => desc
-                ? q => q.OrderByDescending(u => u.RoomBooks.Count(rb => rb.ReturnDate == null))
-                    .ThenBy(u => u.LastName).ThenBy(u => u.FirstName)
-                : q => q.OrderBy(u => u.RoomBooks.Count(rb => rb.ReturnDate == null))
-                    .ThenBy(u => u.LastName).ThenBy(u => u.FirstName),
-            _ => desc
-                ? q => q.OrderByDescending(u => u.LastName).ThenByDescending(u => u.FirstName)
-                : q => q.OrderBy(u => u.LastName).ThenBy(u => u.FirstName)
+                    .Select(rb => (DateTime?)rb.Deadline)
+                    .Min(), desc),
+            "activeloans" => OrderBy(
+                u => u.RoomBooks.Count(rb => rb.ReturnDate == null), desc),
+            _ => OrderBy(u => u.LastName, desc),
         };
+
+        /// <summary>Сортировка по ключу с досортировкой по фамилии и имени.</summary>
+        static Func<IQueryable<User>, IOrderedQueryable<User>> OrderBy<TKey>(
+            Expression<Func<User, TKey>> keySelector, bool descending)
+        {
+            return descending
+                ? q => q.OrderByDescending(keySelector).ThenBy(u => u.LastName).ThenBy(u => u.FirstName)
+                : q => q.OrderBy(keySelector).ThenBy(u => u.LastName).ThenBy(u => u.FirstName);
+        }
     }
 }

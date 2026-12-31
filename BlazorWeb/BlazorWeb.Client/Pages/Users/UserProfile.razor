@@ -215,7 +215,7 @@ else
                       PageSize="10"
                       Columns="ActiveColumns"
                       Actions="activeActions"
-                      Hint="@L["UserProfile.ActiveHint"]"
+                      
                       SelectionMode="DataGridSelectionMode.Multiple"
                       OnRowDoubleClick="OnActiveRowDoubleClick" />
         }
@@ -493,7 +493,7 @@ else
                   OnSearch="OnAvailableSearch"
                   ShowFilterMenu="false"
                   ShowExport="false"
-                  Hint="@L["UserProfile.AvailableHint"]"
+                  
                   SelectionMode="DataGridSelectionMode.Single"
                   OnRowDoubleClick="OpenBorrowDialog" />
     </ChildContent>
@@ -507,7 +507,7 @@ else
                   PageSize="10"
                   Columns="historyColumns"
                   Actions="historyActions"
-                  Hint="@L["UserProfile.HistoryHint"]"
+                  
                   SelectionMode="DataGridSelectionMode.Multiple" />
     </ChildContent>
     <Footer>
@@ -529,7 +529,7 @@ else
                   ShowFilterMenu="false"
                   ShowExport="false"
                   IsLoading="@auditLoading"
-                  Hint="@L["AuditReport.Hint"]"
+                  
                   SelectionMode="DataGridSelectionMode.Multiple"
                   OnRowDoubleClick="OpenAuditDetails" />
     </ChildContent>

@@ -86,9 +86,9 @@ public static class AuditLogColumns
             {
                 Title = localizer["Audit.Column.EntityId"],
                 Width = 130,
-                Sortable = false,
                 CanFilter = true,
                 Value = l => l.EntityId,
+                ServerSortKey = "entityId",
                 FilterText = l => l.EntityId?.ToString() ?? "",
                 Template = item => b => b.AddContent(0, item.EntityId.HasValue
                     ? item.EntityId.Value.ToString("N")[..8]
@@ -98,9 +98,9 @@ public static class AuditLogColumns
             {
                 Title = localizer["Audit.Column.Details"],
                 Width = 500,
-                Sortable = false,
                 CanFilter = true,
                 Value = l => l.Details,
+                ServerSortKey = "details",
                 FilterText = l => l.Details ?? "",
                 // Template вместо Value: нужен title с полным текстом и CSS-ellipsis.
                 // Value оставлен для фильтрации.

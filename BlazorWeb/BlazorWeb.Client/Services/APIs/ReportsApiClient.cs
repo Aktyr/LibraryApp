@@ -21,15 +21,21 @@ public class ReportsApiClient(HttpClient http) : IReportsApiClient
 
     public async Task<UserActivityReportResponse> GetUserActivityAsync(
         bool onlyWithOverdue = false, bool onlyActive = false,
-        DateTime? fromDate = null, DateTime? toDate = null, CancellationToken ct = default)
+        DateTime? fromDate = null, DateTime? toDate = null,
+        int? pageNumber = null, int? pageSize = null, string? sortBy = null, bool? sortDescending = null,
+        CancellationToken ct = default)
     {
         var query = $"?onlyWithOverdue={onlyWithOverdue}&onlyActive={onlyActive}";
         if (fromDate.HasValue) query += $"&fromDate={fromDate.Value:yyyy-MM-dd}";
         if (toDate.HasValue) query += $"&toDate={toDate.Value:yyyy-MM-dd}";
+        if (pageNumber.HasValue) query += $"&pageNumber={pageNumber.Value}";
+        if (pageSize.HasValue) query += $"&pageSize={pageSize.Value}";
+        if (!string.IsNullOrWhiteSpace(sortBy)) query += $"&sortBy={Uri.EscapeDataString(sortBy)}";
+        if (sortDescending == true) query += "&sortDescending=true";
 
         return await http.GetFromJsonAsync<UserActivityReportResponse>(
                    $"{BasePath}/user-activity{query}", ct)
-               ?? new UserActivityReportResponse("Error", "Empty response", []);
+                ?? new UserActivityReportResponse("Error", "Empty response", [], 0);
     }
 
     public async Task<CurrentIssueReportResponse> GetCurrentIssuesAsync(CancellationToken ct = default)

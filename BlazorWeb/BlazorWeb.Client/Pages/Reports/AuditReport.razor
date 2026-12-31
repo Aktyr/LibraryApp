@@ -44,11 +44,12 @@ else
               TotalCount="totalCount"
               IsServerSidePaging="true"
               OnPageRequest="OnPageRequest"
+              OnFiltersChanged="OnFiltersChanged"
               OnSearch="OnSearch"
               ShowExport="true"
               IsLoading="isLoading"
               Columns="columns"
-              Hint="@L["AuditReport.Hint"]"
+              
               SelectionMode="DataGridSelectionMode.Multiple"
               OnRowDoubleClick="OpenDetails" />
 }
@@ -72,6 +73,8 @@ else
     private DateTime? fromDate;
     private DateTime? toDate;
     private AuditActionType? actionFilter;
+    private Guid? entityIdFilter;
+    private string? detailsFilter;
     private CancellationTokenSource? loadCts;
 
     private List<DataGridColumn<AuditLogDTO>>? _columns;
@@ -95,6 +98,9 @@ else
         loadCts?.Cancel();
         loadCts?.Dispose();
 
+        // DIAGNOSTICA (на время отладки фильтров): лог реально уходящих параметров.
+        Console.WriteLine($"[AuditReport] GET page={pageNumber} pageSize={PageSizeValue} sortBy={sortBy} desc={sortDescending} entityId={entityIdFilter} detailsFilter={detailsFilter} action={actionFilter} from={fromDate} to={toDate} query={search}");
+
         var cts = new CancellationTokenSource();
         loadCts = cts;
         isLoading = true;
@@ -109,6 +115,8 @@ else
                 fromDate: fromDate,
                 toDate: toDate,
                 actionType: actionFilter,
+                entityId: entityIdFilter,
+                detailsFilter: detailsFilter,
                 query: search,
                 pageNumber: pageNumber,
                 pageSize: PageSizeValue,
@@ -149,6 +157,14 @@ else
         await LoadAsync(debounce: true);
     }
 
+    private async Task OnFiltersChanged(IReadOnlyList<FilterClause> filters)
+    {
+        // Серверная пагинация: данные грузит OnPageRequest (он получает те же фильтры).
+        // Оставляем на всякий случай: перезагружаем с первой страницы, чтобы чип сразу применился.
+        pageNumber = 1;
+        await LoadAsync();
+    }
+
     private async Task OnPageRequest(DataGridPageRequest request)
     {
         pageNumber = request.PageNumber;
@@ -160,6 +176,20 @@ else
         fromDate = from;
         toDate = to;
         actionFilter = request.Filters.GetEnumValue<AuditActionType>("action");
+
+        // Фильтры по конкретным колонкам: ключи совпадают с ServerSortKey в AuditLogColumns
+        // ("entityId", "details"). Читаем напрямую по значению чипа (любой оператор),
+        // чтобы не зависеть от конкретного оператора/типа колонки.
+        FilterClause? entityClause = request.Filters.FirstOrDefault(c => c.ColumnId == "entityId");
+        FilterClause? detailsClause = request.Filters.FirstOrDefault(c => c.ColumnId == "details");
+
+        entityIdFilter = entityClause is not null && !string.IsNullOrWhiteSpace(entityClause.Value)
+            && Guid.TryParse(entityClause.Value, out var parsedEntityId)
+            ? parsedEntityId
+            : null;
+        detailsFilter = detailsClause is not null && !string.IsNullOrWhiteSpace(detailsClause.Value)
+            ? detailsClause.Value
+            : null;
 
         await LoadAsync();
     }

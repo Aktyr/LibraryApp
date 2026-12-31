@@ -88,6 +88,18 @@ public class GetAuditLogCommand(IUnitOfWork unitOfWork)
         if (!string.IsNullOrWhiteSpace(request.EntityType))
             query = query.Where(l => l.EntityType == request.EntityType);
 
+        if (request.EntityId.HasValue)
+        {
+            var id = request.EntityId.Value;
+            query = query.Where(l => l.EntityId == id);
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.DetailsFilter))
+        {
+            var df = request.DetailsFilter.Trim().ToLower();
+            query = query.Where(l => l.Details != null && l.Details.ToLower().Contains(df));
+        }
+
         if (!string.IsNullOrWhiteSpace(request.Query))
         {
             var q = request.Query.Trim().ToLower();
@@ -115,6 +127,12 @@ public class GetAuditLogCommand(IUnitOfWork unitOfWork)
             "entity" => desc
                 ? query.OrderByDescending(l => l.EntityType).ThenByDescending(l => l.Id)
                 : query.OrderBy(l => l.EntityType).ThenBy(l => l.Id),
+            "entityid" => desc
+                ? query.OrderByDescending(l => l.EntityId).ThenByDescending(l => l.Id)
+                : query.OrderBy(l => l.EntityId).ThenBy(l => l.Id),
+            "details" => desc
+                ? query.OrderByDescending(l => l.Details).ThenByDescending(l => l.Id)
+                : query.OrderBy(l => l.Details).ThenBy(l => l.Id),
             // По умолчанию — свежие записи сверху. Id стабилизирует страницы при совпадении времени.
             "timestamp" when desc => query.OrderByDescending(l => l.Timestamp).ThenByDescending(l => l.Id),
             "timestamp" => query.OrderBy(l => l.Timestamp).ThenBy(l => l.Id),
