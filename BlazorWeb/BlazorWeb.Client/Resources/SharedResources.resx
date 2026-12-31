@@ -603,6 +603,12 @@
   <data name="UserActivityReport.Hint" xml:space="preserve">
     <value>&lt;b&gt;Двойной клик&lt;/b&gt; по строке — открыть профиль | &lt;b&gt;Только должники&lt;/b&gt; / &lt;b&gt;только с активными&lt;/b&gt; — переключатели в шапке | &lt;b&gt;Период&lt;/b&gt; — чип-фильтр: только читатели с выдачами за период | &lt;b&gt;📤 Экспорт&lt;/b&gt; — выгрузить отчёт в CSV или JSON</value>
   </data>
+  <data name="UserActivityReport.OverdueYes" xml:space="preserve">
+    <value>Есть просрочка</value>
+  </data>
+  <data name="UserActivityReport.OverdueNo" xml:space="preserve">
+    <value>Нет просрочки</value>
+  </data>
   <data name="CurrentIssuesReport.Title" xml:space="preserve">
     <value>Текущие выдачи</value>
   </data>
@@ -1343,6 +1349,9 @@ Email: {1}
   <data name="Books.ImageUrlsHint" xml:space="preserve">
     <value>Первый URL станет основной обложкой.</value>
   </data>
+  <data name="Books.Hint" xml:space="preserve">
+    <value>Используйте чип-фильтры для поиска по названию, автору, жанру, издателю или году.</value>
+  </data>
   <data name="Books.DescriptionField" xml:space="preserve">
     <value>Описание</value>
   </data>
@@ -1657,6 +1666,9 @@ Email: {1}
   </data>
   <data name="Requests.UserProfile" xml:space="preserve">
     <value>Профиль читателя</value>
+  </data>
+  <data name="Requests.Hint" xml:space="preserve">
+    <value>Используйте чип-фильтры для поиска по статусу, читателю, книге, комнате, комментарию и датам.</value>
   </data>
   <data name="Rooms.Title" xml:space="preserve">
     <value>Комнаты</value>

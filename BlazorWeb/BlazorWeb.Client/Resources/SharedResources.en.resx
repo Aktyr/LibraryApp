@@ -603,6 +603,12 @@ Filters and sorting are applied.</value>
   <data name="UserActivityReport.Hint" xml:space="preserve">
     <value>&lt;b&gt;Double-click&lt;/b&gt; a row — open profile | &lt;b&gt;Only debtors&lt;/b&gt; / &lt;b&gt;only with active loans&lt;/b&gt; — toggles in the header | &lt;b&gt;Period&lt;/b&gt; — chip filter: only readers with issues in the period | &lt;b&gt;📤 Export&lt;/b&gt; — export the report to CSV or JSON</value>
   </data>
+  <data name="UserActivityReport.OverdueYes" xml:space="preserve">
+    <value>Overdue</value>
+  </data>
+  <data name="UserActivityReport.OverdueNo" xml:space="preserve">
+    <value>No overdue</value>
+  </data>
   <data name="CurrentIssuesReport.Title" xml:space="preserve">
     <value>Current issues</value>
   </data>
@@ -1343,6 +1349,9 @@ They will regain access to the system.</value>
   <data name="Books.ImageUrlsHint" xml:space="preserve">
     <value>The first URL will be the main cover.</value>
   </data>
+  <data name="Books.Hint" xml:space="preserve">
+    <value>Use chip filters to search by title, author, genre, publisher, or year.</value>
+  </data>
   <data name="Books.DescriptionField" xml:space="preserve">
     <value>Description</value>
   </data>
@@ -1657,6 +1666,9 @@ This action is irreversible.</value>
   </data>
   <data name="Requests.UserProfile" xml:space="preserve">
     <value>Reader profile</value>
+  </data>
+  <data name="Requests.Hint" xml:space="preserve">
+    <value>Use chip filters to search by status, reader, book, room, comment, or dates.</value>
   </data>
   <data name="Rooms.Title" xml:space="preserve">
     <value>Rooms</value>
