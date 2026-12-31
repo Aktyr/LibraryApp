@@ -46,9 +46,15 @@ public class GetAllUsersCommand(IUnitOfWork unitOfWork, IConverter<User, UserDTO
         var hasQuery = !string.IsNullOrWhiteSpace(query);
         var role = request.Role;
         var status = request.Status;
+        var nearestReturn = request.NearestReturn;
+        var nearestReturnOp = request.NearestReturnOperator;
 
-        if (!hasQuery && !role.HasValue && !status.HasValue)
+        if (!hasQuery && !role.HasValue && !status.HasValue && !nearestReturn.HasValue)
             return null;
+
+        var thresholdDate = nearestReturn.HasValue
+            ? DateTime.UtcNow.AddDays(nearestReturn.Value)
+            : (DateTime?)null;
 
         return u =>
             (!hasQuery ||
@@ -58,7 +64,26 @@ public class GetAllUsersCommand(IUnitOfWork unitOfWork, IConverter<User, UserDTO
                 u.Email.ToLower().Contains(query!) ||
                 u.ContactInfo.ToLower().Contains(query!)) &&
             (!role.HasValue || u.Role == role.Value) &&
-            (!status.HasValue || u.SubscriptionStatus == status.Value);
+            (!status.HasValue || u.SubscriptionStatus == status.Value) &&
+            (!nearestReturn.HasValue ||
+                (u.RoomBooks.Any(rb => rb.ReturnDate == null && rb.Deadline.HasValue) &&
+                 (
+                     (nearestReturnOp == ">" || nearestReturnOp == ">=") &&
+                     u.RoomBooks.All(rb => rb.ReturnDate != null || !rb.Deadline.HasValue || rb.Deadline > thresholdDate!.Value)
+                 ) ||
+                 (
+                     (nearestReturnOp == "<" || nearestReturnOp == "<=") &&
+                     u.RoomBooks.All(rb => rb.ReturnDate != null || !rb.Deadline.HasValue || rb.Deadline < thresholdDate!.Value)
+                 ) ||
+                 (
+                     nearestReturnOp == "=" &&
+                     u.RoomBooks.All(rb => rb.ReturnDate != null || !rb.Deadline.HasValue || rb.Deadline == thresholdDate!.Value)
+                 ) ||
+                 (
+                     nearestReturnOp == null &&
+                     u.RoomBooks.All(rb => rb.ReturnDate != null || !rb.Deadline.HasValue || rb.Deadline > thresholdDate!.Value)
+                 )
+                ));
     }
 
     private static Func<IQueryable<User>, IOrderedQueryable<User>> BuildOrder(GetUsersRequest request)
@@ -76,6 +101,20 @@ public class GetAllUsersCommand(IUnitOfWork unitOfWork, IConverter<User, UserDTO
             "status" => desc
                 ? q => q.OrderByDescending(u => u.SubscriptionStatus)
                 : q => q.OrderBy(u => u.SubscriptionStatus),
+            "nearestreturn" => desc
+                ? q => q.OrderByDescending(u => u.RoomBooks
+                    .Where(rb => rb.ReturnDate == null && rb.Deadline.HasValue)
+                    .Select(rb => (DateTime?)rb.Deadline).Min())
+                    .ThenBy(u => u.LastName).ThenBy(u => u.FirstName)
+                : q => q.OrderBy(u => u.RoomBooks
+                    .Where(rb => rb.ReturnDate == null && rb.Deadline.HasValue)
+                    .Select(rb => (DateTime?)rb.Deadline).Min())
+                    .ThenBy(u => u.LastName).ThenBy(u => u.FirstName),
+            "activeloans" => desc
+                ? q => q.OrderByDescending(u => u.RoomBooks.Count(rb => rb.ReturnDate == null))
+                    .ThenBy(u => u.LastName).ThenBy(u => u.FirstName)
+                : q => q.OrderBy(u => u.RoomBooks.Count(rb => rb.ReturnDate == null))
+                    .ThenBy(u => u.LastName).ThenBy(u => u.FirstName),
             _ => desc
                 ? q => q.OrderByDescending(u => u.LastName).ThenByDescending(u => u.FirstName)
                 : q => q.OrderBy(u => u.LastName).ThenBy(u => u.FirstName)

@@ -12,6 +12,8 @@ public class UserEndpoints : EndpointBase
         [FromQuery] string? query,
         [FromQuery] UserRole? role,
         [FromQuery] SubscriptionStatus? status,
+        [FromQuery] int? nearestReturn,
+        [FromQuery] string? nearestReturnOperator,
         [FromQuery] string? sortBy,
         [FromQuery] bool? sortDescending,
         GetAllUsersCommand command,
@@ -24,6 +26,8 @@ public class UserEndpoints : EndpointBase
             Query = query,
             Role = role,
             Status = status,
+            NearestReturn = nearestReturn,
+            NearestReturnOperator = nearestReturnOperator,
             SortBy = sortBy ?? "name",
             SortDescending = sortDescending ?? false
         };

@@ -34,6 +34,8 @@ public static class UsersProxyEndpoints
         string? query,
         UserRole? role,
         SubscriptionStatus? status,
+        int? nearestReturn,
+        string? nearestReturnOperator,
         string? sortBy,
         bool? sortDescending,
         IHttpClientFactory httpFactory,
@@ -45,6 +47,8 @@ public static class UsersProxyEndpoints
         if (!string.IsNullOrWhiteSpace(query)) q.Add($"query={Uri.EscapeDataString(query)}");
         if (role.HasValue) q.Add($"role={role.Value}");
         if (status.HasValue) q.Add($"status={status.Value}");
+        if (nearestReturn.HasValue) q.Add($"nearestReturn={nearestReturn.Value}");
+        if (!string.IsNullOrWhiteSpace(nearestReturnOperator)) q.Add($"nearestReturnOperator={Uri.EscapeDataString(nearestReturnOperator)}");
         if (!string.IsNullOrWhiteSpace(sortBy)) q.Add($"sortBy={Uri.EscapeDataString(sortBy)}");
         if (sortDescending == true) q.Add("sortDescending=true");
 
