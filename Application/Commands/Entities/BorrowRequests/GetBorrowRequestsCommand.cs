@@ -141,6 +141,12 @@ public class GetBorrowRequestsCommand(IUnitOfWork unitOfWork)
                 br.RoomBook.Book.Author.ToLower().Contains(q));
         }
 
+        if (!string.IsNullOrWhiteSpace(request.AuthorQuery))
+        {
+            var q = request.AuthorQuery.ToLower();
+            query = query.Where(br => br.RoomBook.Book.Author.ToLower().Contains(q));
+        }
+
         if (!string.IsNullOrWhiteSpace(request.RoomQuery))
         {
             var q = request.RoomQuery.ToLower();

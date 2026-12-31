@@ -120,6 +120,8 @@ public class BorrowRequestApiClient(HttpClient http, IStringLocalizer<SharedReso
             q.Add($"userQuery={Uri.EscapeDataString(request.UserQuery)}");
         if (!string.IsNullOrWhiteSpace(request.BookQuery))
             q.Add($"bookQuery={Uri.EscapeDataString(request.BookQuery)}");
+        if (!string.IsNullOrWhiteSpace(request.AuthorQuery))
+            q.Add($"authorQuery={Uri.EscapeDataString(request.AuthorQuery)}");
         if (!string.IsNullOrWhiteSpace(request.RoomQuery))
             q.Add($"roomQuery={Uri.EscapeDataString(request.RoomQuery)}");
         if (!string.IsNullOrWhiteSpace(request.ProcessedByQuery))

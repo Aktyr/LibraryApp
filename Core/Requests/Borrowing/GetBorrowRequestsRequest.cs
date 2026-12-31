@@ -24,6 +24,9 @@ public class GetBorrowRequestsRequest : IGetRequest
     /// <summary>Поиск по названию книги.</summary>
     public string? BookQuery { get; set; }
 
+    /// <summary>Поиск по автору книги.</summary>
+    public string? AuthorQuery { get; set; }
+
     /// <summary>Поиск по названию/имени комнаты.</summary>
     public string? RoomQuery { get; set; }
 
