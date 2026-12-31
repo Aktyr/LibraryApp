@@ -57,9 +57,7 @@ else
                   IsServerSidePaging="true"
                   OnPageRequest="OnPageRequest"
                   OnSearch="OnSearch"
-                  FilterColumns="filterColumns"
-                  OnFiltersChanged="OnFiltersChanged"
-                  ShowExport="false"
+                  ShowExport="true"
                   IsLoading="isLoading"
                   Columns="Columns"
                   Actions="Actions"
@@ -101,11 +99,12 @@ else
             FilterKind = FilterKind.Date,
             Value = r => r.CreatedAt,
             FilterText = r => r.CreatedAt.ToString("yyyy-MM-dd"),
+            CanFilter = true,
             Template = item => b => b.AddContent(0, item.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm"))
         },
-        new() { Title = L["Column.Book"], Width = 260, ServerSortKey = "book", Value = r => r.BookTitle, FilterText = r => r.BookTitle },
-        new() { Title = L["Column.Author"], Width = 180, ServerSortKey = "author", Value = r => r.BookAuthor },
-        new() { Title = L["Column.Room"], Width = 140, ServerSortKey = "room", Value = r => r.RoomName },
+        new() { Title = L["Column.Book"], Width = 260, ServerSortKey = "book", Value = r => r.BookTitle, FilterText = r => r.BookTitle, CanFilter = true },
+        new() { Title = L["Column.Author"], Width = 180, ServerSortKey = "author", Value = r => r.BookAuthor, CanFilter = true },
+        new() { Title = L["Column.Room"], Width = 140, ServerSortKey = "room", Value = r => r.RoomName, CanFilter = true },
         new()
         {
             Title = L["Column.Status"],
@@ -115,6 +114,7 @@ else
             FilterKind = FilterKind.Enum,
             EnumType = typeof(BorrowRequestStatus),
             FilterText = r => r.Status.DisplayName(),
+            CanFilter = true,
             Template = item => b =>
             {
                 var (bg, fg) = BorrowRequestStatusStyle.Get(item.Status);
@@ -133,6 +133,7 @@ else
             FilterKind = FilterKind.Date,
             Value = r => r.ProcessedAt,
             FilterText = r => r.ProcessedAt?.ToString("yyyy-MM-dd") ?? "",
+            CanFilter = true,
             Template = item => b => b.AddContent(0,
                 item.ProcessedAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "—")
         },
@@ -144,6 +145,7 @@ else
             FilterKind = FilterKind.Date,
             Value = r => r.ExpiresAt,
             FilterText = r => r.ExpiresAt?.ToString("yyyy-MM-dd") ?? "",
+            CanFilter = true,
             Template = item => b => b.AddContent(0,
                 item.ExpiresAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "—")
         },
@@ -154,6 +156,7 @@ else
             ServerSortKey = "comment",
             Value = r => r.Comment ?? "",
             FilterText = r => r.Comment ?? "",
+            CanFilter = true,
             Template = item => b =>
             {
                 b.OpenElement(0, "span");
@@ -181,22 +184,9 @@ else
         }
     };
 
-    // Чип-фильтры: только то, что умеет применять сервер.
-    private List<DataGridColumn<BorrowRequestDTO>>? _filterColumns;
-    private List<DataGridColumn<BorrowRequestDTO>> filterColumns => _filterColumns ??= new()
-    {
-        new() { Id = "status", Title = L["Column.Status"], FilterKind = FilterKind.Enum, EnumType = typeof(BorrowRequestStatus), EnumLabel = v => ((BorrowRequestStatus)v).DisplayName() },
-        new() { Id = "created", Title = L["Column.Created"], FilterKind = FilterKind.Date, DefaultFilterOperator = FilterOperator.Between }
-    };
-
     protected override async Task OnInitializedAsync()
     {
-        // Фильтры на сервере живут в FilterColumns; колонки таблицы
-        // не дублируем в меню фильтра, иначе появятся дубликаты полей.
         settings = await SettingsService.GetAsync();
-
-        foreach (var column in Columns)
-            column.CanFilter = false;
 
         await LoadAsync();
         await LoadCountsAsync();
@@ -291,22 +281,7 @@ else
         await LoadAsync(debounce: true);
     }
 
-    // Чип-фильтры: статус заявки и период создания (CreatedAt).
-    private async Task OnFiltersChanged(IReadOnlyList<FilterClause> clauses)
-    {
-        var status = clauses.GetEnumValue<BorrowRequestStatus>("status");
-        var (from, to) = clauses.GetDateRange("created");
-
-        if (status == statusFilter && from == fromDateFilter && to == toDateFilter)
-            return;
-
-        statusFilter = status;
-        fromDateFilter = from;
-        toDateFilter = to;
-
-        pageNumber = 1;
-        await LoadAsync();
-    }
+    // Чип-фильтры применяются через OnPageRequest, фильтры читаются из request.Filters.
 
     private async Task OnPageRequest(DataGridPageRequest request)
     {
@@ -314,6 +289,12 @@ else
         pageSize = request.PageSize;
         sortBy = request.SortColumn ?? "created";
         sortDescending = request.SortDescending;
+
+        statusFilter = request.Filters.GetEnumValue<BorrowRequestStatus>("status");
+        var (from, to) = request.Filters.GetDateRange("created");
+        fromDateFilter = from;
+        toDateFilter = to;
+
         await LoadAsync();
     }
     private async Task CancelRequestAsync(BorrowRequestDTO request)

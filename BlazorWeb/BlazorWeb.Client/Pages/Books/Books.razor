@@ -30,12 +30,6 @@
 }
 else
 {
-    <div class="mb-2">
-        <label class="form-check-label">
-            <input type="checkbox" class="form-check-input me-1" @bind="availableOnlyFilter" @bind:after="OnAvailableOnlyChanged" />
-            @L["Books.AvailableOnly"]
-        </label>
-    </div>
     <DataGrid TItem="BookDTO"
               Items="books"
               PageSize="PageSizeValue"
@@ -43,13 +37,12 @@ else
               IsServerSidePaging="true"
               OnPageRequest="OnPageRequest"
               OnSearch="OnSearch"
-              FilterColumns="filterColumns"
-              OnFiltersChanged="OnFiltersChanged"
-              ShowExport="false"
+              ShowExport="true"
               IsLoading="isLoading"
               Columns="Columns"
               Actions="actions"
-              OnRowDoubleClick="OpenDetailsAsync" />
+              OnRowDoubleClick="OpenDetailsAsync"
+              Hint="@L["Books.Hint"]" />
 }
 
 @* Модалка создания/редактирования *@
@@ -198,7 +191,7 @@ else
     private string? publisherFilter;
     private int? yearFromFilter;
     private int? yearToFilter;
-    private bool availableOnlyFilter;
+    private bool availableOnlyFilter = false;
 
     private enum DialogMode { None, Create, Edit, Details }
     private DialogMode dialogMode = DialogMode.None;
@@ -210,23 +203,11 @@ else
     private List<DataGridColumn<BookDTO>>? _columns;
     private List<DataGridColumn<BookDTO>> Columns => _columns ??= new()
     {
-        new() { Title = L["Column.Title"], Value = b => b.Title, Width = 300, ServerSortKey = "title", CanFilter = false },
-        new() { Title = L["Column.Author"], Value = b => b.Author, Width = 250, ServerSortKey = "author", CanFilter = false },
-        new() { Title = L["Column.Year"], Value = b => b.Year, FilterKind = FilterKind.Number, Width = 100, ServerSortKey = "year", CanFilter = false },
-        new() { Title = L["Column.Genre"], Value = b => b.Genre, Width = 200, ServerSortKey = "genre", CanFilter = false }
-    };
-
-    // Чип-фильтры живут вне таблицы: грид серверный, поэтому условия
-    // уходят в запрос к API через SearchBooksRequest. Колонки таблицы
-    // отключены в меню фильтра, чтобы поля не дублировались.
-    private List<DataGridColumn<BookDTO>>? _filterColumns;
-    private List<DataGridColumn<BookDTO>> filterColumns => _filterColumns ??= new()
-    {
-        new() { Id = "title", Title = L["Column.Title"], FilterKind = FilterKind.Text },
-        new() { Id = "author", Title = L["Column.Author"], FilterKind = FilterKind.Text },
-        new() { Id = "genre", Title = L["Column.Genre"], FilterKind = FilterKind.Text },
-        new() { Id = "publisher", Title = L["Column.Publisher"], FilterKind = FilterKind.Text },
-        new() { Id = "year", Title = L["Column.Year"], FilterKind = FilterKind.Number }
+        new() { Title = L["Column.Title"], Value = b => b.Title, Width = 300, ServerSortKey = "title", CanFilter = true },
+        new() { Title = L["Column.Author"], Value = b => b.Author, Width = 250, ServerSortKey = "author", CanFilter = true },
+        new() { Title = L["Column.Year"], Value = b => b.Year, FilterKind = FilterKind.Number, Width = 100, ServerSortKey = "year", CanFilter = true },
+        new() { Title = L["Column.Genre"], Value = b => b.Genre, Width = 200, ServerSortKey = "genre", CanFilter = true },
+        new() { Title = L["Column.Publisher"], Value = b => b.Publisher, Width = 200, ServerSortKey = "publisher", CanFilter = true }
     };
 
     private List<DataGridAction<BookDTO>> actions = new();
@@ -350,60 +331,6 @@ else
         await LoadAsync(debounce: true);
     }
 
-    // Чип-фильтры («Добавить фильтр» в тулбаре грида) приходят сюда:
-    // грид серверный, поэтому условия применяются на бэкенде.
-    private async Task OnFiltersChanged(IReadOnlyList<FilterClause> clauses)
-    {
-        var title = clauses.GetStringValue("title");
-        var author = clauses.GetStringValue("author");
-        var genre = clauses.GetStringValue("genre");
-        var publisher = clauses.GetStringValue("publisher");
-
-        int? yearFrom = null, yearTo = null;
-        var yearClause = clauses.FirstOrDefault(c => c.ColumnId == "year");
-        if (yearClause is not null)
-        {
-            int? Parse(string? value) =>
-                int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var year) ? year : null;
-
-            switch (yearClause.Operator)
-            {
-                case FilterOperator.Equals:
-                    yearFrom = yearTo = Parse(yearClause.Value);
-                    break;
-                case FilterOperator.Between:
-                    yearFrom = Parse(yearClause.Value);
-                    yearTo = Parse(yearClause.Value2);
-                    break;
-                case FilterOperator.GreaterOrEqual:
-                case FilterOperator.Greater:
-                    yearFrom = Parse(yearClause.Value);
-                    if (yearClause.Operator == FilterOperator.Greater && yearFrom.HasValue) yearFrom++;
-                    break;
-                case FilterOperator.LessOrEqual:
-                case FilterOperator.Less:
-                    yearTo = Parse(yearClause.Value);
-                    if (yearClause.Operator == FilterOperator.Less && yearTo.HasValue) yearTo--;
-                    break;
-            }
-        }
-
-        if (title == titleFilter && author == authorFilter && genre == genreFilter
-            && publisher == publisherFilter
-            && yearFrom == yearFromFilter && yearTo == yearToFilter)
-            return;
-
-        titleFilter = title;
-        authorFilter = author;
-        genreFilter = genre;
-        publisherFilter = publisher;
-        yearFromFilter = yearFrom;
-        yearToFilter = yearTo;
-
-        pageNumber = 1;
-        await LoadAsync();
-    }
-
     private async Task OnAvailableOnlyChanged()
     {
         pageNumber = 1;
@@ -416,6 +343,40 @@ else
         pageSize = request.PageSize;
         sortBy = request.SortColumn ?? "title";
         sortDescending = request.SortDescending;
+
+        titleFilter = request.Filters.GetStringValue("title");
+        authorFilter = request.Filters.GetStringValue("author");
+        genreFilter = request.Filters.GetStringValue("genre");
+        publisherFilter = request.Filters.GetStringValue("publisher");
+
+        var yearClause = request.Filters.FirstOrDefault(c => c.ColumnId == "year");
+        if (yearClause is not null)
+        {
+            int? Parse(string? value) =>
+                int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var year) ? year : null;
+
+            switch (yearClause.Operator)
+            {
+                case FilterOperator.Equals:
+                    yearFromFilter = yearToFilter = Parse(yearClause.Value);
+                    break;
+                case FilterOperator.Between:
+                    yearFromFilter = Parse(yearClause.Value);
+                    yearToFilter = Parse(yearClause.Value2);
+                    break;
+                case FilterOperator.GreaterOrEqual:
+                case FilterOperator.Greater:
+                    yearFromFilter = Parse(yearClause.Value);
+                    if (yearClause.Operator == FilterOperator.Greater && yearFromFilter.HasValue) yearFromFilter++;
+                    break;
+                case FilterOperator.LessOrEqual:
+                case FilterOperator.Less:
+                    yearToFilter = Parse(yearClause.Value);
+                    if (yearClause.Operator == FilterOperator.Less && yearToFilter.HasValue) yearToFilter--;
+                    break;
+            }
+        }
+
         await LoadAsync();
     }
 

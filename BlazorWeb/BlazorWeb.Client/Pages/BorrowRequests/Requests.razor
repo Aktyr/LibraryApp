@@ -65,13 +65,12 @@ else
                   IsServerSidePaging="true"
                   OnPageRequest="OnPageRequest"
                   OnSearch="OnSearch"
-                  FilterColumns="filterColumns"
-                  OnFiltersChanged="OnFiltersChanged"
-                  ShowExport="false"
+                  ShowExport="true"
                   IsLoading="isLoading"
                   Columns="Columns"
                   Actions="actions"
-                  SelectionMode="DataGridSelectionMode.Single" />
+                  SelectionMode="DataGridSelectionMode.Single"
+                  Hint="@L["Requests.Hint"]" />
     }
 }
 
@@ -224,6 +223,7 @@ else
     private string? readerQueryFilter;
     private string? bookQueryFilter;
     private string? roomQueryFilter;
+    private string? authorQueryFilter;
     private string? processedByQueryFilter;
     private string? commentQueryFilter;
 
@@ -276,6 +276,7 @@ else
             FilterKind = FilterKind.Date,
             Value = r => r.CreatedAt,
             FilterText = r => r.CreatedAt.ToString("yyyy-MM-dd"),
+            CanFilter = true,
             Template = item => b => b.AddContent(0, item.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm"))
         },
         new()
@@ -284,7 +285,8 @@ else
             Width = 220,
             ServerSortKey = "user",
             Value = r => r.UserFullName,
-            FilterText = r => r.UserFullName
+            FilterText = r => r.UserFullName,
+            CanFilter = true
         },
         new()
         {
@@ -292,10 +294,11 @@ else
             Width = 260,
             ServerSortKey = "book",
             Value = r => r.BookTitle,
-            FilterText = r => r.BookTitle
+            FilterText = r => r.BookTitle,
+            CanFilter = true
         },
-        new() { Title = L["Column.Author"], Width = 180, ServerSortKey = "author", Value = r => r.BookAuthor },
-        new() { Title = L["Column.Room"], Width = 140, ServerSortKey = "room", Value = r => r.RoomName },
+        new() { Title = L["Column.Author"], Width = 180, ServerSortKey = "author", Value = r => r.BookAuthor, CanFilter = true },
+        new() { Title = L["Column.Room"], Width = 140, ServerSortKey = "room", Value = r => r.RoomName, CanFilter = true },
         new()
         {
             Title = L["Column.Status"],
@@ -305,6 +308,7 @@ else
             FilterKind = FilterKind.Enum,
             EnumType = typeof(BorrowRequestStatus),
             FilterText = r => r.Status.DisplayName(),
+            CanFilter = true,
             Template = item => b =>
             {
                 var (bg, fg) = BorrowRequestStatusStyle.Get(item.Status);
@@ -324,6 +328,7 @@ else
             FilterKind = FilterKind.Date,
             Value = r => r.ExpiresAt,
             FilterText = r => r.ExpiresAt?.ToString("yyyy-MM-dd") ?? "",
+            CanFilter = true,
             Template = item => b => b.AddContent(0,
                 item.ExpiresAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "—")
         },
@@ -336,6 +341,7 @@ else
             FilterKind = FilterKind.Date,
             Value = r => r.PickedUpAt,
             FilterText = r => r.PickedUpAt?.ToString("yyyy-MM-dd") ?? "",
+            CanFilter = true,
             Template = item => b => b.AddContent(0,
                 item.PickedUpAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "—")
         },
@@ -345,7 +351,8 @@ else
             Width = 200,
             ServerSortKey = "processedBy",
             Value = r => r.ProcessedByFullName ?? "—",
-            FilterText = r => r.ProcessedByFullName ?? ""
+            FilterText = r => r.ProcessedByFullName ?? "",
+            CanFilter = true
         },
         new()
         {
@@ -354,6 +361,7 @@ else
             ServerSortKey = "comment",
             Value = r => r.Comment ?? "",
             FilterText = r => r.Comment ?? "",
+            CanFilter = true,
             // Template вместо Value: нужен title с полным текстом и CSS-ellipsis,
             // чтобы длинный комментарий не растягивал строку.
             Template = item => b =>
@@ -367,21 +375,6 @@ else
                 b.CloseElement();
             }
         }
-    };
-
-    // Чип-фильтры: только то, что умеет применять сервер.
-    private List<DataGridColumn<BorrowRequestDTO>>? _filterColumns;
-    private List<DataGridColumn<BorrowRequestDTO>> filterColumns => _filterColumns ??= new()
-    {
-        new() { Id = "status", Title = L["Column.Status"], FilterKind = FilterKind.Enum, EnumType = typeof(BorrowRequestStatus), EnumLabel = v => ((BorrowRequestStatus)v).DisplayName() },
-        new() { Id = "created", Title = L["Column.Created"], FilterKind = FilterKind.Date, DefaultFilterOperator = FilterOperator.Between },
-        new() { Id = "reader", Title = L["Column.Reader"], FilterKind = FilterKind.Text },
-        new() { Id = "book", Title = L["Column.Book"], FilterKind = FilterKind.Text },
-        new() { Id = "room", Title = L["Column.Room"], FilterKind = FilterKind.Text },
-        new() { Id = "processedBy", Title = L["Requests.ProcessedBy"], FilterKind = FilterKind.Text },
-        new() { Id = "comment", Title = L["Column.Comment"], FilterKind = FilterKind.Text },
-        new() { Id = "expires", Title = L["Requests.ReserveUntil"], FilterKind = FilterKind.Date, DefaultFilterOperator = FilterOperator.Between },
-        new() { Id = "pickedUp", Title = L["Requests.PickedUp"], FilterKind = FilterKind.Date, DefaultFilterOperator = FilterOperator.Between }
     };
 
     #endregion
@@ -435,11 +428,6 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        // Фильтры на сервере живут в FilterColumns; колонки таблицы
-        // не дублируем в меню фильтра, иначе появятся дубликаты полей.
-        foreach (var column in Columns)
-            column.CanFilter = false;
-
         settings = await SettingsService.GetAsync();
         await LoadAsync();
         await LoadCountsAsync();
@@ -482,6 +470,7 @@ else
                 PickedUpTo = pickedUpToFilter,
                 UserQuery = readerQueryFilter,
                 BookQuery = bookQueryFilter,
+                AuthorQuery = authorQueryFilter,
                 RoomQuery = roomQueryFilter,
                 ProcessedByQuery = processedByQueryFilter,
                 CommentQuery = commentQueryFilter,
@@ -545,49 +534,7 @@ else
         await LoadAsync(debounce: true);
     }
 
-    // Чип-фильтры: статус заявки и период создания (CreatedAt).
-    private async Task OnFiltersChanged(IReadOnlyList<FilterClause> clauses)
-    {
-        var status = clauses.GetEnumValue<BorrowRequestStatus>("status");
-        var (from, to) = clauses.GetDateRange("created");
-        var (expiresFrom, expiresTo) = clauses.GetDateRange("expires");
-        var (pickedUpFrom, pickedUpTo) = clauses.GetDateRange("pickedUp");
-
-        var readerQuery = clauses.GetStringValue("reader");
-        var bookQuery = clauses.GetStringValue("book");
-        var roomQuery = clauses.GetStringValue("room");
-        var processedByQuery = clauses.GetStringValue("processedBy");
-        var commentQuery = clauses.GetStringValue("comment");
-
-        if (status == statusFilter && from == fromDateFilter && to == toDateFilter
-            && expiresFrom == expiresFromFilter && expiresTo == expiresToFilter
-            && pickedUpFrom == pickedUpFromFilter && pickedUpTo == pickedUpToFilter
-            && readerQuery == readerQueryFilter && bookQuery == bookQueryFilter
-            && roomQuery == roomQueryFilter && processedByQuery == processedByQueryFilter
-            && commentQuery == commentQueryFilter)
-            return;
-
-        statusFilter = status;
-        fromDateFilter = from;
-        toDateFilter = to;
-        expiresFromFilter = expiresFrom;
-        expiresToFilter = expiresTo;
-        pickedUpFromFilter = pickedUpFrom;
-        pickedUpToFilter = pickedUpTo;
-        readerQueryFilter = readerQuery;
-        bookQueryFilter = bookQuery;
-        roomQueryFilter = roomQuery;
-        processedByQueryFilter = processedByQuery;
-        commentQueryFilter = commentQuery;
-
-        // Фильтр по обработанному статусу противоречит «скрыть обработанные»:
-        // снимаем тогл, иначе список будет пустым.
-        if (status is not null && IsProcessedStatus(status.Value))
-            hideProcessed = false;
-
-        pageNumber = 1;
-        await LoadAsync();
-    }
+    // Чип-фильтры применяются через OnPageRequest, фильтры читаются из request.Filters.
 
     private static bool IsProcessedStatus(BorrowRequestStatus status) => status is
         BorrowRequestStatus.Rejected
@@ -608,6 +555,30 @@ else
         pageSize = request.PageSize;
         sortBy = request.SortColumn ?? "created";
         sortDescending = request.SortDescending;
+
+        statusFilter = request.Filters.GetEnumValue<BorrowRequestStatus>("status");
+        var (from, to) = request.Filters.GetDateRange("created");
+        fromDateFilter = from;
+        toDateFilter = to;
+        var (expiresFrom, expiresTo) = request.Filters.GetDateRange("expires");
+        expiresFromFilter = expiresFrom;
+        expiresToFilter = expiresTo;
+        var (pickedUpFrom, pickedUpTo) = request.Filters.GetDateRange("pickedUp");
+        pickedUpFromFilter = pickedUpFrom;
+        pickedUpToFilter = pickedUpTo;
+
+        readerQueryFilter = request.Filters.GetStringValue("reader");
+        bookQueryFilter = request.Filters.GetStringValue("book");
+        authorQueryFilter = request.Filters.GetStringValue("author");
+        roomQueryFilter = request.Filters.GetStringValue("room");
+        processedByQueryFilter = request.Filters.GetStringValue("processedBy");
+        commentQueryFilter = request.Filters.GetStringValue("comment");
+
+        // Фильтр по обработанному статусу противоречит «скрыть обработанные»:
+        // снимаем тогл, иначе список будет пустым.
+        if (statusFilter is not null && IsProcessedStatus(statusFilter.Value))
+            hideProcessed = false;
+
         await LoadAsync();
     }
 

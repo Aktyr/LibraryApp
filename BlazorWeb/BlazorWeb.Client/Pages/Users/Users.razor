@@ -38,8 +38,7 @@ else
               IsServerSidePaging="true"
               OnPageRequest="OnPageRequest"
               OnSearch="OnSearch"
-              OnFiltersChanged="OnFiltersChanged"
-              ShowExport="false"
+              ShowExport="true"
               IsLoading="isLoading"
               Columns="Columns"
               Actions="actions"
@@ -143,6 +142,8 @@ else
     private bool sortDescending;
     private UserRole? roleFilter;
     private SubscriptionStatus? statusFilter;
+    private int? nearestReturnFilter;
+    private string? nearestReturnFilterOperator;
     private CancellationTokenSource? loadCts;
 
     private enum DialogMode { None, Create }
@@ -155,16 +156,15 @@ else
     {
         new()
         {
-            Id = "name",
             Title = L["Column.FullName"],
             Width = 280,
             Value = u => $"{u.LastName} {u.FirstName} {u.MiddleName}".Trim(),
             FilterText = u => $"{u.LastName} {u.FirstName} {u.MiddleName}".Trim(),
-            ServerSortKey = "name"
+            ServerSortKey = "name",
+            CanFilter = true
         },
         new()
         {
-            Id = "role",
             Title = L["Column.Role"],
             Width = 140,
             Value = u => u.Role,
@@ -174,7 +174,8 @@ else
             DefaultFilterOperator = FilterOperator.Equals,
             FilterText = u => Badges.RoleName(u.Role),
             Template = u => Badges.Role(u.Role),
-            ServerSortKey = "role"
+            ServerSortKey = "role",
+            CanFilter = true
         },
         new()
         {
@@ -182,7 +183,8 @@ else
             Width = 110,
             CanFilter = false,
             FilterKind = FilterKind.Number,
-            Sortable = false,
+            Sortable = true,
+            ServerSortKey = "activeLoans",
             Value = u => u.ActiveBorrowedCount,
             FilterText = u => u.ActiveBorrowedCount.ToString(),
                         Template = u => b =>
@@ -198,15 +200,14 @@ else
         },
         new()
         {
-            Id = "email",
             Title = L["Column.Email"],
             Width = 220,
             Value = u => u.Email,
-            ServerSortKey = "email"
+            ServerSortKey = "email",
+            CanFilter = true
         },
         new()
         {
-            Id = "profile",
             Title = L["Users.Profile"],
             Width = 140,
             Value = u => u.SubscriptionStatus,
@@ -216,15 +217,17 @@ else
             DefaultFilterOperator = FilterOperator.Equals,
             FilterText = u => Badges.StatusName(u.SubscriptionStatus),
             Template = u => Badges.Status(u.SubscriptionStatus),
-            ServerSortKey = "status"
+            ServerSortKey = "status",
+            CanFilter = true
         },
         new()
         {
             Title = L["Users.NearestReturn"],
             Width = 170,
-            CanFilter = false,
             FilterKind = FilterKind.Number,
-            Sortable = false,
+            Sortable = true,
+            ServerSortKey = "nearestReturn",
+            CanFilter = true,
             Value = u => u.NearestReturnTimeSpan.HasValue
                 ? (int)u.NearestReturnTimeSpan.Value.TotalDays
                 : (int?)null,
@@ -317,6 +320,8 @@ else
                 Query = search,
                 Role = roleFilter,
                 Status = statusFilter,
+                NearestReturn = nearestReturnFilter,
+                NearestReturnOperator = nearestReturnFilterOperator,
                 SortBy = sortBy,
                 SortDescending = sortDescending
             }, cts.Token);
@@ -364,27 +369,20 @@ else
         pageSize = request.PageSize;
         sortBy = request.SortColumn ?? "name";
         sortDescending = request.SortDescending;
+
+        roleFilter = request.Filters.GetEnumValue<UserRole>("role");
+        statusFilter = request.Filters.GetEnumValue<SubscriptionStatus>("profile");
+        nearestReturnFilter = request.Filters.GetIntValue("nearestReturn");
+        nearestReturnFilterOperator = request.Filters.GetOperator("nearestReturn")?.ToString();
+        var name = request.Filters.GetStringValue("name");
+        var email = request.Filters.GetStringValue("email");
+        if (!string.IsNullOrWhiteSpace(name) || !string.IsNullOrWhiteSpace(email))
+            search = string.Join(" ", new[] { name, email }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
         await LoadAsync();
     }
 
-    // Фильтры «Роль» и «Профиль» живут в чип-фильтре DataGrid:
-    // грид серверный, поэтому условия уходят в запрос к API.
-    private async Task OnFiltersChanged(IReadOnlyList<FilterClause> clauses)
-    {
-        var role = clauses.GetEnumValue<UserRole>("role");
-        var status = clauses.GetEnumValue<SubscriptionStatus>("profile");
-        var name = clauses.GetStringValue("name");
-        var email = clauses.GetStringValue("email");
-        if (role == roleFilter && status == statusFilter
-            && string.IsNullOrWhiteSpace(name) && string.IsNullOrWhiteSpace(email))
-            return;
-
-        roleFilter = role;
-        statusFilter = status;
-        if (!string.IsNullOrWhiteSpace(name) || !string.IsNullOrWhiteSpace(email))
-            search = string.Join(" ", new[] { name, email }.Where(s => !string.IsNullOrWhiteSpace(s)));
-        await ReloadFromFirstPageAsync();
-    }
+    // Чип-фильтры применяются через OnPageRequest, фильтры читаются из request.Filters.
 
     private async Task OpenCreateDialogAsync()
     {
