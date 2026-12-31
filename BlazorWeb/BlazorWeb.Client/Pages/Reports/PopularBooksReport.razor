@@ -22,12 +22,22 @@
 }
 else if (popularBooks != null)
 {
+    <div class="d-flex gap-3 mb-3 align-items-end">
+        <div>
+            <label class="form-label mb-1 d-block">@L["Column.Period"]</label>
+            <input type="date" class="form-control" style="max-width: 150px;"
+                   @bind="fromDate" @bind:after="LoadAsync" />
+        </div>
+        <div>
+            <label class="form-label mb-1 d-block">По</label>
+            <input type="date" class="form-control" style="max-width: 150px;"
+                   @bind="toDate" @bind:after="LoadAsync" />
+        </div>
+    </div>
     <DataGrid TItem="BookPopularityReportDTO"
               Items="popularBooks"
               PageSize="15"
               Columns="columns"
-              FilterColumns="filterColumns"
-              OnFiltersChanged="OnFiltersChanged"
               IsLoading="isLoading"
               SelectionMode="DataGridSelectionMode.Multiple" />
 }
@@ -46,21 +56,6 @@ else if (popularBooks != null)
         new() { Title = L["Column.Author"], Value = b => b.Author, Width = 220 },
         new() { Title = L["Report.TotalBorrowed"], Value = b => b.TotalBorrowedCount, Width = 120, FilterKind = FilterKind.Number },
         new() { Title = L["Report.CurrentBorrowed"], Value = b => b.CurrentBorrowedCount, Width = 150, FilterKind = FilterKind.Number }
-    };
-
-    // Период живёт в чип-фильтре и уходит на сервер: строки отчёта — агрегаты,
-    // клиентская фильтрация по дате их не пересчитает.
-    private List<DataGridColumn<BookPopularityReportDTO>>? _filterColumns;
-    private List<DataGridColumn<BookPopularityReportDTO>> filterColumns => _filterColumns ??= new()
-    {
-        new()
-        {
-            Id = "period",
-            Title = L["Column.Period"],
-            FilterKind = FilterKind.Date,
-            Sortable = false,
-            DefaultFilterOperator = FilterOperator.Between
-        }
     };
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
@@ -82,15 +77,5 @@ else if (popularBooks != null)
             isLoading = false;
         }
         await InvokeAsync(StateHasChanged);
-    }
-
-    private async Task OnFiltersChanged(IReadOnlyList<FilterClause> clauses)
-    {
-        var (from, to) = clauses.GetDateRange("period");
-        if (from == fromDate && to == toDate) return;
-
-        fromDate = from;
-        toDate = to;
-        await LoadAsync();
     }
 }
