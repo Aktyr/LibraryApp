@@ -138,32 +138,29 @@
 @* ============================================================
    Панель фильтров: чипы активных условий + кнопка «Добавить»
    ============================================================ *@
-@if (ShowFilterMenu)
-{
-    <div class="dg-filter-bar">
-        <button class="dg-btn dg-add-filter" @onclick="OpenNewFilter" title="@L["DataGrid.AddFilterTitle"]">
-            ➕ @L["DataGrid.Filter"]
-        </button>
+<div class="dg-filter-bar">
+    <button class="dg-btn dg-add-filter" @onclick="OpenNewFilter" title="@L["DataGrid.AddFilterTitle"]">
+        ➕ @L["DataGrid.Filter"]
+    </button>
 
-        @foreach (var c in filterClauses)
-        {
-            var chip = c;
-            <span class="dg-chip" @onclick="() => EditFilter(filterClauses.IndexOf(chip))" title="@L["DataGrid.Edit"]">
-                @FormatChip(chip)
-                <button class="dg-chip-remove" @onclick:stopPropagation="true" @onclick="() => RemoveFilter(chip)" title="@L["DataGrid.Delete"]">
-                    ✕
-                </button>
-            </span>
-        }
-
-        @if (filterClauses.Count > 0)
-        {
-            <button class="dg-btn dg-clear-filters" @onclick="ClearFilters">
-                @L["DataGrid.ClearAll"]
+    @foreach (var c in filterClauses)
+    {
+        var chip = c;
+        <span class="dg-chip" @onclick="() => EditFilter(filterClauses.IndexOf(chip))" title="@L["DataGrid.Edit"]">
+            @FormatChip(chip)
+            <button class="dg-chip-remove" @onclick:stopPropagation="true" @onclick="() => RemoveFilter(chip)" title="@L["DataGrid.Delete"]">
+                ✕
             </button>
-        }
-    </div>
-}
+        </span>
+    }
+
+    @if (filterClauses.Count > 0)
+    {
+        <button class="dg-btn dg-clear-filters" @onclick="ClearFilters">
+            @L["DataGrid.ClearAll"]
+        </button>
+    }
+</div>
 
 @* ============================================================
    Строка статуса
@@ -341,7 +338,7 @@
             <select value="@editingClause.ColumnId" @onchange="OnColumnChanged">
                 @foreach (var col in FilterableColumns())
                 {
-                    <option value="@col.Id">@col.Title</option>
+                    <option value="@GetFilterKey(col)">@col.Title</option>
                 }
             </select>
         </label>

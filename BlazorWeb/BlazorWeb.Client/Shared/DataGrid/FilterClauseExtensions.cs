@@ -72,6 +72,15 @@ public static class FilterClauseExtensions
     }
 
     /// <summary>
+    /// Извлекает оператор условия по колонке. Нет условия — null.
+    /// </summary>
+    public static FilterOperator? GetOperator(this IReadOnlyList<FilterClause> clauses, string columnId)
+    {
+        var clause = clauses.FirstOrDefault(c => c.ColumnId == columnId);
+        return clause?.Operator;
+    }
+
+    /// <summary>
     /// Извлекает булево значение из условия по колонке. Нет значения — null.
     /// </summary>
     public static bool? GetBoolValue(this IReadOnlyList<FilterClause> clauses, string columnId)
