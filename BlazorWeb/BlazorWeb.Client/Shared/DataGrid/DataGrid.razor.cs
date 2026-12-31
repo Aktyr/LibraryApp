@@ -6,6 +6,8 @@ using System.Globalization;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using BlazorWeb.Client.Resources;
+using LibApp.Core.Resources;
 
 namespace BlazorWeb.Components.Shared.DataGrid;
 
@@ -1003,17 +1005,22 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     private static bool IsValueless(FilterOperator op) =>
         op is FilterOperator.IsEmpty or FilterOperator.IsNotEmpty or FilterOperator.IsTrue or FilterOperator.IsFalse;
 
-    private string OperatorMenuLabel(FilterOperator op) => op switch
+    private string OperatorMenuLabel(FilterOperator op)
     {
-        FilterOperator.Equals or FilterOperator.NotEquals or FilterOperator.Greater or
-        FilterOperator.GreaterOrEqual or FilterOperator.Less or FilterOperator.LessOrEqual or
-        FilterOperator.Between or FilterOperator.IsTrue or FilterOperator.IsFalse or
-        FilterOperator.Contains or FilterOperator.NotContains or FilterOperator.StartsWith or
-        FilterOperator.NotStartsWith or FilterOperator.EndsWith or FilterOperator.NotEndsWith or
-        FilterOperator.In or FilterOperator.NotIn or FilterOperator.IsEmpty or FilterOperator.IsNotEmpty
-            => L[$"DataGrid.Operator.{op}"],
-        _ => op.ToString()
-    };
+        // Динамический ключ: op — переменная runtime (FilterOperator), поэтому nameof неприменим.
+        // Ключи в resx имеют вид DataGrid.Operator.Equals, DataGrid.Operator.Contains и т.д.
+        return op switch
+        {
+            FilterOperator.Equals or FilterOperator.NotEquals or FilterOperator.Greater or
+            FilterOperator.GreaterOrEqual or FilterOperator.Less or FilterOperator.LessOrEqual or
+            FilterOperator.Between or FilterOperator.IsTrue or FilterOperator.IsFalse or
+            FilterOperator.Contains or FilterOperator.NotContains or FilterOperator.StartsWith or
+            FilterOperator.NotStartsWith or FilterOperator.EndsWith or FilterOperator.NotEndsWith or
+            FilterOperator.In or FilterOperator.NotIn or FilterOperator.IsEmpty or FilterOperator.IsNotEmpty
+                => L[$"DataGrid.Operator.{op}"],
+            _ => op.ToString()
+        };
+    }
 
     private string FormatChip(FilterClause c)
     {
@@ -1024,9 +1031,9 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         var title = col?.Title ?? "?";
         if (IsValueless(c.Operator)) return $"{title} {OperatorMenuLabel(c.Operator)}";
         if (c.Operator == FilterOperator.Between)
-            return $"{title} {OperatorMenuLabel(c.Operator)} {c.Value} {L["DataGrid.BetweenAnd"]} {c.Value2}";
+            return $"{title} {OperatorMenuLabel(c.Operator)} {c.Value} {L[nameof(SharedResourceKeys.DataGrid_BetweenAnd)]} {c.Value2}";
         var val = col?.FilterKind == FilterKind.Bool
-            ? (c.Value == "true" ? L["DataGrid.Yes"] : L["DataGrid.No"])
+            ? (c.Value == "true" ? L[nameof(SharedResourceKeys.DataGrid_Yes)] : L[nameof(SharedResourceKeys.DataGrid_No)])
             : $"«{c.Value}»";
         if (col?.FilterKind is FilterKind.Number or FilterKind.Date) val = c.Value ?? "";
         return $"{title} {OperatorMenuLabel(c.Operator)} {val}";
@@ -1037,10 +1044,10 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         var col = CurrentEditingColumn(); if (col is null) return null;
         if (col.FilterKind == FilterKind.Date) return null;
         if (editingClause.Operator is FilterOperator.In or FilterOperator.NotIn)
-            return L["DataGrid.Placeholder.InList"];
+            return L[nameof(SharedResourceKeys.DataGrid_Placeholder_InList)];
         var sample = Items.Select(i => col.FilterText?.Invoke(i) ?? col.Value?.Invoke(i)?.ToString()).FirstOrDefault(s => !string.IsNullOrWhiteSpace(s));
-        if (!string.IsNullOrWhiteSpace(sample)) { if (sample.Length > 40) sample = sample[..40] + "…"; return L["DataGrid.Placeholder.Example", sample]; }
-        return L["DataGrid.Placeholder.ForColumn", col.Title];
+        if (!string.IsNullOrWhiteSpace(sample)) { if (sample.Length > 40) sample = sample[..40] + "…"; return L[nameof(SharedResourceKeys.DataGrid_Placeholder_Example), sample]; }
+        return L[nameof(SharedResourceKeys.DataGrid_Placeholder_ForColumn), col.Title];
     }
 
     private string InputType() => CurrentEditingColumn()?.FilterKind switch { FilterKind.Number => "number", FilterKind.Date => "date", _ => "text" };
@@ -1050,7 +1057,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     #region Подсказка
 
     /// <summary>Текст подсказки: переданный или стандартный из ресурсов; пустая строка скрывает кнопку.</summary>
-    private string EffectiveHint => Hint ?? L["DataGrid.DefaultHint"];
+    private string EffectiveHint => Hint ?? L[nameof(SharedResourceKeys.DataGrid_DefaultHint)];
 
     private bool HasHint => !string.IsNullOrEmpty(EffectiveHint);
 

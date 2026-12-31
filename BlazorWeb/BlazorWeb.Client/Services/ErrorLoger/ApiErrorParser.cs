@@ -1,4 +1,5 @@
 ﻿using BlazorWeb.Client.Resources;
+using LibApp.Core.Resources;
 using Microsoft.Extensions.Localization;
 
 namespace BlazorWeb.Client.Services;
@@ -41,8 +42,8 @@ internal static class ApiErrorParser
         // Локализованные сообщения для статусов, которые ASP.NET Core возвращает без тела
         return status switch
         {
-            401 => new ApiException(401, localizer["Error.Unauthorized"]),
-            403 => new ApiException(403, localizer["Error.Forbidden"]),
+            401 => new ApiException(401, localizer[nameof(SharedResourceKeys.Error_Unauthorized)]),
+            403 => new ApiException(403, localizer[nameof(SharedResourceKeys.Error_Forbidden)]),
             _ => new ApiException(status, $"HTTP {status} {resp.ReasonPhrase}")
         };
     }

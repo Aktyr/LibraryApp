@@ -1,4 +1,5 @@
 ﻿using BlazorWeb.Client.Resources;
+using LibApp.Core.Resources;
 using BlazorWeb.Components.Shared.DataGrid;
 using LibApp.Core.DTO.Borrowing;
 using Microsoft.Extensions.Localization;
@@ -28,16 +29,16 @@ public static class UserBorrowsColumns
     {
         var columns = new List<DataGridColumn<BorrowedBookDTO>>
         {
-            new() { Title = localizer["UserBorrows.Column.Book"],   Value = b => b.BookTitle, Width = showExtendedDays ? 240 : 250 },
-            new() { Title = localizer["UserBorrows.Column.Author"],   Value = b => b.BookAuthor, Width = 180 },
-            new() { Title = localizer["UserBorrows.Column.Room"], Value = b => b.RoomName,  Width = showBorrowDate ? 120 : 130 }
+            new() { Title = localizer[nameof(SharedResourceKeys.UserBorrows_Column_Book)],   Value = b => b.BookTitle, Width = showExtendedDays ? 240 : 250 },
+            new() { Title = localizer[nameof(SharedResourceKeys.UserBorrows_Column_Author)],   Value = b => b.BookAuthor, Width = 180 },
+            new() { Title = localizer[nameof(SharedResourceKeys.UserBorrows_Column_Room)], Value = b => b.RoomName,  Width = showBorrowDate ? 120 : 130 }
         };
 
         if (showBorrowDate)
         {
             columns.Add(new()
             {
-                Title = localizer["UserBorrows.Column.Borrowed"],
+                Title = localizer[nameof(SharedResourceKeys.UserBorrows_Column_Borrowed)],
                 Width = 100,
                 FilterKind = FilterKind.Date,
                 Value = b => b.Borrow,
@@ -48,7 +49,7 @@ public static class UserBorrowsColumns
 
         columns.Add(new()
         {
-            Title = localizer["UserBorrows.Column.Deadline"],
+            Title = localizer[nameof(SharedResourceKeys.UserBorrows_Column_Deadline)],
             Width = 150,
             FilterKind = FilterKind.Date,
             Value = b => b.Deadline,
@@ -61,7 +62,7 @@ public static class UserBorrowsColumns
                     var daysOverdue = (int)Math.Ceiling((DateTime.UtcNow - item.Deadline.Value).TotalDays);
                     b.OpenElement(0, "span");
                     b.AddAttribute(1, "style", "color:#a30000;font-weight:600;");
-                    b.AddAttribute(2, "title", localizer["UserBorrows.OverdueDays", daysOverdue]);
+                    b.AddAttribute(2, "title", localizer[nameof(SharedResourceKeys.UserBorrows_OverdueDays), daysOverdue]);
                     b.AddContent(3, $"{item.Deadline.Value.ToLocalTime():dd.MM.yyyy} ⚠");
                     b.CloseElement();
                 }
@@ -76,7 +77,7 @@ public static class UserBorrowsColumns
         {
             columns.Add(new()
             {
-                Title = localizer["UserBorrows.Column.Penalty"],
+                Title = localizer[nameof(SharedResourceKeys.UserBorrows_Column_Penalty)],
                 Width = 120,
                 FilterKind = FilterKind.Number,
                 Value = b => penaltyDisplay(b),
@@ -97,7 +98,7 @@ public static class UserBorrowsColumns
         {
             columns.Add(new()
             {
-                Title = localizer["UserBorrows.Column.Extended"],
+                Title = localizer[nameof(SharedResourceKeys.UserBorrows_Column_Extended)],
                 Width = 130,
                 FilterKind = FilterKind.Number,
                 Value = b => b.TotalExtendedDays,
@@ -110,7 +111,7 @@ public static class UserBorrowsColumns
                               : "#555";
                     b.OpenElement(0, "span");
                     b.AddAttribute(1, "style", $"color:{color};");
-                    b.AddContent(2, localizer["UserBorrows.ExtendedDays", ext, maxExtendDeadlineDays]);
+                    b.AddContent(2, localizer[nameof(SharedResourceKeys.UserBorrows_ExtendedDays), ext, maxExtendDeadlineDays]);
                     b.CloseElement();
                 }
             });
@@ -123,11 +124,11 @@ public static class UserBorrowsColumns
     public static List<DataGridColumn<BorrowedBookDTO>> CreateHistory(
         IStringLocalizer<SharedResources> localizer) => new()
     {
-        new() { Title = localizer["UserBorrows.Column.Book"],   Value = b => b.BookTitle, Width = 240 },
-        new() { Title = localizer["UserBorrows.Column.Room"], Value = b => b.RoomName,  Width = 130 },
+        new() { Title = localizer[nameof(SharedResourceKeys.UserBorrows_Column_Book)],   Value = b => b.BookTitle, Width = 240 },
+        new() { Title = localizer[nameof(SharedResourceKeys.UserBorrows_Column_Room)], Value = b => b.RoomName,  Width = 130 },
                 new()
         {
-            Title = localizer["UserBorrows.Column.Borrowed"],
+            Title = localizer[nameof(SharedResourceKeys.UserBorrows_Column_Borrowed)],
             Width = 100,
             FilterKind = FilterKind.Date,
             Value = b => b.Borrow,
@@ -136,7 +137,7 @@ public static class UserBorrowsColumns
         },
         new()
         {
-            Title = localizer["UserBorrows.Column.Deadline"],
+            Title = localizer[nameof(SharedResourceKeys.UserBorrows_Column_Deadline)],
             Width = 110,
             FilterKind = FilterKind.Date,
             Value = b => b.Deadline,
@@ -145,7 +146,7 @@ public static class UserBorrowsColumns
         },
         new()
         {
-            Title = localizer["UserBorrows.Column.Returned"],
+            Title = localizer[nameof(SharedResourceKeys.UserBorrows_Column_Returned)],
             Width = 120,
             FilterKind = FilterKind.Date,
             Value = b => b.ReturnDate,
@@ -154,7 +155,7 @@ public static class UserBorrowsColumns
         },
         new()
         {
-            Title = localizer["UserBorrows.Column.Penalty"],
+            Title = localizer[nameof(SharedResourceKeys.UserBorrows_Column_Penalty)],
             Width = 180,
             FilterKind = FilterKind.Number,
             Value = b => b.Penalty,
@@ -169,8 +170,8 @@ public static class UserBorrowsColumns
                     b.CloseElement();
 
                     var (bg, fg, label) = item.IsPenaltyPaid
-                        ? ("#e6f7eb", "#0a7f2e", localizer["UserBorrows.PenaltyPaid"])
-                        : ("#fde7e9", "#a30000", localizer["UserBorrows.PenaltyUnpaid"]);
+                        ? ("#e6f7eb", "#0a7f2e", localizer[nameof(SharedResourceKeys.UserBorrows_PenaltyPaid)])
+                        : ("#fde7e9", "#a30000", localizer[nameof(SharedResourceKeys.UserBorrows_PenaltyUnpaid)]);
 
                     b.OpenElement(3, "span");
                     b.AddAttribute(4, "style",

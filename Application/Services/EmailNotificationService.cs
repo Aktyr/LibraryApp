@@ -1,5 +1,6 @@
 ﻿using ISmtpClient = LibApp.Application.Interfaces.ISmtpClient;
 using LibApp.Application.Resources;
+using LibApp.Core.Resources;
 using Microsoft.Extensions.Localization;
 
 namespace LibApp.Application.Services;
@@ -97,9 +98,9 @@ public class EmailNotificationService(
         ArgumentNullException.ThrowIfNull(user);
         ArgumentNullException.ThrowIfNull(userRoomBook);
 
-        var subject = _localizer["BorrowConfirmation_Subject"];
+        var subject = _localizer[nameof(EmailMessageKeys.BorrowConfirmation_Subject)];
         var body = string.Format(
-            _localizer["BorrowConfirmation_Body"],
+            _localizer[nameof(EmailMessageKeys.BorrowConfirmation_Body)],
             user.FullName,
             userRoomBook.RoomBook.Book.Title,
             userRoomBook.RoomBook.Book.Author,
@@ -116,10 +117,10 @@ public class EmailNotificationService(
 
         var daysLeft = (userRoomBook.Deadline!.Value - DateTime.UtcNow).Days;
         var subject = string.Format(
-            _localizer["ReturnReminder_Subject"],
+            _localizer[nameof(EmailMessageKeys.ReturnReminder_Subject)],
             daysLeft);
         var body = string.Format(
-            _localizer["ReturnReminder_Body"],
+            _localizer[nameof(EmailMessageKeys.ReturnReminder_Body)],
             user.FullName,
             userRoomBook.RoomBook.Book.Title,
             daysLeft,
@@ -135,9 +136,9 @@ public class EmailNotificationService(
         ArgumentNullException.ThrowIfNull(userRoomBook);
 
         var daysOverdue = (DateTime.UtcNow - userRoomBook.Deadline!.Value).Days;
-        var subject = _localizer["OverdueNotification_Subject"];
+        var subject = _localizer[nameof(EmailMessageKeys.OverdueNotification_Subject)];
         var body = string.Format(
-            _localizer["OverdueNotification_Body"],
+            _localizer[nameof(EmailMessageKeys.OverdueNotification_Body)],
             user.FullName,
             userRoomBook.RoomBook.Book.Title,
             daysOverdue,
@@ -161,15 +162,15 @@ public class EmailNotificationService(
                 $"Approved borrow request {borrowRequest.Id.Value} has no ExpiresAt");
 
         var bookTitle = borrowRequest.RoomBook.Book.Title;
-        var subject = _localizer["BorrowRequestApproved_Subject"];
+        var subject = _localizer[nameof(EmailMessageKeys.BorrowRequestApproved_Subject)];
 
         string warningsHtml;
         if (warnings.Count > 0)
         {
             var items = string.Join("", warnings.Select(w => string.Format(
-                _localizer["BorrowRequestApproved_WarningItem"], w)));
+                _localizer[nameof(EmailMessageKeys.BorrowRequestApproved_WarningItem)], w)));
             warningsHtml = string.Format(
-                _localizer["BorrowRequestApproved_WarningsHeader"], items);
+                _localizer[nameof(EmailMessageKeys.BorrowRequestApproved_WarningsHeader)], items);
         }
         else
         {
@@ -177,7 +178,7 @@ public class EmailNotificationService(
         }
 
         var body = string.Format(
-            _localizer["BorrowRequestApproved_Body"],
+            _localizer[nameof(EmailMessageKeys.BorrowRequestApproved_Body)],
             user.FullName,
             bookTitle,
             expiresAt.ToString("dd.MM.yyyy HH:mm"),
@@ -196,9 +197,9 @@ public class EmailNotificationService(
         ArgumentNullException.ThrowIfNull(borrowRequest);
 
         var bookTitle = borrowRequest.RoomBook.Book.Title;
-        var subject = _localizer["BorrowRequestRejected_Subject"];
+        var subject = _localizer[nameof(EmailMessageKeys.BorrowRequestRejected_Subject)];
         var body = string.Format(
-            _localizer["BorrowRequestRejected_Body"],
+            _localizer[nameof(EmailMessageKeys.BorrowRequestRejected_Body)],
             user.FullName,
             bookTitle,
             rejectReason);
@@ -215,9 +216,9 @@ public class EmailNotificationService(
         ArgumentNullException.ThrowIfNull(borrowRequest);
 
         var bookTitle = borrowRequest.RoomBook.Book.Title;
-        var subject = _localizer["BorrowRequestExpired_Subject"];
+        var subject = _localizer[nameof(EmailMessageKeys.BorrowRequestExpired_Subject)];
         var body = string.Format(
-            _localizer["BorrowRequestExpired_Body"],
+            _localizer[nameof(EmailMessageKeys.BorrowRequestExpired_Body)],
             user.FullName,
             bookTitle);
 

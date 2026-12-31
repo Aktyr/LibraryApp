@@ -1,4 +1,5 @@
 using BlazorWeb.Client.Resources;
+using LibApp.Core.Resources;
 using BlazorWeb.Components.Shared.DataGrid;
 using LibApp.Core.DTO.Entities;
 using LibApp.Core.Enums;
@@ -26,7 +27,7 @@ public static class AuditLogColumns
         {
             new()
             {
-                Title = localizer["Audit.Column.Date"],
+                Title = localizer[nameof(SharedResourceKeys.Audit_Column_Date)],
                 Width = 170,
                 FilterKind = FilterKind.Date,
                 CanFilter = true,
@@ -42,7 +43,7 @@ public static class AuditLogColumns
         {
             columns.Add(new DataGridColumn<AuditLogDTO>
             {
-                Title = localizer["Audit.Column.User"],
+                Title = localizer[nameof(SharedResourceKeys.Audit_Column_User)],
                 Width = 220,
                 CanFilter = true,
                 Value = l => l.UserName,
@@ -55,7 +56,7 @@ public static class AuditLogColumns
         {
             new DataGridColumn<AuditLogDTO>
             {
-                Title = localizer["Audit.Column.Action"],
+                Title = localizer[nameof(SharedResourceKeys.Audit_Column_Action)],
                 Width = 200,
                 CanFilter = true,
                 Value = l => l.ActionType,
@@ -76,7 +77,7 @@ public static class AuditLogColumns
             },
             new DataGridColumn<AuditLogDTO>
             {
-                Title = localizer["Audit.Column.Entity"],
+                Title = localizer[nameof(SharedResourceKeys.Audit_Column_Entity)],
                 Width = 130,
                 CanFilter = true,
                 Value = l => l.EntityType,
@@ -84,7 +85,7 @@ public static class AuditLogColumns
             },
             new DataGridColumn<AuditLogDTO>
             {
-                Title = localizer["Audit.Column.EntityId"],
+                Title = localizer[nameof(SharedResourceKeys.Audit_Column_EntityId)],
                 Width = 130,
                 CanFilter = true,
                 Value = l => l.EntityId,
@@ -96,7 +97,7 @@ public static class AuditLogColumns
             },
             new DataGridColumn<AuditLogDTO>
             {
-                Title = localizer["Audit.Column.Details"],
+                Title = localizer[nameof(SharedResourceKeys.Audit_Column_Details)],
                 Width = 500,
                 CanFilter = true,
                 Value = l => l.Details,

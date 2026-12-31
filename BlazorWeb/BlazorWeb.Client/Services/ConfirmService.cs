@@ -1,4 +1,5 @@
 ﻿using BlazorWeb.Client.Resources;
+using LibApp.Core.Resources;
 using Microsoft.Extensions.Localization;
 
 namespace BlazorWeb.Client.Services;
@@ -29,12 +30,12 @@ public class ConfirmService(IStringLocalizer<SharedResources> localizer) : IConf
         // Если предыдущий диалог ещё не закрыт — считаем, что пользователь отменил его.
         _tcs?.TrySetResult(false);
 
-        CurrentTitle = title ?? localizer["Confirm.Title"];
+        CurrentTitle = title ?? localizer[nameof(SharedResourceKeys.Confirm_Title)];
         CurrentMessage = message;
-        CurrentConfirmText = confirmText ?? localizer["Common.OK"];
-        CurrentCancelText = cancelText ?? localizer["Common.Cancel"];
+        CurrentConfirmText = confirmText ?? localizer[nameof(SharedResourceKeys.Common_OK)];
+        CurrentCancelText = cancelText ?? localizer[nameof(SharedResourceKeys.Common_Cancel)];
         CurrentRequiresWord = requireConfirmationWord;
-        CurrentWord = string.IsNullOrWhiteSpace(confirmationWord) ? localizer["Confirm.Word"] : confirmationWord.Trim();
+        CurrentWord = string.IsNullOrWhiteSpace(confirmationWord) ? localizer[nameof(SharedResourceKeys.Confirm_Word)] : confirmationWord.Trim();
 
         _tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         OnChange?.Invoke();
