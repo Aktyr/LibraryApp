@@ -13,7 +13,7 @@ public static class AuditProxyEndpoints
 
     private static Task<IResult> GetAuditLogAsync(
         DateTime? fromDate, DateTime? toDate, AuditActionType? actionType,
-        Guid? userId, string? entityType, string? query,
+        Guid? userId, string? entityType, Guid? entityId, string? detailsFilter, string? query,
         int? pageNumber, int? pageSize, string? sortBy, bool? sortDescending,
         IHttpClientFactory httpFactory, CancellationToken ct)
     {
@@ -24,6 +24,9 @@ public static class AuditProxyEndpoints
         if (userId.HasValue) q.Add($"userId={userId.Value}");
         if (!string.IsNullOrWhiteSpace(entityType))
             q.Add($"entityType={Uri.EscapeDataString(entityType)}");
+        if (entityId.HasValue) q.Add($"entityId={entityId.Value}");
+        if (!string.IsNullOrWhiteSpace(detailsFilter))
+            q.Add($"detailsFilter={Uri.EscapeDataString(detailsFilter)}");
         if (!string.IsNullOrWhiteSpace(query))
             q.Add($"query={Uri.EscapeDataString(query)}");
         if (pageNumber.HasValue) q.Add($"pageNumber={pageNumber.Value}");

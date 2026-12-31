@@ -10,6 +10,8 @@ public class AuditApiClient(HttpClient http) : IAuditApiClient
         AuditActionType? actionType = null,
         Guid? userId = null,
         string? entityType = null,
+        Guid? entityId = null,
+        string? detailsFilter = null,
         string? query = null,
         int pageNumber = 1,
         int pageSize = 50,
@@ -24,6 +26,9 @@ public class AuditApiClient(HttpClient http) : IAuditApiClient
         if (userId.HasValue) q.Add($"userId={userId.Value}");
         if (!string.IsNullOrWhiteSpace(entityType))
             q.Add($"entityType={Uri.EscapeDataString(entityType)}");
+        if (entityId.HasValue) q.Add($"entityId={entityId.Value}");
+        if (!string.IsNullOrWhiteSpace(detailsFilter))
+            q.Add($"detailsFilter={Uri.EscapeDataString(detailsFilter)}");
         if (!string.IsNullOrWhiteSpace(query))
             q.Add($"query={Uri.EscapeDataString(query)}");
         q.Add($"pageNumber={pageNumber}");

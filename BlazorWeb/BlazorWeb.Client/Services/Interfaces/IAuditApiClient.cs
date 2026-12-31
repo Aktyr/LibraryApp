@@ -8,6 +8,8 @@ public interface IAuditApiClient
         AuditActionType? actionType = null,
         Guid? userId = null,
         string? entityType = null,
+        Guid? entityId = null,
+        string? detailsFilter = null,
         string? query = null,
         int pageNumber = 1,
         int pageSize = 50,
