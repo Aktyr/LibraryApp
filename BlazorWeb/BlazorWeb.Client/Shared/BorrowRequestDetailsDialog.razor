@@ -1,0 +1,112 @@
+@using BlazorWeb.Client.Shared
+@using LibApp.Core.DTO.Borrowing
+@using LibApp.Core.Enums
+@using LibApp.Core.Policies
+@inject NavigationManager Nav
+@inject IStringLocalizer<SharedResources> L
+
+@* Подробная информация о заявке на выдачу книги. *@
+<ModalDialog IsVisible="@(Request != null)" OnClose="OnClose" Title="@L["Requests.Details.Title"]">
+    <ChildContent>
+        @if (Request is { } r)
+        {
+            <div class="mb-3 pb-3 border-bottom">
+                <h5 class="text-muted mb-2">@L["Requests.Details.General"]</h5>
+                <p class="mb-1">
+                    <strong>@L["Requests.Details.Id"]:</strong>
+                    @r.Id.ToString("N")[..8]
+                </p>
+                <p class="mb-1">
+                    <strong>@L["Column.Reader"]:</strong>
+                    @r.UserFullName
+                    (@if (GetUserLink(r.UserId) is string link)
+                    {
+                        <a href="@link" class="ms-2 small" title="@L["Requests.Details.OpenProfile"]">→</a>
+                    })
+                </p>
+                <p class="mb-1">
+                    <strong>@L["Column.Book"]:</strong>
+                    @r.BookTitle
+                </p>
+                <p class="mb-1">
+                    <strong>@L["Column.Author"]:</strong>
+                    @r.BookAuthor
+                </p>
+                <p class="mb-0">
+                    <strong>@L["Column.Room"]:</strong>
+                    @r.RoomName
+                </p>
+            </div>
+
+            <div class="mb-3 pb-3 border-bottom">
+                <h5 class="text-muted mb-2">@L["Requests.Details.Status"]</h5>
+                <p class="mb-1">
+                    @{
+                        var (bg, fg) = BorrowRequestStatusStyle.Get(r.Status);
+                    }
+                    <span style="background:@bg;color:@fg;padding:2px 10px;border-radius:10px;font-size:12px;">
+                        @r.Status.DisplayName()
+                    </span>
+                </p>
+                <p class="mb-1">
+                    <strong>@L["Column.Created"]:</strong>
+                    @r.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                </p>
+                @if (r.ExpiresAt.HasValue)
+                {
+                    <p class="mb-1">
+                        <strong>@L["Requests.ReserveUntil"]:</strong>
+                        @r.ExpiresAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                    </p>
+                }
+                @if (r.PickedUpAt.HasValue)
+                {
+                    <p class="mb-0">
+                        <strong>@L["Requests.PickedUp"]:</strong>
+                        @r.PickedUpAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                    </p>
+                }
+            </div>
+
+            <div class="mb-3 pb-3 border-bottom">
+                <h5 class="text-muted mb-2">@L["Requests.Details.Processing"]</h5>
+                @if (!string.IsNullOrWhiteSpace(r.ProcessedByFullName))
+                {
+                    <p class="mb-1">
+                        <strong>@L["Requests.ProcessedBy"]:</strong>
+                        @r.ProcessedByFullName
+                    </p>
+                }
+                else
+                {
+                    <p class="mb-1 text-muted">
+                        <strong>@L["Requests.ProcessedBy"]:</strong> —
+                    </p>
+                }
+                @if (!string.IsNullOrWhiteSpace(r.Comment))
+                {
+                    <p class="mb-0">
+                        <strong>@L["Column.Comment"]:</strong>
+                        @r.Comment
+                    </p>
+                }
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        <button class="btn btn-secondary" @onclick="OnClose">@L["Common.Close"]</button>
+    </Footer>
+</ModalDialog>
+
+@code {
+    /// <summary>Заявка для показа; null — окно закрыто.</summary>
+    [Parameter] public BorrowRequestDTO? Request { get; set; }
+
+    /// <summary>Закрытие окна.</summary>
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private string? GetUserLink(Guid userId)
+    {
+        return BackLink.Href(Nav, $"/users/{userId}");
+    }
+}
