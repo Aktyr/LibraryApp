@@ -10,8 +10,8 @@ public class ReportsEndpoints : EndpointBase
         => Results.Ok(await command.Execute(new GetPopularBooksRequest { TopCount = topCount, FromDate = fromDate, ToDate = toDate }, ct));
 
     [HttpGet("/user-activity")]
-    public async Task<IResult> UserActivity([FromQuery] bool onlyWithOverdue, [FromQuery] bool onlyActive, [FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate, GetUserActivityReportCommand command, CancellationToken ct)
-        => Results.Ok(await command.Execute(new GetUserActivityRequest { OnlyWithOverdue = onlyWithOverdue, OnlyActive = onlyActive, FromDate = fromDate, ToDate = toDate }, ct));
+    public async Task<IResult> UserActivity([FromQuery] bool onlyWithOverdue, [FromQuery] bool onlyActive, [FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate, [FromQuery] int? pageNumber, [FromQuery] int? pageSize, [FromQuery] string? sortBy, [FromQuery] bool? sortDescending, GetUserActivityReportCommand command, CancellationToken ct)
+        => Results.Ok(await command.Execute(new GetUserActivityRequest { OnlyWithOverdue = onlyWithOverdue, OnlyActive = onlyActive, FromDate = fromDate, ToDate = toDate, PageNumber = pageNumber ?? 1, PageSize = pageSize ?? 20, SortBy = sortBy, SortDescending = sortDescending ?? false }, ct));
 
     /// <summary>Книги на руках сейчас, включая выдачи деактивированных читателей. Фильтры применяет клиент, поэтому параметров нет.</summary>
     [HttpGet("/current-issues")]
