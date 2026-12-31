@@ -45,9 +45,7 @@ else
               IsServerSidePaging="true"
               OnPageRequest="OnPageRequest"
               OnSearch="OnSearch"
-              FilterColumns="filterColumns"
-              OnFiltersChanged="OnFiltersChanged"
-              ShowExport="false"
+              ShowExport="true"
               IsLoading="isLoading"
               Columns="columns"
               Hint="@L["AuditReport.Hint"]"
@@ -78,31 +76,6 @@ else
 
     private List<DataGridColumn<AuditLogDTO>>? _columns;
     private List<DataGridColumn<AuditLogDTO>> columns => _columns ??= AuditLogColumns.Create(L);
-
-    // Единственный серверный фильтр периода: остальные колонки фильтруются
-    // на клиенте и здесь не имеют смысла — страница отдаёт только одну страницу.
-    private List<DataGridColumn<AuditLogDTO>>? _filterColumns;
-    private List<DataGridColumn<AuditLogDTO>> filterColumns => _filterColumns ??= new()
-    {
-        new()
-        {
-            Id = "period",
-            Title = L["Column.Period"],
-            FilterKind = FilterKind.Date,
-            Sortable = false,
-            DefaultFilterOperator = FilterOperator.Between
-        },
-        new()
-        {
-            Id = "action",
-            Title = L["Audit.Column.Action"],
-            FilterKind = FilterKind.Enum,
-            EnumType = typeof(AuditActionType),
-            EnumLabel = v => ((AuditActionType)v).DisplayName(),
-            Sortable = false,
-            DefaultFilterOperator = FilterOperator.Equals
-        }
-    };
 
     protected override async Task OnInitializedAsync()
     {
@@ -182,21 +155,16 @@ else
         pageSize = request.PageSize;
         sortBy = request.SortColumn;
         sortDescending = request.SortDescending;
+
+        var (from, to) = request.Filters.GetDateRange("timestamp");
+        fromDate = from;
+        toDate = to;
+        actionFilter = request.Filters.GetEnumValue<AuditActionType>("action");
+
         await LoadAsync();
     }
 
-    private async Task OnFiltersChanged(IReadOnlyList<FilterClause> clauses)
-    {
-        var (from, to) = clauses.GetDateRange("period");
-        var newActionFilter = clauses.GetEnumValue<AuditActionType>("action");
-
-        if (from == fromDate && to == toDate && newActionFilter == actionFilter) return;
-
-        fromDate = from;
-        toDate = to;
-        actionFilter = newActionFilter;
-        await ReloadFromFirstPageAsync();
-    }
+    // Чип-фильтры применяются через OnPageRequest, фильтры читаются из request.Filters.
 
     private async Task ReloadFromFirstPageAsync()
     {
