@@ -1670,6 +1670,27 @@ Email: {1}
   <data name="Requests.Hint" xml:space="preserve">
     <value>Используйте чип-фильтры для поиска по статусу, читателю, книге, комнате, комментарию и датам.</value>
   </data>
+  <data name="Requests.DetailsButton" xml:space="preserve">
+    <value>Подробнее</value>
+  </data>
+  <data name="Requests.Details.Title" xml:space="preserve">
+    <value>Заявка на выдачу</value>
+  </data>
+  <data name="Requests.Details.General" xml:space="preserve">
+    <value>Основное</value>
+  </data>
+  <data name="Requests.Details.Id" xml:space="preserve">
+    <value>ID заявки</value>
+  </data>
+  <data name="Requests.Details.OpenProfile" xml:space="preserve">
+    <value>Открыть профиль читателя</value>
+  </data>
+  <data name="Requests.Details.Status" xml:space="preserve">
+    <value>Статус</value>
+  </data>
+  <data name="Requests.Details.Processing" xml:space="preserve">
+    <value>Обработка</value>
+  </data>
   <data name="Rooms.Title" xml:space="preserve">
     <value>Комнаты</value>
   </data>

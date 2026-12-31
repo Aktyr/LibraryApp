@@ -1,6 +1,7 @@
-п»ї@page "/requests"
+@page "/requests"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 @using BlazorWeb.Components.Shared.DataGrid
+@using BlazorWeb.Client.Shared
 @using LibApp.Core.DTO.Borrowing
 @using LibApp.Core.Enums
 @using LibApp.Core.Requests.Borrowing
@@ -18,8 +19,8 @@
 
 <h2>@L["Requests.Title"]</h2>
 
-@* Р“СЂРёРґ РЅРµ СЂР°Р·РјРѕРЅС‚РёСЂСѓРµРј РїСЂРё РѕР±РЅРѕРІР»РµРЅРёРё: РёРЅР°С‡Рµ РїСЂРё РІРІРѕРґРµ РІ РїРѕРёСЃРє
-   РїРѕР»Рµ РІРІРѕРґР° Рё РµРіРѕ С‚РµРєСЃС‚ С‚РµСЂСЏСЋС‚СЃСЏ. Р—Р°РіСЂСѓР·РєСѓ РїРѕРєР°Р·С‹РІР°РµС‚ PageHeader. *@
+@* Грид не размонтируем при обновлении: иначе при вводе в поиск
+   поле ввода и его текст теряются. Загрузку показывает PageHeader. *@
 @if (requests == null)
 {
     <p>@L["Common.Loading"]</p>
@@ -50,8 +51,8 @@ else
         </div>
     </div>
 
-    @* Р“СЂРёРґ РЅРµ СЃРєСЂС‹РІР°РµРј РїСЂРё РїСѓСЃС‚РѕРј РїРѕРёСЃРєРµ: РёРЅР°С‡Рµ РїРѕР»Рµ РїРѕРёСЃРєР° РїСЂРѕРїР°РґР°РµС‚
-       Рё РїРѕР»СЊР·РѕРІР°С‚РµР»СЊ РЅРµ РјРѕР¶РµС‚ РѕС‡РёСЃС‚РёС‚СЊ Р·Р°РїСЂРѕСЃ. *@
+    @* Грид не скрываем при пустом поиске: иначе поле поиска пропадает
+       и пользователь не может очистить запрос. *@
     @if (totalCount == 0 && string.IsNullOrWhiteSpace(search))
     {
         <p class="text-muted">@L["Requests.Empty"]</p>
@@ -70,23 +71,23 @@ else
                   Columns="Columns"
                   Actions="actions"
                   SelectionMode="DataGridSelectionMode.Single"
-                  Hint="@L["Requests.Hint"]" />
+              OnRowDoubleClick="OnRowDoubleClick" />
     }
 }
 
-@* Р¤РёР»СЊС‚СЂС‹ СЃС‚Р°С‚СѓСЃР° Рё РїРµСЂРёРѕРґР° вЂ” РЅР° СЃРµСЂРІРµСЂРµ, РїРѕСЌС‚РѕРјСѓ Р¶РёРІСѓС‚ РІ С‡РёРї-С„РёР»СЊС‚СЂР°С… РіСЂРёРґР°,
-   Р° РЅРµ РІ РєРѕР»РѕРЅРєР°С…. *@
+@* Фильтры статуса и периода — на сервере, поэтому живут в чип-фильтрах грида,
+   а не в колонках. *@
 
-@* РњРѕРґР°Р»РєР° РѕРґРѕР±СЂРµРЅРёСЏ: С‚РѕР»СЊРєРѕ РїРѕРґС‚РІРµСЂР¶РґРµРЅРёРµ, СЃСЂРѕРє Р±СЂРѕРЅРё РѕРїСЂРµРґРµР»СЏРµС‚СЃСЏ РЅР°СЃС‚СЂРѕР№РєРѕР№ ReserveHoldHours. *@
+@* Модалка одобрения: только подтверждение, срок брони определяется настройкой ReserveHoldHours. *@
 @if (approvingRequest != null)
 {
     <div class="modal-backdrop" @onclick="CloseApproveDialog"></div>
     <div class="modal-dialog modal-dialog-wide" @onclick:stopPropagation="true">
         <h3>@L["Requests.ApproveTitle"]</h3>
-        <p class="mb-2"><strong>@approvingRequest.BookTitle</strong> вЂ” @approvingRequest.BookAuthor</p>
+        <p class="mb-2"><strong>@approvingRequest.BookTitle</strong> — @approvingRequest.BookAuthor</p>
         <p class="mb-3 text-muted small">
             @L["Requests.Reader"]: <strong>@approvingRequest.UserFullName</strong>
-            В· @L["Requests.Room"]: <strong>@approvingRequest.RoomName</strong>
+            · @L["Requests.Room"]: <strong>@approvingRequest.RoomName</strong>
         </p>
 
         <div class="alert alert-info py-2 mb-3">
@@ -111,16 +112,16 @@ else
     </div>
 }
 
-@* РњРѕРґР°Р»РєР° РѕС„РѕСЂРјР»РµРЅРёСЏ РІС‹РґР°С‡Рё: СЃСЂРѕРє РІРѕР·РІСЂР°С‚Р° РѕРїСЂРµРґРµР»СЏРµС‚СЃСЏ Р·РґРµСЃСЊ, РєР°Рє РІ РїСЂСЏРјРѕР№ РІС‹РґР°С‡Рµ РІ UserProfile. *@
+@* Модалка оформления выдачи: срок возврата определяется здесь, как в прямой выдаче в UserProfile. *@
 @if (issuingRequest != null)
 {
     <div class="modal-backdrop" @onclick="CloseIssueDialog"></div>
     <div class="modal-dialog modal-dialog-wide" @onclick:stopPropagation="true">
         <h3>@L["Requests.IssueTitle"]</h3>
-        <p class="mb-2"><strong>@issuingRequest.BookTitle</strong> вЂ” @issuingRequest.BookAuthor</p>
+        <p class="mb-2"><strong>@issuingRequest.BookTitle</strong> — @issuingRequest.BookAuthor</p>
         <p class="mb-3 text-muted small">
             @L["Requests.Reader"]: <strong>@issuingRequest.UserFullName</strong>
-            В· @L["Requests.Room"]: <strong>@issuingRequest.RoomName</strong>
+            · @L["Requests.Room"]: <strong>@issuingRequest.RoomName</strong>
         </p>
         @if (issuingRequest.ExpiresAt.HasValue)
         {
@@ -158,16 +159,16 @@ else
     </div>
 }
 
-@* РњРѕРґР°Р»РєР° РѕС‚РєР»РѕРЅРµРЅРёСЏ. *@
+@* Модалка отклонения. *@
 @if (rejectingRequest != null)
 {
     <div class="modal-backdrop" @onclick="CloseRejectDialog"></div>
     <div class="modal-dialog modal-dialog-wide" @onclick:stopPropagation="true">
         <h3>@L["Requests.RejectTitle"]</h3>
-        <p class="mb-2"><strong>@rejectingRequest.BookTitle</strong> вЂ” @rejectingRequest.BookAuthor</p>
+        <p class="mb-2"><strong>@rejectingRequest.BookTitle</strong> — @rejectingRequest.BookAuthor</p>
         <p class="mb-3 text-muted small">
             @L["Requests.Reader"]: <strong>@rejectingRequest.UserFullName</strong>
-            В· @L["Requests.Room"]: <strong>@rejectingRequest.RoomName</strong>
+            · @L["Requests.Room"]: <strong>@rejectingRequest.RoomName</strong>
         </p>
 
         <div class="mb-3">
@@ -201,7 +202,7 @@ else
     private bool isLoading = true;
     private List<BorrowRequestDTO>? requests;
 
-    // РЎРµСЂРІРµСЂРЅР°СЏ СЃС‚СЂР°РЅРёС†Р°: РІ РїР°РјСЏС‚Рё С‚РѕР»СЊРєРѕ С‚РµРєСѓС‰Р°СЏ РІС‹Р±РѕСЂРєР°.
+    // Серверная страница: в памяти только текущая выборка.
     private int totalCount;
     private int pageNumber = 1;
     private int pageSize = 25;
@@ -212,7 +213,7 @@ else
     private bool hideProcessed = true;
     private CancellationTokenSource? loadCts;
 
-    // РўРµРєСѓС‰РёР№ РЅР°Р±РѕСЂ С‡РёРї-С„РёР»СЊС‚СЂРѕРІ: СЃС‚Р°С‚СѓСЃ Рё РїРµСЂРёРѕРґ СЃРѕР·РґР°РЅРёСЏ.
+    // Текущий набор чип-фильтров: статус и период создания.
     private BorrowRequestStatus? statusFilter;
     private DateTime? fromDateFilter;
     private DateTime? toDateFilter;
@@ -227,7 +228,7 @@ else
     private string? processedByQueryFilter;
     private string? commentQueryFilter;
 
-    // РЎС‡С‘С‚С‡РёРєРё РїРѕ РІСЃРµРј Р·Р°СЏРІРєР°Рј; РЅР° РїР°РіРёРЅР°С†РёСЋ Рё РїРѕРёСЃРє РЅРµ РѕРїРёСЂР°СЋС‚СЃСЏ.
+    // Счётчики по всем заявкам; на пагинацию и поиск не опираются.
     private int pendingCount;
     private int approvedCount;
 
@@ -263,7 +264,7 @@ else
         && !string.IsNullOrWhiteSpace(rejectComment)
         && rejectComment.Trim().Length <= 1000;
 
-    #region РљРѕР»РѕРЅРєРё
+    #region Колонки
 
     private List<DataGridColumn<BorrowRequestDTO>>? _columns;
     private List<DataGridColumn<BorrowRequestDTO>> Columns => _columns ??= new()
@@ -321,7 +322,7 @@ else
         },        
         new()
         {
-            // РўРѕР»СЊРєРѕ Сѓ Approved. РџРѕРєР°Р·С‹РІР°РµС‚, РґРѕ РєР°РєРѕРіРѕ РјРѕРјРµРЅС‚Р° С‡РёС‚Р°С‚РµР»СЊ РґРѕР»Р¶РµРЅ РїСЂРёР№С‚Рё.
+            // Только у Approved. Показывает, до какого момента читатель должен прийти.
             Title = L["Requests.ReserveUntil"],
             Width = 150,
             ServerSortKey = "expires",
@@ -330,11 +331,11 @@ else
             FilterText = r => r.ExpiresAt?.ToString("yyyy-MM-dd") ?? "",
             CanFilter = true,
             Template = item => b => b.AddContent(0,
-                item.ExpiresAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "вЂ”")
+                item.ExpiresAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "—")
         },
         new()
         {
-            // РўРѕР»СЊРєРѕ Сѓ Completed. Р”Р°С‚Р° С„Р°РєС‚РёС‡РµСЃРєРѕР№ РІС‹РґР°С‡Рё РєРЅРёРіРё С‡РёС‚Р°С‚РµР»СЋ.
+            // Только у Completed. Дата фактической выдачи книги читателю.
             Title = L["Requests.PickedUp"],
             Width = 150,
             ServerSortKey = "pickedUp",
@@ -343,14 +344,14 @@ else
             FilterText = r => r.PickedUpAt?.ToString("yyyy-MM-dd") ?? "",
             CanFilter = true,
             Template = item => b => b.AddContent(0,
-                item.PickedUpAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "вЂ”")
+                item.PickedUpAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "—")
         },
         new()
         {
             Title = L["Requests.ProcessedBy"],
             Width = 200,
             ServerSortKey = "processedBy",
-            Value = r => r.ProcessedByFullName ?? "вЂ”",
+            Value = r => r.ProcessedByFullName ?? "—",
             FilterText = r => r.ProcessedByFullName ?? "",
             CanFilter = true
         },
@@ -362,8 +363,8 @@ else
             Value = r => r.Comment ?? "",
             FilterText = r => r.Comment ?? "",
             CanFilter = true,
-            // Template РІРјРµСЃС‚Рѕ Value: РЅСѓР¶РµРЅ title СЃ РїРѕР»РЅС‹Рј С‚РµРєСЃС‚РѕРј Рё CSS-ellipsis,
-            // С‡С‚РѕР±С‹ РґР»РёРЅРЅС‹Р№ РєРѕРјРјРµРЅС‚Р°СЂРёР№ РЅРµ СЂР°СЃС‚СЏРіРёРІР°Р» СЃС‚СЂРѕРєСѓ.
+            // Template вместо Value: нужен title с полным текстом и CSS-ellipsis,
+            // чтобы длинный комментарий не растягивал строку.
             Template = item => b =>
             {
                 b.OpenElement(0, "span");
@@ -371,7 +372,7 @@ else
                 b.AddAttribute(2, "style",
                     "display: inline-block; max-width: 100%; white-space: nowrap; " +
                     "overflow: hidden; text-overflow: ellipsis;");
-                b.AddContent(3, item.Comment ?? "вЂ”");
+                b.AddContent(3, item.Comment ?? "—");
                 b.CloseElement();
             }
         }
@@ -379,7 +380,7 @@ else
 
     #endregion
 
-    #region Р”РµР№СЃС‚РІРёСЏ
+    #region Действия
 
     private List<DataGridAction<BorrowRequestDTO>>? _actions;
     private List<DataGridAction<BorrowRequestDTO>> actions => _actions ??= new()
@@ -387,7 +388,7 @@ else
         new()
         {
             Label = L["Requests.ApproveButton"],
-            Icon = "вњ…",
+            Icon = "?",
             MinSelection = 1,
             CanExecute = s => s.Count == 1 && s[0].Status == BorrowRequestStatus.Pending,
             Handler = s => OpenApproveDialogAsync(s[0])
@@ -395,7 +396,7 @@ else
         new()
         {
             Label = L["Requests.IssueButton"],
-            Icon = "рџ“–",
+            Icon = "??",
             MinSelection = 1,
             CanExecute = s => s.Count == 1 && s[0].Status == BorrowRequestStatus.Approved,
             Handler = s => OpenIssueDialogAsync(s[0])
@@ -403,7 +404,7 @@ else
         new()
         {
             Label = L["Requests.RejectButton"],
-            Icon = "рџљ«",
+            Icon = "??",
             MinSelection = 1,
             CanExecute = s => s.Count == 1 && s[0].Status == BorrowRequestStatus.Pending,
             Handler = s => OpenRejectDialogAsync(s[0])
@@ -411,16 +412,25 @@ else
         new()
         {
             Label = L["Requests.UserProfile"],
-            Icon = "рџ‘¤",
+            Icon = "??",
             MinSelection = 1,
             SeparatorBefore = true,
             CanExecute = s => s.Count == 1,
             Handler = s =>
             {
-                // returnUrl вЂ” С‡С‚РѕР±С‹ РєРЅРѕРїРєР° В«РЅР°Р·Р°РґВ» РІ РїСЂРѕС„РёР»Рµ РІРµСЂРЅСѓР»Р°СЃСЊ Рє Р·Р°СЏРІРєР°Рј, Р° РЅРµ РІ РѕР±С‰РёР№ СЃРїРёСЃРѕРє.
+                // returnUrl — чтобы кнопка «назад» в профиле вернулась к заявкам, а не в общий список.
                 Nav.NavigateTo(BackLink.Href(Nav, $"/users/{s[0].UserId}"));
                 return Task.CompletedTask;
             }
+        },
+        new()
+        {
+            Label = L["Requests.DetailsButton"],
+            Icon = "??",
+            MinSelection = 1,
+            SeparatorBefore = true,
+            CanExecute = s => s.Count == 1,
+            Handler = s => OpenDetailsDialogAsync(s[0])
         }
     };
 
@@ -453,8 +463,8 @@ else
 
         try
         {
-            // Р“Р°СЃРёРј Р»Р°РІРёРЅСѓ Р·Р°РїСЂРѕСЃРѕРІ РїСЂРё РІРІРѕРґРµ РІ РїРѕРёСЃРєРµ: РєР°Р¶РґС‹Р№ СЃР»РµРґСѓСЋС‰РёР№
-            // РІС‹Р·РѕРІ РѕС‚РјРµРЅСЏРµС‚ РїСЂРµРґС‹РґСѓС‰СѓСЋ Р·Р°РґРµСЂР¶РєСѓ Рё Р·Р°РїСЂРѕСЃ.
+            // Гасим лавину запросов при вводе в поиске: каждый следующий
+            // вызов отменяет предыдущую задержку и запрос.
             if (debounce)
                 await Task.Delay(300, cts.Token);
 
@@ -508,8 +518,8 @@ else
     }
 
     /// <summary>
-    /// РЎС‡С‘С‚С‡РёРєРё В«РћР¶РёРґР°СЋС‚В» Рё В«Р—Р°Р±СЂРѕРЅРёСЂРѕРІР°РЅС‹В» СЃС‡РёС‚Р°СЋС‚СЃСЏ РїРѕ РІСЃРµРј Р·Р°СЏРІРєР°Рј,
-    /// РЅРµР·Р°РІРёСЃРёРјРѕ РѕС‚ СЃС‚СЂР°РЅРёС†С‹ Рё РїРѕРёСЃРєР°. РћС€РёР±РєР° СЃС‡С‘С‚С‡РёРєР° РЅРµ Р»РѕРјР°РµС‚ СЃРїРёСЃРѕРє.
+    /// Счётчики «Ожидают» и «Забронированы» считаются по всем заявкам,
+    /// независимо от страницы и поиска. Ошибка счётчика не ломает список.
     /// </summary>
     private async Task LoadCountsAsync()
     {
@@ -523,7 +533,7 @@ else
         }
         catch
         {
-            // РЎС‡С‘С‚С‡РёРєРё вЂ” РІСЃРїРѕРјРѕРіР°С‚РµР»СЊРЅР°СЏ РёРЅС„РѕСЂРјР°С†РёСЏ; СЃРїРёСЃРѕРє СѓР¶Рµ Р·Р°РіСЂСѓР¶РµРЅ.
+            // Счётчики — вспомогательная информация; список уже загружен.
         }
     }
 
@@ -534,7 +544,7 @@ else
         await LoadAsync(debounce: true);
     }
 
-    // Р§РёРї-С„РёР»СЊС‚СЂС‹ РїСЂРёРјРµРЅСЏСЋС‚СЃСЏ С‡РµСЂРµР· OnPageRequest, С„РёР»СЊС‚СЂС‹ С‡РёС‚Р°СЋС‚СЃСЏ РёР· request.Filters.
+    // Чип-фильтры применяются через OnPageRequest, фильтры читаются из request.Filters.
 
     private static bool IsProcessedStatus(BorrowRequestStatus status) => status is
         BorrowRequestStatus.Rejected
@@ -574,8 +584,8 @@ else
         processedByQueryFilter = request.Filters.GetStringValue("processedBy");
         commentQueryFilter = request.Filters.GetStringValue("comment");
 
-        // Р¤РёР»СЊС‚СЂ РїРѕ РѕР±СЂР°Р±РѕС‚Р°РЅРЅРѕРјСѓ СЃС‚Р°С‚СѓСЃСѓ РїСЂРѕС‚РёРІРѕСЂРµС‡РёС‚ В«СЃРєСЂС‹С‚СЊ РѕР±СЂР°Р±РѕС‚Р°РЅРЅС‹РµВ»:
-        // СЃРЅРёРјР°РµРј С‚РѕРіР», РёРЅР°С‡Рµ СЃРїРёСЃРѕРє Р±СѓРґРµС‚ РїСѓСЃС‚С‹Рј.
+        // Фильтр по обработанному статусу противоречит «скрыть обработанные»:
+        // снимаем тогл, иначе список будет пустым.
         if (statusFilter is not null && IsProcessedStatus(statusFilter.Value))
             hideProcessed = false;
 
@@ -625,7 +635,7 @@ else
     private async Task OpenIssueDialogAsync(BorrowRequestDTO request)
     {
         issuingRequest = request;
-        // Р”РµС„РѕР»С‚ вЂ” РїРѕР»РЅС‹Р№ РјР°РєСЃРёРјР°Р»СЊРЅС‹Р№ СЃСЂРѕРє: Р±РёР±Р»РёРѕС‚РµРєР°СЂСЊ С‡Р°С‰Рµ РІСЃРµРіРѕ РІС‹РґР°С‘С‚ РЅР° РјР°РєСЃРёРјСѓРј.
+        // Дефолт — полный максимальный срок: библиотекарь чаще всего выдаёт на максимум.
         issueDueDate = DateTime.Today.AddDays(MaxBorrowDays);
         issueError = null;
         await InvokeAsync(StateHasChanged);
@@ -704,4 +714,27 @@ else
             await InvokeAsync(StateHasChanged);
         }
     }
+
+    private BorrowRequestDTO? detailsRequest;
+
+    private async Task OpenDetailsDialogAsync(BorrowRequestDTO request)
+    {
+        detailsRequest = request;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void CloseDetailsDialog()
+    {
+        detailsRequest = null;
+    }
+
+    private void OnRowDoubleClick(BorrowRequestDTO request)
+    {
+        detailsRequest = request;
+        InvokeAsync(StateHasChanged);
+    }
 }
+
+<BorrowRequestDetailsDialog Request="detailsRequest" OnClose="CloseDetailsDialog" />
+
+

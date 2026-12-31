@@ -388,7 +388,7 @@
                 }
                 else
                 {
-                    <input @key="@($"text-{editingClause.ColumnId}")" type="@InputType()" value="@editingClause.Value" placeholder="@InputPlaceholder()" @oninput="e => editingClause.Value = e.Value?.ToString()" />
+                    <input @key="@($"text-{editingClause.ColumnId}")" type="@InputType()" value="@editingClause.Value" placeholder="@InputPlaceholder()" @oninput="OnInputValue" />
                 }
             </label>
         }

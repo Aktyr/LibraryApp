@@ -30,11 +30,16 @@ public static class ReportsProxyEndpoints
 
     private static Task<IResult> GetUserActivityAsync(
         bool onlyWithOverdue, bool onlyActive, DateTime? fromDate, DateTime? toDate,
+        int? pageNumber, int? pageSize, string? sortBy, bool? sortDescending,
         IHttpClientFactory httpFactory, CancellationToken ct)
     {
         var query = $"?onlyWithOverdue={onlyWithOverdue}&onlyActive={onlyActive}";
         if (fromDate.HasValue) query += $"&fromDate={fromDate.Value:yyyy-MM-dd}";
         if (toDate.HasValue) query += $"&toDate={toDate.Value:yyyy-MM-dd}";
+        if (pageNumber.HasValue) query += $"&pageNumber={pageNumber.Value}";
+        if (pageSize.HasValue) query += $"&pageSize={pageSize.Value}";
+        if (!string.IsNullOrWhiteSpace(sortBy)) query += $"&sortBy={Uri.EscapeDataString(sortBy)}";
+        if (sortDescending == true) query += "&sortDescending=true";
 
         return ProxyForwarder.ForwardAsync(httpFactory, HttpMethod.Get,
             $"/api/reports/user-activity{query}", null, ct);
