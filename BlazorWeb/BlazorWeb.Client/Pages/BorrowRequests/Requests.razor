@@ -1,6 +1,7 @@
 ﻿@page "/requests"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 @using BlazorWeb.Components.Shared.DataGrid
+@using BlazorWeb.Client.Shared
 @using LibApp.Core.DTO.Borrowing
 @using LibApp.Core.Enums
 @using LibApp.Core.Requests.Borrowing
@@ -70,7 +71,7 @@ else
                   Columns="Columns"
                   Actions="actions"
                   SelectionMode="DataGridSelectionMode.Single"
-                  Hint="@L["Requests.Hint"]" />
+                  OnRowDoubleClick="OnRowDoubleClick" />
     }
 }
 
@@ -421,6 +422,15 @@ else
                 Nav.NavigateTo(BackLink.Href(Nav, $"/users/{s[0].UserId}"));
                 return Task.CompletedTask;
             }
+        },
+        new()
+        {
+            Label = L["Requests.DetailsButton"],
+            Icon = "ℹ️",
+            MinSelection = 1,
+            SeparatorBefore = true,
+            CanExecute = s => s.Count == 1,
+            Handler = s => OpenDetailsDialogAsync(s[0])
         }
     };
 
@@ -704,4 +714,25 @@ else
             await InvokeAsync(StateHasChanged);
         }
     }
+
+    private BorrowRequestDTO? detailsRequest;
+
+    private async Task OpenDetailsDialogAsync(BorrowRequestDTO request)
+    {
+        detailsRequest = request;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void CloseDetailsDialog()
+    {
+        detailsRequest = null;
+    }
+
+    private void OnRowDoubleClick(BorrowRequestDTO request)
+    {
+        detailsRequest = request;
+        InvokeAsync(StateHasChanged);
+    }
 }
+
+<BorrowRequestDetailsDialog Request="detailsRequest" OnClose="CloseDetailsDialog" />
