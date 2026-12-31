@@ -20,6 +20,8 @@ public class UserApiClient(HttpClient http, IStringLocalizer<SharedResources> lo
         if (request.Status.HasValue) q.Add($"status={request.Status.Value}");
         if (!string.IsNullOrWhiteSpace(request.SortBy)) q.Add($"sortBy={Uri.EscapeDataString(request.SortBy)}");
         if (request.SortDescending) q.Add("sortDescending=true");
+        if (request.NearestReturn.HasValue) q.Add($"nearestReturn={request.NearestReturn.Value}");
+        if (!string.IsNullOrWhiteSpace(request.NearestReturnOperator)) q.Add($"nearestReturnOperator={Uri.EscapeDataString(request.NearestReturnOperator)}");
 
         var qs = "?" + string.Join("&", q);
         return await http.GetFromJsonAsync<UserResponse>($"{BasePath}{qs}", ct)

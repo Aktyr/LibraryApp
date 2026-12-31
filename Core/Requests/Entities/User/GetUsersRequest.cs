@@ -15,6 +15,12 @@ public class GetUsersRequest : IGetRequest
     public UserRole? Role { get; set; }
     public SubscriptionStatus? Status { get; set; }
 
+    /// <summary>Фильтр по ближайшему возврату (количество дней).</summary>
+    public int? NearestReturn { get; set; }
+
+    /// <summary>Оператор фильтра по ближайшему возврату (> , < , = ).</summary>
+    public string? NearestReturnOperator { get; set; }
+
     /// <summary>Поле сортировки: name (по умолчанию), email, role, status.</summary>
     public string? SortBy { get; set; } = "name";
 
