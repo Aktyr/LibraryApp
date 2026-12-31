@@ -242,8 +242,7 @@ else
                       Items="discardHistory"
                       PageSize="15"
                       Columns="DiscardHistoryColumns"
-                      ShowExport="false"
-                      Hint=""
+                      ShowExport="true"
                       SelectionMode="DataGridSelectionMode.Multiple" />
         }
     </ChildContent>
@@ -267,12 +266,10 @@ else
                           PageSize="10"
                           Columns="CatalogColumns"
                           Actions="CatalogActions"
-                          ShowExport="false"
-                          ShowFilterMenu="false"
+                          ShowExport="true"
                           IsServerSideSearch="true"
                           OnSearch="HandleCatalogSearch"
                           IsLoading="isCatalogSearching"
-                          Hint=""
                           SelectionMode="DataGridSelectionMode.Multiple"
                           OnRowDoubleClick="AddBookToRoomAndRender" />
             </div>
@@ -339,19 +336,23 @@ else
     {
         new()
         {
+            Id = "date",
             Title = L["Column.Date"],
             Width = 120,
             FilterKind = FilterKind.Date,
+            CanFilter = true,
             Value = r => r.DiscardedDate,
             FilterText = r => r.DiscardedDate.ToString("yyyy-MM-dd"),
             Template = item => b => b.AddContent(0, item.DiscardedDate.ToLocalTime().ToString("dd.MM.yyyy"))
         },
-        new() { Title = L["Column.Book"], Width = 240, Value = r => r.BookTitle },
-        new() { Title = L["Column.Amount"], Width = 80, FilterKind = FilterKind.Number, Value = r => r.Amount },
+        new() { Id = "book", Title = L["Column.Book"], Width = 240, Value = r => r.BookTitle, CanFilter = true },
+        new() { Id = "amount", Title = L["Column.Amount"], Width = 80, FilterKind = FilterKind.Number, Value = r => r.Amount, CanFilter = true },
         new()
         {
+            Id = "reason",
             Title = L["Column.Reason"],
             Width = 140,
+            CanFilter = true,
             Value = r => r.DiscardReason.DisplayName(),
             FilterText = r => r.DiscardReason.DisplayName(),
             Template = item => b =>
@@ -363,13 +364,15 @@ else
                 b.CloseElement();
             }
         },
-        new() { Title = L["Column.Reader"], Width = 180, Value = r => r.ReaderName ?? "—", FilterText = r => r.ReaderName ?? "" },
-        new() { Title = L["RoomProfile.DiscardApprovedBy"], Width = 180, Value = r => r.ApprovedBy, FilterText = r => r.ApprovedBy ?? "" },
+        new() { Id = "reader", Title = L["Column.Reader"], Width = 180, Value = r => r.ReaderName ?? "—", FilterText = r => r.ReaderName ?? "", CanFilter = true },
+        new() { Id = "approvedBy", Title = L["RoomProfile.DiscardApprovedBy"], Width = 180, Value = r => r.ApprovedBy, FilterText = r => r.ApprovedBy ?? "", CanFilter = true },
         new()
         {
+            Id = "compensation",
             Title = L["RoomProfile.DiscardCompensationColumn"],
             Width = 140,
             FilterKind = FilterKind.Number,
+            CanFilter = true,
             Value = r => r.CompensationAmount,
             FilterText = r => r.CompensationAmount?.ToString("0.##") ?? "",
             Template = item => b =>
@@ -402,22 +405,22 @@ else
     private List<DataGridColumn<RoomBookDTO>>? _inRoomColumns;
     private List<DataGridColumn<RoomBookDTO>> InRoomColumns => _inRoomColumns ??= new()
     {
-        new() { Title = L["Column.Book"], Width = 300, Value = rb => GetBookTitle(rb.BookId), FilterText = rb => GetBookTitle(rb.BookId) },
-        new() { Title = L["Column.Author"], Width = 220, Value = rb => GetBookAuthor(rb.BookId), FilterText = rb => GetBookAuthor(rb.BookId) },
-        new() { Title = L["Column.Total"], Width = 100, FilterKind = FilterKind.Number, Value = rb => rb.BookCount },
-        new() { Title = L["RoomProfile.BorrowedColumn"], Width = 100, FilterKind = FilterKind.Number, Value = rb => rb.BorrowedCount,
+        new() { Id = "book", Title = L["Column.Book"], Width = 300, Value = rb => GetBookTitle(rb.BookId), FilterText = rb => GetBookTitle(rb.BookId), CanFilter = true },
+        new() { Id = "author", Title = L["Column.Author"], Width = 220, Value = rb => GetBookAuthor(rb.BookId), FilterText = rb => GetBookAuthor(rb.BookId), CanFilter = true },
+        new() { Id = "total", Title = L["Column.Total"], Width = 100, FilterKind = FilterKind.Number, Value = rb => rb.BookCount, CanFilter = true },
+        new() { Id = "borrowed", Title = L["RoomProfile.BorrowedColumn"], Width = 100, FilterKind = FilterKind.Number, Value = rb => rb.BorrowedCount, CanFilter = true,
             Template = item => b => { if (item.BorrowedCount > 0) { b.OpenElement(0, "span"); b.AddAttribute(1, "style", "color:#a85b00;font-weight:600;"); b.AddContent(2, item.BorrowedCount.ToString()); b.CloseElement(); } else { b.AddContent(0, "0"); } } },
-        new() { Title = L["RoomProfile.AvailableColumn"], Width = 120, FilterKind = FilterKind.Number, Value = rb => rb.AvailableCount,
+        new() { Id = "available", Title = L["RoomProfile.AvailableColumn"], Width = 120, FilterKind = FilterKind.Number, Value = rb => rb.AvailableCount, CanFilter = true,
             Template = item => b => { var available = item.AvailableCount; var color = available == 0 ? "#a30000" : available < item.BookCount ? "#a85b00" : "#0a7f2e"; b.OpenElement(0, "span"); b.AddAttribute(1, "style", $"color:{color};font-weight:600;"); b.AddContent(2, available.ToString()); b.CloseElement(); } }
     };
 
     private List<DataGridColumn<BookDTO>>? _catalogColumns;
     private List<DataGridColumn<BookDTO>> CatalogColumns => _catalogColumns ??= new()
     {
-        new() { Title = L["Column.Book"], Width = 300, Value = b => b.Title },
-        new() { Title = L["Column.Author"], Width = 220, Value = b => b.Author },
-        new() { Title = L["Column.Genre"], Width = 150, Value = b => b.Genre },
-        new() { Title = L["Column.Publisher"], Width = 150, Value = b => b.Publisher }
+        new() { Id = "title", Title = L["Column.Book"], Width = 300, Value = b => b.Title, CanFilter = true },
+        new() { Id = "author", Title = L["Column.Author"], Width = 220, Value = b => b.Author, CanFilter = true },
+        new() { Id = "genre", Title = L["Column.Genre"], Width = 150, Value = b => b.Genre, CanFilter = true },
+        new() { Id = "publisher", Title = L["Column.Publisher"], Width = 150, Value = b => b.Publisher, CanFilter = true }
     };
     #endregion
 
