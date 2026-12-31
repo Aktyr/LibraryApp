@@ -1670,6 +1670,27 @@ This action is irreversible.</value>
   <data name="Requests.Hint" xml:space="preserve">
     <value>Use chip filters to search by status, reader, book, room, comment, or dates.</value>
   </data>
+  <data name="Requests.DetailsButton" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Requests.Details.Title" xml:space="preserve">
+    <value>Borrow request</value>
+  </data>
+  <data name="Requests.Details.General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Requests.Details.Id" xml:space="preserve">
+    <value>Request ID</value>
+  </data>
+  <data name="Requests.Details.OpenProfile" xml:space="preserve">
+    <value>Open reader profile</value>
+  </data>
+  <data name="Requests.Details.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Requests.Details.Processing" xml:space="preserve">
+    <value>Processing</value>
+  </data>
   <data name="Rooms.Title" xml:space="preserve">
     <value>Rooms</value>
   </data>

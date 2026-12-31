@@ -18,6 +18,16 @@ public static class Badges
 
     public static string PaymentStatusName(PenaltyPaymentStatus status) => EnumLabels.For(status);
 
+    /// <summary>Бейдж для булева флага (например, просрочка / нет просрочки).</summary>
+    public static RenderFragment Overdue(bool hasOverdue, string yesText, string noText) => b =>
+    {
+        var (bg, fg) = hasOverdue ? ("#fde7e9", "#a30000") : ("#e6f7eb", "#0a7f2e");
+        b.OpenElement(0, "span");
+        b.AddAttribute(1, "style", $"background:{bg};color:{fg};padding:2px 10px;border-radius:10px;font-size:12px;");
+        b.AddContent(2, hasOverdue ? yesText : noText);
+        b.CloseElement();
+    };
+
     public static RenderFragment PaymentStatus(PenaltyPaymentStatus status, DateTime? paidAt = null) => b =>
     {
         b.OpenElement(0, "span");
