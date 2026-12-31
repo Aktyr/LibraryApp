@@ -43,7 +43,7 @@ else if (userActivity != null)
                    @bind="fromDate" @bind:after="ReloadFromFirstPageAsync" />
         </div>
         <div>
-            <label class="form-label mb-1 d-block">��</label>
+            <label class="form-label mb-1 d-block">По</label>
             <input type="date" class="form-control" style="max-width: 150px;"
                    @bind="toDate" @bind:after="ReloadFromFirstPageAsync" />
         </div>
@@ -150,9 +150,3 @@ else if (userActivity != null)
         await InvokeAsync(StateHasChanged);
     }
 }
-
-
-
-
-
-
